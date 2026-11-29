@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [cad-skill.md](reviews/cad-skill.md) [page](reviews/cad-skill.html) | [flowful-ai/cad-skill](https://github.com/flowful-ai/cad-skill) | PolyForm Noncommercial-1.0.0 | ⚠️ Interesting | Parametric FDM agent workbench; useful Gridfinity helpers, bounded geometry checks, host-authority and recovery limits. Static review. |
 | [junco.md](reviews/junco.md) [page](reviews/junco.html) | [JagritGumber/junco](https://github.com/JagritGumber/junco) | GPL-3.0; branding exceptions | ⚠️ Interesting | Native Gmail/calendar for Hyprland; strong image defenses, broad OAuth, permanent-delete and recovery caveats. Static review. |
 | [egin.md](reviews/egin.md) [page](reviews/egin.html) | [zaidmukaddam/egin](https://github.com/zaidmukaddam/egin) | MIT; dependency/service terms | ⚠️ Interesting | Folder-first Rust agent runtime; substantive recovery, local-fallback authority, soft budgets and packaging caveats. Static review. |
 | [naighbors.md](reviews/naighbors.md) [page](reviews/naighbors.html) | [Krxtopher/naighbors](https://github.com/Krxtopher/naighbors) | MIT; font OFL-1.1 | ⚠️ Interesting | Local animated agent monitor; heuristic state, unauthenticated loopback endpoints and optional generation recovery/cost limits. Static review. |

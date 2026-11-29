@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD Skill — Review</title>
+<meta name="description" content="A supervised parametric FDM workbench—not a printability certificate.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / cad-skill</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">flowful-ai/cad-skill · reviewed 2026-11-29</div>
+    <h1>CAD Skill</h1>
+    <p class="one-liner">A supervised parametric FDM workbench—not a printability certificate.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">PolyForm Noncommercial 1.0.0</span>
+      <span class="chip">Python · CadQuery · trimesh · pyrender</span>
+      <span class="chip"><a href="https://github.com/flowful-ai/cad-skill">flowful-ai/cad-skill ↗</a></span>
+      <span class="chip"><a href="https://github.com/flowful-ai/cad-skill/commit/ebc80490a67b566b30c4a22407acd9f569650958">Revision ebc80490a67b566b30c4a22407acd9f569650958</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">742</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">53</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Useful workflow, not an autonomous CAD product</h3><p>Claude Code orchestrates local scripts, dimension research and staged previews. Reusable Gridfinity geometry and optional strict/bed checks make the loop more concrete than prompt-only CAD.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Geometry checks have specific boundaries</h3><p>Watertightness and bounding boxes do not certify a printable part. Mating uses discrete translation probes; the documented overhang formula flags flat bed faces, and its thin-wall check is only a global fill ratio.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Authority, licensing and recovery stay with the operator</h3><p>Generated Python inherits host permissions; there is no sandbox or durable run journal. Noncommercial terms, unlocked dependencies and unexecuted tests require a cautious, supervised evaluation.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Orchestration</td><td>Claude Code skill prose; host agent supplies model/tool permissions</td></tr><tr><td>CAD geometry</td><td>CadQuery Python over OpenCASCADE/OCP</td></tr><tr><td>Mesh checks</td><td>trimesh + NumPy; separate lightweight mesh_io module</td></tr><tr><td>Preview</td><td>pyrender offscreen OpenGL, Pillow; Linux defaults to EGL</td></tr><tr><td>Scan outline</td><td>trimesh sections, Shapely polygon union and simplification</td></tr><tr><td>Outputs</td><td>Python sources, STL, optional STEP/3MF, PNG; no database</td></tr><tr><td>Tests</td><td>pytest functions and generated temporary geometry fixtures</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The agent is the orchestrator: it gathers measurements, researches dimensions, writes CadQuery Python, invokes a subprocess wrapper, examines six-view previews and iterates with the user. The repository contains neither an LLM client nor a web backend. Installation instructions place the skill in Claude Code's skill directory, but the helpers are ordinary local command-line programs. The source skill was inspected as data, not adopted or executed. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a></p><p>Four shipped example scripts cover two Gridfinity bins, a cat-flap cover and a segmented cable tray. The README also shows preview images for other designs; those images are not evidence that all corresponding source models ship or that this reviewer reproduced the prints. The scan-derived mouse cradle and MakerWorld claims are upstream demonstrations, not independently verified dimensional or manufacturing results. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/examples">S7</a></p><h4>Structured repair loop without mandatory rendering</h4><p>The wrapper captures stdout, stderr, return code and output paths as JSON. Strict mesh checks do not require importing pyrender; previewing is optional. It measures every loadable STL and accumulates mesh/bed errors rather than abandoning the remaining parts after one failure. This separation is a good dependency and repair-loop design. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></p><p>However, a bare successful process can report success without creating a model. Only strict or bed mode requires an STL, and mesh checking occurs only for preview, strict or bed mode. STEP and 3MF files are discovered, not geometrically validated. A preview alone does not make non-watertightness fatal. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><h4>Parametric Gridfinity builder</h4><p>GridfinityBin centralizes 42 mm grid pitch, 7 mm height units, the base profile, stacking lip, magnet/screw bores, pockets, compartments and finger notches. It batches boolean cutters and checks outer-wall bounds, maximum pocket depth and screw-floor clearance. Tests assert dimensions, watertightness and invalid configurations. This is substantially more useful than repeatedly prompting an agent to invent the base profile. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></p><p>“Spec-compatible” remains an upstream claim: this review did not compare manufactured specimens against a reference baseplate. Validation is also not complete input sanitization: compartment counts are divided without a positivity check, pocket depth checks only an upper bound, and arbitrary polygon shape validity is not comprehensively checked. Axis-aligned clearance checks do not measure minimum wall thickness everywhere around curved corners or intersecting features. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a></p><h4>Bed fit and mating checks are real—but bounded</h4><p>Bed fit compares each STL's axis-aligned extents against a named/custom volume, reserves 5 mm on each XY side and allows an XY swap. It does not search arbitrary rotations, nest a whole plate, account for every printer exclusion zone, check adhesion or verify a usable print orientation. Each part is treated as its own print. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></p><p>Mating checks intersect CadQuery solids at the assembled position, then probe positive/negative translations of clearance + 0.1 mm along selected axes, requiring a minimum overlap volume for capture. This catches obvious collisions and loose alignment. It is not continuous collision analysis, rotational restraint, insertion-path planning, tolerance-stack analysis, friction/strength simulation or a guarantee against physical rattling. The cable-tray example intentionally checks Y only because screws hold the other directions. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mating.py#L23-L54">S5</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/examples">S7</a></p><h4>Scan-to-pocket and presentation tools</h4><p>The scan helper PCA-aligns XY, optionally rescales to known dimensions, samples horizontal sections, unions polygons, simplifies the outline and optionally searches rotations in 0.1-degree steps for a smaller bounding square. Its defaults discard loops with fewer than ten points or area at most 500 square mm and retain only the largest polygon in a MultiPolygon. Those choices suit some large object scans but can lose small features/disconnected regions; missing usable sections and malformed dimensions are not comprehensively guarded. Shapely is imported but absent as an explicit direct requirement. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/outline_from_scan.py#L28-L119">S6</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/requirements.txt">S9</a></p><p>The renderer provides useful exterior views and estimated PLA mass. The mass formula is a skin-area/volume approximation with assumed shell and infill, not slicer toolpath mass or print time. Offscreen rendering still needs a working OpenGL backend; “headless” does not mean dependency-free. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/preview.py">S10</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The dependency flow is: agent-authored Python → wrapper subprocess → CadQuery exports → mesh_io checks → optional preview PNG → agent/user inspection. Gridfinity and mating helpers are intended to be copied alongside generated scripts, making projects portable at the expense of manual version tracking and license-notice obligations. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mating.py#L23-L54">S5</a></p><p>There is no enforced state machine for feedback phases, no independently enforced approval gate, no task scheduler, and no durable agent memory inside this repository. Instructions to wait for user feedback, validate dimensions and inspect previews depend on the host agent following them. The executable validation is the narrower set described above, not every checklist item in SKILL.md.</p><h4>Geometry and printability claim audit</h4><ul><li><strong>Watertight is not certified valid:</strong> mesh loading rejects missing geometry and non-finite vertices, removes degenerate faces and merges vertices before checking watertightness. It does not establish mechanical strength, correct winding/volume in every case, absence of self-intersection, intended units, feature correctness or printability. There is no second nonempty-face guard after degenerate-face removal. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></li><li><strong>Positive volume is insufficient:</strong> design-review.md says volume greater than zero confirms a valid solid. A positive scalar volume alone is not a complete B-rep validity check. The wrapper does not call a comprehensive CAD-kernel validity test. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>Overhang snippet contradicts its own bed assumption:</strong> the documentation calls a downward-facing flat bottom safe, but its formula gives that normal approximately 90 degrees and flags it above the 45-degree threshold. It has no bed-contact exclusion and counts faces rather than surface area. This is a static algebraic finding, not a runtime reproduction. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>“Thin wall detection” is a global fill ratio:</strong> volume divided by bounding-box volume cannot establish minimum local wall thickness. An otherwise solid model can still contain a fragile thin feature. The helper appears only in documentation, not as an enforced wrapper gate. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>3MF caveat is documented, not enforced:</strong> the converter warns that trimesh export can mishandle enclosed cavities and recommends native CadQuery export, but convert() still exports any loaded mesh without detecting that case. Its tests check file existence/missing input, not cavity-preserving round trips. Treat the cavity behavior as an upstream warning, not an independently reproduced defect. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/stl_to_3mf.py#L1-L36">S12</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></li></ul><h4>Security, Privacy and Cost</h4><p><strong>Authority:</strong> subprocess.run uses the current Python interpreter, the model's directory and the inherited environment. It avoids shell-string invocation but is not a sandbox: generated Python can access files, credentials, processes and network resources available to that user. The 180-second default timeout bounds the model subprocess wait, not all rendering or descendant-process behavior; output capture has no explicit size limit. Use a restricted disposable environment without secrets, deny unnecessary network access and review generated code before running it. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p><strong>Privacy:</strong> no explicit telemetry client, hosted account system, credential store, network API or authentication/CORS surface was found in the inspected helper modules. That is not an offline guarantee for the full workflow. Claude Code and any research tools may send descriptions, product measurements, photos, scans, model source, previews and tracebacks to their configured providers. The skill offers no redaction or data-retention enforcement. Treat scans/photos of proprietary parts as sensitive. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p><strong>Cost:</strong> no repository service fee, model billing implementation or hard spend cap is present. Agent subscriptions/API usage, repeated repair attempts, local geometry/render compute, storage and failed physical prints remain real costs. There is no price or usage benchmark here; no paid calls or runtime/model downloads were performed for this review.</p><h4>Persistence and Recovery</h4><p>The durable unit is the local script plus copied helper versions and generated artifacts. The wrapper finds recent files by modification time in the script directory; it has no manifest of expected output hashes, atomic transaction, run-specific directory or concurrency lock. A concurrent writer can contaminate discovery; subdirectory exports are not discovered. On nonzero process exit, outputs are not enumerated even if partially written. A timeout returns structured failure but does not roll back side effects. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p>Preview paths and converter destinations may overwrite existing files. JSON is printed to stdout rather than saved as a journal. On a load failure, bboxes contains only successfully measured entries, so it need not remain positionally aligned with stls; callers should not zip those arrays blindly. Overall success can be false even when watertight is true for the subset loaded. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/stl_to_3mf.py#L1-L36">S12</a></p><p>Keep one run directory per attempt, preserve inputs and exact helper/dependency revisions, save the JSON receipt, explicitly enumerate expected exports, and inspect partial outputs before retrying. The supplied .gitignore excludes STL/3MF/STEP and most generated preview images, so ordinary source commits are not backups of final print artifacts. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/.gitignore">S13</a></p><h4>License, Dependencies and Maturity</h4><p>The actual LICENSE is <strong>PolyForm Noncommercial 1.0.0</strong>, including a Required Notice naming Nicolas Chourrout. GitHub metadata reports “Other / NOASSERTION”; that is not an absence of license. Hobby/research use fits the stated scope more naturally than commercial product design. Do not assume copying the helpers into a deliverable removes their license restrictions, or that all generated-output licensing questions are settled by this review. The mouse-bin example attributes its scan-derived outline to robomo on Printables; the original scan’s licensing was not independently checked, so do not assume the root license resolves third-party scan rights. No upstream code is extracted here. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/LICENSE">S14</a></p><p>requirements.txt describes versions as pinned, but uses ranges such as cadquery &gt;=2.6.1,&lt;3 and NumPy &gt;=1.24,&lt;3, with no lockfile or hashes. Python 3.12 is selected in .python-version. pytest and the directly imported Shapely are not declared in that requirements file; transitive availability is not a reproducible dependency contract. Native OCP/OpenGL libraries and each dependency's license/security terms still matter. No package vulnerability or complete transitive license audit was performed. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/requirements.txt">S9</a></p><p>Public metadata on the review date: created 2026-02-10; last push 2026-11-09; 742 stars, 53 forks, zero open issues/PRs as counted by GitHub. The reviewed commit adds bed/mating checks and two examples. No tags or releases were returned; the tree contains no GitHub Actions workflow, and the reviewed SHA's check-runs endpoint returned zero. Closed PRs show practical iteration, not demonstrated continuous validation. Popularity and closed issues do not prove reliability. <a href="https://api.github.com/repos/flowful-ai/cad-skill">M1</a>, <a href="https://api.github.com/repos/flowful-ai/cad-skill/releases">M2</a>, <a href="https://api.github.com/repos/flowful-ai/cad-skill/commits/ebc80490a67b566b30c4a22407acd9f569650958/check-runs">M3</a>, <a href="https://github.com/flowful-ai/cad-skill/commit/ebc80490a67b566b30c4a22407acd9f569650958">M4</a></p><p>The shipped tests cover wrapper success/failure, strict empty output, mesh and bed checks, STEP discovery, preview file production, Gridfinity dimensions/invalid parameters, mating collisions/capture and basic 3MF export. Important missing evidence includes scan-outline tests, physical-fit/strength tests, cavity-preserving conversion checks, robust timeout/process-tree tests and a cross-platform render matrix. <strong>None of the upstream tests were run in this review.</strong> <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><th>Option</th><th>Fit and tradeoff</th></tr><tr><td>CAD Skill</td><td>Agent feedback loop and FDM helpers; noncommercial terms.</td></tr><tr><td>CadQuery / CQ-editor</td><td>Direct Python geometry control; build your own automation.</td></tr><tr><td>OpenSCAD</td><td>Script-based solid modeling; different language and no bundled agent loop.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>There is no server to self-host. For an authorized evaluation, first establish license fit, review the skill/helpers, choose an isolated Python 3.12 environment, resolve and lock direct/transitive dependencies, and validate an offscreen renderer independently. Run noncritical test geometry with strict and bed checks, inspect STEP/STL/3MF in an independent CAD viewer/slicer, measure critical dimensions and print small fit coupons before a full part. Do not treat a green JSON result or attractive PNG as engineering signoff.</p><h4>Verification and Limits</h4><p>Anonymous GitHub metadata, source clone, release/tag queries and check-run metadata were accessible. Canonical URL deduplication found no earlier review of this source; the related text-to-cad review is a different repository. Static inspection covered root helpers, skill/design prose, four example scripts at varying depth and all five test modules plus fixtures. Evidence is pinned below. Artifact markup, citations, template integrity and task-only changes were checked separately from source functionality.</p><p>No dependencies were installed; no source commands/tests were executed; no accounts, model calls, CAD application probes, hardware actions or model downloads were used. Actual installation, native rendering, model correctness, slicer behavior, print outcomes, provider privacy and runtime security remain unverified.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Useful parameter-first scripts, Gridfinity helpers and structured repair results. Geometry checks are narrower than the prose suggests; generated Python has host authority, and PolyForm Noncommercial limits reuse. Static review only: no installation, tests, slicing or printing.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/flowful-ai/cad-skill">flowful-ai/cad-skill</a> · PolyForm Noncommercial 1.0.0</span>
+    <span><a href="cad-skill.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
