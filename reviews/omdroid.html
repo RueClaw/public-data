@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omdroid — Review</title>
+<meta name="description" content="Omarchy on unrooted Android: a real nested desktop, not an isolated sandbox.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / omdroid</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">zweck/omdroid · reviewed 2026-11-29</div>
+    <h1>Omdroid</h1>
+    <p class="one-liner">Omarchy on unrooted Android: a real nested desktop, not an isolated sandbox.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT code; bundled GPL/LGPL and other terms</span>
+      <span class="chip">Kotlin · PRoot · Hyprland · Quickshell</span>
+      <span class="chip"><a href="https://github.com/zweck/omdroid">zweck/omdroid ↗</a></span>
+      <a class="chip" href="https://github.com/zweck/omdroid/tree/8f1d2633296054ca39988c0c4c3ce6e55d1341aa">Reviewed revision 8f1d26332960</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">217</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real desktop integration, narrow hardware proof</h3><p>Xlorie → cage → Hyprland powers mobile and external-display layouts. Most measured touch evidence is synthetic; new monitor changes lack broad regression coverage.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Phone access is the critical boundary</h3><p>Storage defaults on, and the installer attempts all-files access. Browsers disable their sandbox; optional Codex explicitly opts into full guest-access execution. Android permissions—not PRoot—remain the outer boundary.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Updates preserve files, not recoverability</h3><p>APK overlays update the extracted guest, but full Arch upgrades can break pinned compositor libraries. Clearing app data destroys the guest; CI does not build or exercise the full APK.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Host</td><td>Kotlin; Android 12+; SDK 35</td></tr><tr><td>Guest</td><td>Arch ARM; PRoot; cage/wlroots; Hyprland</td></tr><tr><td>Shell</td><td>Quickshell/QML; Omamobile</td></tr><tr><td>Revision</td><td>8f1d2633296054ca39988c0c4c3ce6e55d1341aa / v0.0.25-alpha</td></tr><tr><td>Verification</td><td>Static only; public CI success observed, tests not run locally</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>Omdroid packages a Linux userspace and desktop inside an Android app, avoiding bootloader unlocking and Android root. Its current path is Android surface → embedded Xlorie → cage/wlroots → Hyprland → Omarchy shell/apps. The older Phoshdroid identity survives in the package ID, and the architecture proposal still describes Weston; current startup scripts, not that historical proposal, establish the cage path. [S1, S2]</p>
+<p>Mobile mode vendors five Omamobile plugin trees: bar, quick settings, launcher/dock, back gesture and recent apps. Docking moves the display surface and switches the shell presentation while trying to preserve applications. This is aimed at technically comfortable users wanting the same Linux workspace on a phone/tablet and monitor, not general Android application compatibility. [S1, S2]</p>
+<p>The latest release observed was <strong>v0.0.25-alpha</strong>, published <strong>2026-11-29 13:07:47 UTC</strong>, on the reviewed SHA. GitHub marks it <code>prerelease=false</code> despite its alpha name; that is metadata, not a stability endorsement. Its sole APK is <strong>1,125,144,038 bytes</strong>; GitHub reports SHA-256 <code>223252365c09b90372306bb87fc1d6acd3fa9df458e41f2389c3850ddef3117d</code>. We did not download or hash it. The README still calls v0.0.23-alpha current. At retrieval the repository had 217 stars, 8 forks, last push 2026-11-29 13:05:40 UTC and two open issue/PR entries; these are mutable context, not quality evidence. [S1, S3]</p><h4>A genuine nested desktop, with mobile affordances</h4><p>The compositor chain is implemented rather than a remote-streaming placeholder. Session scripts launch cage and Hyprland; host geometry and guest watchers fit outputs and relay focus/keyboard changes. Android-to-guest radio/settings bridges report observed state and expire stale data rather than inventing successful changes. The settings mailbox accepts named actions, rejects old/oversized requests and opens files without following symlinks. These are useful integration patterns, although the guest remains within the same app authority. [S2, S5]</p>
+<h4>Hardware evidence is detailed, but narrow</h4><p>The README separates measured claims from unverified behavior: tablet cold starts, injected touch/key events, dock trials and newer soft-keyboard measurements on a foldable phone. Most touchscreen evidence is synthetic input, not measured human gestures. New monitor-relayout changes lack rotation/fold/docked regression coverage; X11 focus detection remains unproven. Reported startup/CPU improvements span different builds and modes, so they are not a reproducible cross-device benchmark. The open Mali/VirGL discussion is a user report, not broad GPU certification. [S1, S3]</p>
+<h4>Optional coding-agent integration is explicitly full-access</h4><p>The desktop agents panel can launch separately installed/signed-in Codex. The launcher asks for local consent, refuses a first noninteractive launch without consent, and runs <code>--no-daemon --sandbox danger-full-access --ask-for-approval on-request</code>. The consent file is a user convention, writable by guest processes, not isolation. Revoking it affects future launches only. The project correctly says on-request approval is not an approval for every command. No model runtime or subscription is included. [S6]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p><code>LauncherActivity</code> and <code>ProotService</code> own extraction, foreground lifecycle, display routing, broker/audio processes and exit handling. Pure decision objects isolate launch readiness, UI mode, geometry and sharing policy for testing. Readiness uses a guest marker, a 25-second-aged Hyprland-instance fallback, or a 120-second hard timeout; a fallback is weaker evidence than a drawn desktop. The service uses <code>START_NOT_STICKY</code> and deliberately avoids silently resurrecting a session from a null restart intent. [S7]</p>
+<p>PRoot maps the desktop to fake UID 1000 and runs a second fake-root PRoot for <code>sudo</code>. That broker uses a private Unix socket, same-app peer-UID validation, bounded frame sizes and a restricted default environment. It grants compatibility with package tooling, not Android root. This is not a multi-user authorization system: guest workloads share the app UID and its permitted resources. [S8]</p>
+<p>The guest packager verifies a pinned upstream omarchy-android v0.1.1 bundle and separate cage/wlroots/libliftoff package hashes. The latter URLs use HTTP, but the committed SHA-256 checks reject altered bytes; this still does not prove the artifacts or pinned source are trustworthy. Some packages are extracted outside the pacman database. Submodules are pinned to Termux app <code>3e3b93a5b004dc366a5496926474221e1147f634</code> and X11 <code>ccc30348f6aec00d250baa7ed0927c536a7bf313</code>. No recursive source audit or binary-to-source reproducibility check was performed. [S4, S9]</p><h4>Security, Authority, Privacy and Cost</h4><p>- <strong>Storage sharing is now opt-out by default.</strong> <code>ShareRule</code> makes absent/unknown preferences <code>on</code>; explicit <code>off</code>/<code>auto</code> survive. The installer attempts all-files access, secure-settings, system-settings and notification grants. With broad storage permission, both desktop and fake-root broker bind phone storage into the guest. Android still protects other apps’ private directories; this is not unrestricted Android root. Without the grant, the bind exists but visibility is restricted. The release notes expressly leave a never-before-granted fresh-install path unverified. [S3, S10]<br>- <strong>Browsers/agents are not safely contained by PRoot.</strong> The README documents Chromium-family <code>--no-sandbox</code> and Brave <code>--password-store=basic</code>; do not treat guest browser credentials as protected by a normal desktop keyring. Optional Codex can access the same permitted files/services, including shared storage; provider data handling and paid usage remain separate user decisions. No enforced token/spend budget was identified in the launcher. [S1, S6]<br>- <strong>Local IPC is not automatically private.</strong> NativeAudio starts PulseAudio TCP on loopback port 4715 with a loopback IP ACL, not a per-client credential boundary. This is not a public-network listener, but another local app able to connect may reach the audio service. Device/SELinux reachability and consequences were not tested. The main X11 activity is actually exported, contrary to a neighboring comment claiming otherwise; merged-manifest and intent-handler audit remains necessary before asserting a concrete cross-app exploit. [S11]<br>- <strong>Archive extraction trusts packaged input.</strong> <code>AssetExtractor</code> uses archive member/link names to create files without an explicit root-containment check. It is consuming bundled assets, not an exposed arbitrary-upload service; the risk is a malicious/replaced payload or future reuse with untrusted archives, not a demonstrated remote attack. Containment and symlink-safe writes would harden this trust boundary. [S12]<br>- <strong>The document provider has useful but incomplete defenses.</strong> It is protected by Android <code>MANAGE_DOCUMENTS</code> and URI grants, and its resolver restricts guest paths and link hops. However, link targets containing nested symlink components deserve further scrutiny: <code>follow()</code> normalizes a target and checks that resulting full path rather than rewalking every target component; file opens also follow a separate resolution step. Do not claim race-proof containment. The provider logs document paths/names, so debug logs can disclose metadata. No exploit was run. [S10]<br>- <strong>Costs are primarily local resources.</strong> There is no required hosted backend shown in the core launch path. Budget for the ~1.13 GB APK, extracted guest storage, several GB of build space, CPU/battery overhead and network package downloads. Optional coding services have their own account/pricing and network disclosures. “Local desktop” does not mean every guest app stays offline. [S1, S6, S9]</p><h4>Persistence and Recovery</h4><p>The rootfs survives APK updates in app-private storage; uninstalling or clearing app data deletes it, and Android backup is disabled. Copy important guest work elsewhere before experiments. The Android document provider offers a transfer route, not a tested backup/restore system. [S1, S10]</p>
+<p>Extraction marks completion at the end and skips already-marked trees. Missing hard-link targets can be counted/skipped while still producing the completion marker; partial extraction retries are not transactional rollback. APK overlays update changed files before startup using temporary-file rename, with an in-place fallback; they never remove obsolete files and overwrite edited packaged overlay files. This is a practical update path, not versioned filesystem migration or rollback. [S7, S12]</p>
+<p>Full Arch upgrades are specifically discouraged because pinned Hyprland/Mesa/library ABIs can break. Wrapper checks block common <code>yay</code>/<code>pacman</code> upgrade forms, but direct binaries/other routes bypass them; the documented repair is a fresh guest. Desktop session continuity during resizing is not crash recovery, and neither service restarts nor overlay synchronization recovers unsaved app work. [S1, S8]</p><h4>Quality, Tests, CI and Licensing</h4><p>There are <strong>42 Kotlin test files</strong> in the reviewed tree, plus guest/tool tests. GitHub reported <a href="https://github.com/zweck/omdroid/actions/runs/46265631265">CI run 46265631265</a> successful for the exact reviewed SHA. The workflow runs lint, app unit tests and Python/Node/shell integration checks; it does not assemble the distributable APK or test hardware. Lint is configured not to abort on errors, release lint checks are disabled, and the large real-image extraction test is opt-in through <code>OMDROID_IMAGE</code>. A green job therefore does not prove a complete installable image, permission grants, device compatibility or security. We ran none of these tests ourselves. [S4, S12, S13]</p>
+<p>The build signs release with the debug configuration, and the README says only debug builds are currently usable because release asset compression runs out of memory. Release digest metadata is useful, but we did not independently verify the APK signature, payload or provenance. README statements about a nonexistent audio bridge are stale relative to the current NativeAudio implementation; implementation presence still does not prove audible output on hardware. These inconsistencies warrant reading revision-pinned code and release notes together. [S1, S4, S11]</p>
+<p>The top-level MIT license credits Phil Hauser (2026), and vendored Omamobile has attribution/license files. Termux and Termux:X11 introduce GPL obligations, Quickshell/Qt LGPL/GPL terms, and the guest distribution contains many separately licensed packages. Preserve notices and review corresponding-source/relinking/distribution obligations for any shipped derivative; the MIT top-level file is not blanket permission to redistribute the entire APK under MIT alone. No complete license-compliance audit was conducted. [S1, S14]</p><h4>Evidence and Provenance</h4><p>All source links below are pinned to the reviewed commit. Public repository, release, issue and CI metadata were retrieved anonymously on 2026-11-29 UTC; they can change. No private context, device data or credentials were used.</p>
+<p>- <strong>S1:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/README.md">README.md</a>.<br>- <strong>S2:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/overlay/etc/phoshdroid/start.sh">start.sh</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/overlay/etc/phoshdroid/session-child.sh">session-child.sh</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/docs/omarchy/ARCHITECTURE.md">ARCHITECTURE.md</a>.<br>- <strong>S3:</strong> <a href="https://github.com/zweck/omdroid/releases/tag/v0.0.25-alpha">release</a>, <a href="https://api.github.com/repos/zweck/omdroid">public metadata</a>, <a href="https://github.com/zweck/omdroid/issues/25">Mali issue</a>, <a href="https://github.com/zweck/omdroid/pull/24">Chromium PR</a>.<br>- <strong>S4:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/build.gradle.kts">build.gradle.kts</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/gradle/libs.versions.toml">libs.versions.toml</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/settings.gradle.kts">settings.gradle.kts</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/.gitmodules">.gitmodules</a>.<br>- <strong>S5:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/settings/AndroidControls.kt">AndroidControls.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/settings/AndroidControlRequests.kt">AndroidControlRequests.kt</a>.<br>- <strong>S6:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/docs/omarchy/agents.md">agents.md</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/overlay/etc/phoshdroid/complete/bin/omdroid-codex">omdroid-codex</a>.<br>- <strong>S7:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/proot/ProotService.kt">ProotService.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/launch/LaunchReadiness.kt">LaunchReadiness.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/launch/GuestOverlay.kt">GuestOverlay.kt</a>.<br>- <strong>S8:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/proot/ProotCommandBuilder.kt">ProotCommandBuilder.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/overlay/etc/phoshdroid/omdroid-rootd.py">omdroid-rootd.py</a>.<br>- <strong>S9:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/package-omarchy-rootfs.sh">package-omarchy-rootfs.sh</a>.<br>- <strong>S10:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/storage/ShareRule.kt">ShareRule.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/storage/GuestTree.kt">GuestTree.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/storage/OmdroidDocumentsProvider.kt">OmdroidDocumentsProvider.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/AndroidManifest.xml">AndroidManifest.xml</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/docs/omarchy/tools/install.sh">install.sh</a>.<br>- <strong>S11:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/proot/NativeAudio.kt">NativeAudio.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/AndroidManifest.xml">AndroidManifest.xml</a>.<br>- <strong>S12:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/main/kotlin/com/phoshdroid/app/extraction/AssetExtractor.kt">AssetExtractor.kt</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/app/src/test/kotlin/com/phoshdroid/app/extraction/AssetExtractorTest.kt">AssetExtractorTest.kt</a>.<br>- <strong>S13:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/.github/workflows/ci.yml">ci.yml</a>.<br>- <strong>S14:</strong> <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/LICENSE">LICENSE</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/overlay/etc/phoshdroid/omamobile/LICENSE">LICENSE</a>, <a href="https://github.com/zweck/omdroid/blob/8f1d2633296054ca39988c0c4c3ce6e55d1341aa/rootfs/overlay/etc/phoshdroid/omamobile/SOURCE.md">SOURCE.md</a>.</p>
+<p>---</p>
+<p><strong>Attribution:</strong> zweck/omdroid, Phil Hauser; MIT repository code, separately licensed bundled components. Analysis only; no source extraction.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Omdroid</td><td>Single APK and mobile/dock integration; broad sharing default.</td></tr><tr><td>omarchy-android</td><td>Underlying script/bundle port; PRoot still not isolation.</td></tr><tr><td>Termux / PRoot-Distro / X11</td><td>Modular Linux environment; more manual desktop assembly.</td></tr><tr><td>Remote development host</td><td>Prefer a separately secured host when agent isolation is essential.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is local Android deployment, not a web service: no reverse proxy, CORS configuration or server account system is needed for the core desktop. Use a spare ARM64 Android 12+ device, preserve guest files externally and review every special permission before installation. Consider disabling phone sharing and keeping browser/account secrets out of the guest. Do not disable Android protections merely to make a benchmark pass.</p>
+<p>Before daily use, require fresh-install verification on the actual device, tested backup/restore, predictable signing/update provenance, sandbox-aware browsing/agent policy and regression coverage for rotation/docking/keyboard changes. This review intentionally installed nothing and provides no claim that those gates pass.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Substantive mobile and dock integration with unusually candid hardware reports. Experiment on a spare device: broad storage access, unsandboxed guest workloads and fragile upgrades remain material constraints. Static review only; no builds or device tests run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/zweck/omdroid">zweck/omdroid</a> · MIT code; bundled GPL/LGPL and other terms</span>
+    <span><a href="omdroid.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
