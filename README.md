@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [egin.md](reviews/egin.md) [page](reviews/egin.html) | [zaidmukaddam/egin](https://github.com/zaidmukaddam/egin) | MIT; dependency/service terms | ⚠️ Interesting | Folder-first Rust agent runtime; substantive recovery, local-fallback authority, soft budgets and packaging caveats. Static review. |
 | [naighbors.md](reviews/naighbors.md) [page](reviews/naighbors.html) | [Krxtopher/naighbors](https://github.com/Krxtopher/naighbors) | MIT; font OFL-1.1 | ⚠️ Interesting | Local animated agent monitor; heuristic state, unauthenticated loopback endpoints and optional generation recovery/cost limits. Static review. |
 | [powermove.md](reviews/powermove.md) [page](reviews/powermove.html) | [iterative-computer/powermove](https://github.com/iterative-computer/powermove) | AGPL-3.0-or-later; component terms | ⚠️ Interesting | Native Mac agent-extensible video editor; shared recovery kernel, broad-access and cloud-privacy boundaries, failed secret-scan gate. Static review. |
 | [cheyenne.md](reviews/cheyenne.md) [page](reviews/cheyenne.html) | [MJCruickshank/cheyenne](https://github.com/MJCruickshank/cheyenne) | No project license | ⚠️ Interesting | Local earth-observation board; exploratory detections, soft Intel budget and no shipped tests. Static review. |

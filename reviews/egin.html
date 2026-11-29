@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egin — Review</title>
+<meta name="description" content="A folder-first Rust agent runtime with durable sessions, pluggable tools and built-in evaluation.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / egin</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">zaidmukaddam/egin · reviewed 2026-11-29</div>
+    <h1>Egin</h1>
+    <p class="one-liner">A folder-first Rust agent runtime with durable sessions, pluggable tools and built-in evaluation.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">Rust · SQLite/libSQL · TypeScript</span>
+      <span class="chip"><a href="https://github.com/zaidmukaddam/egin">zaidmukaddam/egin ↗</a></span>
+      <a class="chip" href="https://github.com/zaidmukaddam/egin/commit/35976b180ff69d6c07285bd4a0569324dce51a7b">v0.1.6 · 35976b180ff6</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">39</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real recovery, not exactly-once effects</h3><p>Stored messages, leases and approvals support restart recovery. Interrupted unsafe calls are reported as uncertain, but event-write failures and model-led reconciliation limit the guarantee.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>A working directory is not a sandbox</h3><p>Auto mode falls back to local execution. Safe file reads can access user-readable host files there; hooks, middleware, MCP and web fetches have their own host-side authority.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Promising tests, incomplete deployment proof</h3><p>Integration tests cover meaningful contracts, but were not run here and no public Actions runs/checks were observed. The Dockerfile omits compile-time embedded directories; benchmark wins remain author-reported.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Runtime</td><td>Rust, Tokio, Clap, Axum, reqwest/rustls</td></tr><tr><td>State</td><td>SQLite or remote libSQL; stored messages and events</td></tr><tr><td>Execution</td><td>microsandbox 0.7.15, cloud backends or local host</td></tr><tr><td>Clients</td><td>Ratatui; TypeScript and React/Vue/Svelte bindings</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Compose an agent directory</h4><p>Config, skills, tools, hooks and subagents share one runtime. Executable agent files remain trusted code. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/README.md">Folder contract</a>.</p><h4>Serve and evaluate</h4><p>HTTP/SSE sessions, uploads, approvals and cancellation sit beside eval, bench and report commands. The proxy can inject authenticated user identity without exposing the operator token. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/npm/egin/src/proxy.ts">Proxy implementation</a>.</p><h4>Evidence, not a leaderboard endorsement</h4><p>Author-reported benchmark comparisons disclose budget-stop and contamination effects; none were reproduced. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/site/src/content/docs/results.md">Pinned results</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>Reviewed 35976b180ff69d6c07285bd4a0569324dce51a7b (tag v0.1.6), 2026-11-29 UTC. The CLI loads an agent, the loop rebuilds context from stored messages, and a common tool dispatcher applies approvals and middleware. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/agent/run.rs">Agent loop</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/store.rs">store</a>.</p><h4>Recovery caveats</h4><p>Leases allow another process to adopt a run; SSE replays stored events. Event-insert errors are discarded by the emitter, weakening unsafe-call markers under storage failures. Schedules are per-process tasks without a durable missed-tick ledger; cloud workspaces need explicit export. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/app.rs">Event emitter</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/server/mod.rs">server and schedules</a>.</p><h4>Authority and privacy</h4><p>Local safe file reads lack workspace confinement. The fixed environment denylist omits the remote-store token and arbitrary custom key names; stdio MCP inherits environment. Host HTTP fetching has no private-destination guard in the inspected direct paths. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/tools/mod.rs">Tools</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/sandbox/mod.rs">host helper</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/tools/mcp.rs">MCP</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/tools/web.rs">web fetch</a>.</p><p>X-Egin-User is a trusted backend assertion; omission grants operator access. Use authenticated proxy routing and independent host egress controls. Transcripts, uploads, logs and provider payloads require a retention policy.</p><h4>Budget and maturity</h4><p>Cost limits default off, check recorded model cost between calls and permit a final answer after the limit; unknown pricing can count as zero. This is not an all-in billing cap. Seven releases were listed; latest v0.1.6 has no attached assets. Public metadata showed 39 stars and 2 forks, not safety evidence.</p><h4>Packaging and license</h4><p>The Dockerfile omits catalog and documentation directories required by compile-time embedding and declares no non-root user. Tests are present but unexecuted; no tracked Actions workflows or public runs/checks were observed. MIT permits reuse with notices; dependencies and services retain separate terms. <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/Dockerfile">Dockerfile</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/catalog.rs">catalog embedding</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/src/cli.rs">docs embedding</a>; <a href="https://github.com/zaidmukaddam/egin/blob/35976b180ff69d6c07285bd4a0569324dce51a7b/LICENSE">license</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><th>Fit</th><th>Egin</th><th>Alternatives</th></tr><tr><td>Agent authoring</td><td>Folder convention and one executable</td><td>LangGraph for explicit application graphs</td></tr><tr><td>Durable business effects</td><td>Stored sessions, uncertain-effect recovery</td><td>Temporal for explicit workflows and activities</td></tr><tr><td>Evidence</td><td>Static source inspection</td><td>Architectural comparison, not head-to-head testing</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Pin the source and explicitly choose a sandbox. Use a dedicated low-privilege account with minimal environment and narrow mounts; validate agent scripts and MCP commands. Add authenticated TLS routing, provider-side budgets, backups and retention rules.</p><p>Fix container build inputs and non-root execution, then run mock tests in a secret-free environment. Separately authorize real backend acceptance tests and crash/restore checks. No installation, build, source execution, model calls, VM downloads or security probes were performed for this review.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Substantive recovery and clean composition make Egin worth a controlled pilot. Explicit isolation, host-side integration trust, soft budgets and container packaging need attention before deployment. Static review only; no builds, tests, paid calls or live probes were run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/zaidmukaddam/egin">zaidmukaddam/egin</a> · MIT</span>
+    <span><a href="egin.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
