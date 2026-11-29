@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [sophon-realtime.md](reviews/sophon-realtime.md) [page](reviews/sophon-realtime.html) | [adventists-ai/sophon-realtime](https://github.com/adventists-ai/sophon-realtime) | Apache-2.0; weight-provenance caveat | ⚠️ Interesting | Expressive full-duplex voice stack; fail-open tool guards, audio-completion and commercial provenance caveats. Static review. |
 | [omdroid.md](reviews/omdroid.md) [page](reviews/omdroid.html) | [zweck/omdroid](https://github.com/zweck/omdroid) | MIT; bundled component terms | ⚠️ Interesting | Rootless Android Omarchy desktop; substantive integration, broad storage/agent authority and fragile guest upgrades. Static review. |
 | [paddock.md](reviews/paddock.md) [page](reviews/paddock.html) | [paduction/paddock](https://github.com/paduction/paddock) | MIT; asset/dependency terms | ⚠️ Interesting | Home Assistant wall interface; clean layering, broad household authority and schedule/recovery caveats. Static review. |
 | [cad-skill.md](reviews/cad-skill.md) [page](reviews/cad-skill.html) | [flowful-ai/cad-skill](https://github.com/flowful-ai/cad-skill) | PolyForm Noncommercial-1.0.0 | ⚠️ Interesting | Parametric FDM agent workbench; useful Gridfinity helpers, bounded geometry checks, host-authority and recovery limits. Static review. |
