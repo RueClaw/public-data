@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [powermove.md](reviews/powermove.md) [page](reviews/powermove.html) | [iterative-computer/powermove](https://github.com/iterative-computer/powermove) | AGPL-3.0-or-later; component terms | ⚠️ Interesting | Native Mac agent-extensible video editor; shared recovery kernel, broad-access and cloud-privacy boundaries, failed secret-scan gate. Static review. |
 | [cheyenne.md](reviews/cheyenne.md) [page](reviews/cheyenne.html) | [MJCruickshank/cheyenne](https://github.com/MJCruickshank/cheyenne) | No project license | ⚠️ Interesting | Local earth-observation board; exploratory detections, soft Intel budget and no shipped tests. Static review. |
 | [pascal-mep-kernel.md](reviews/pascal-mep-kernel.md) [page](reviews/pascal-mep-kernel.html) | [kruschdev/pascal-mep-kernel](https://github.com/kruschdev/pascal-mep-kernel) | MIT | 📚 Study | TypeScript MEP coordination kernel; missing-data audits, bounded routing and reservation/recovery caveats. Static review. |
 | [lencx-skills.md](reviews/lencx-skills.md) [page](reviews/lencx-skills.html) | [lencx/skills](https://github.com/lencx/skills) | MIT | ⚠️ Interesting | Two execution/architecture skills; careful authority and recovery prose, host-enforced permissions and no shipped evaluations. Static review. |

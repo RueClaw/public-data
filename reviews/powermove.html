@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powermove — Review</title>
+<meta name="description" content="Native Mac motion/video editing with agent-authored panels and effects; strong recovery design, consequential authority boundaries.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / powermove</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">iterative-computer/powermove · reviewed 2026-11-29</div>
+    <h1>Powermove</h1>
+    <p class="one-liner">Native Mac motion/video editing with agent-authored panels and effects; strong recovery design, consequential authority boundaries.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">AGPL-3.0-or-later; component terms</span>
+      <span class="chip">Rust · GPUI · Metal · V8 · Hono</span>
+      <span class="chip"><a href="https://github.com/iterative-computer/powermove">iterative-computer/powermove ↗</a></span>
+      <a class="chip" href="https://github.com/iterative-computer/powermove/tree/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d">Reviewed revision</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">519</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">31</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>One writer, recoverable projects</h3><p>UI and agents share typed transactions, bounded deduplication and undo. Journal recovery respects the base hash; applied edits can still be marked NotDurable when storage fails.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Sandboxed Store is not sandboxed everything</h3><p>Store helpers use deny-default macOS Seatbelt and capability grants. Freshly consented Computer access deliberately expands coding-agent authority beyond what editor Undo can reverse.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Evidence needs qualification</h3><p>The exact-head secret-scan history step failed; this is not proof of a specific exposed credential. Speed claims were not reproduced, and cloud AI and account-linked diagnostics have distinct privacy/cost boundaries.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Tech</td></tr>
+<tr><td>Desktop shell</td><td>Rust, vendored GPUI, native macOS windows</td></tr>
+<tr><td>Project state</td><td>Single-writer Rust kernel, typed transactions, shared undo, JSON journals/checkpoints</td></tr>
+<tr><td>Rendering/media</td><td>Metal/wgpu engine, FFmpeg pinned LGPL build, VideoToolbox; separate export process</td></tr>
+<tr><td>Extensions</td><td>TSX API v4, V8 152.2.0; isolated Store helper with macOS Seatbelt</td></tr>
+<tr><td>Agents</td><td>Aerolite core plus Claude Code/Codex adapters; shared MCP tools</td></tr>
+<tr><td>Hosted services</td><td>Hono Workers, PostgreSQL/Drizzle, Better Auth, Stripe; object/Store services</td></tr>
+<tr><td>Build</td><td>Two Rust workspaces, Cargo locks, Bun 1.3.14/lockfile, native library and V8 archive prerequisites</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>Powermove targets motion designers and video editors on macOS 14+ with Apple silicon. Timeline editing, keyframes, GPU effects, captions, 3D scenes and out-of-process export coexist with an agent that can build panels and shaders. The native version replaces the older Electron architecture; describing the current product as Electron would be wrong. The README lists review links and cloud projects as “soon,” not shipped collaboration features. [S1]</p>
+<p>The free editor can use separately subscribed Claude Code or Codex accounts. Aerolite is the integrated hosted offering: the README advertises US $9.99/month and 1,000 non-rollover credits. The inference documentation additionally describes an Aero tier, so documentation/API capacity should not be mistaken for a verified checkout offer. No current commercial entitlement was tested. [S1, S9]</p><h4>Editing and customization share a real mutation layer</h4>
+<p>The kernel serializes document changes from UI, extensions and agents. Transactions carry revisions and optional transaction IDs; a bounded 4,096-ack cache supports deduplication/lost-ack lookup. This is useful concurrency design, not a promise of unlimited durable exactly-once execution. Generation fencing and failed-realm handling are documented alongside the implementation. [S2]</p>
+<h4>Extension isolation is differentiated, not universal</h4>
+<p>Store extensions have declared permissions including network, clipboard, assets, project write and full access. The permission model explicitly distinguishes a trusted realm from isolated capability grants. The helper applies Seatbelt after trusted V8 initialization and before extension input; its profile is deny-default with narrow system-library reads and dynamic code generation. A V8 isolate alone is not equivalent to an OS sandbox, and a full-access/local extension must not inherit the Store's safety reputation. [S4]</p>
+<h4>Agent-built changes have useful preflight checks</h4>
+<p>The README describes file validation, credential scanning, TypeScript/shader compilation and throwaway-runtime smoke tests before hot reload. A dedicated MCP extension credential scanner is present. These checks help catch malformed or credential-bearing extensions; they do not prove generated behavior is benign, correct, or free of prompt injection. Shader/codec/native-runtime attack surfaces remain. [S1, S5]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The native app's shell hosts built-in panels and extension runtimes. Their typed writes flow through the kernel actor, which publishes project state and coordinates history, journals and the library. The engine owns evaluation, render/media/audio/3D and export; agent adapters connect to the same editing tools rather than editing a second hidden model. The cloud workspace is a separate service for accounts, Store, billing and Aerolite inference. [S1–S3, S8]</p>
+<p>This is a large multi-runtime system despite the “tiny kernel” framing. Vendored UI/layout code, native codecs, V8 and bundled coding agents make reproducible packaging and upgrades materially harder than a single Rust binary. Pinned versions and locks are positives, not a dependency vulnerability audit. [S1, S3]</p><h4>Authority, security, privacy and cost</h4><p>- <strong>Computer access is a consequential escalation.</strong> Run-scoped authority rejects Computer access without fresh consent. Codex's fallback explicitly adds its approvals-and-sandbox bypass flag only when that authority is granted; the App Server also has a full-access branch. Project-mode policies and automatic reviewers are separate from a human approving every effect. Prefer Editor access and supervised escalation for unfamiliar input. [S6]<br>- <strong>Undo is not an external-effects rollback.</strong> Project history and extension rollback cannot unsend provider requests, refund inference charges or necessarily undo a shell/network action performed by a broad-access coding agent. Treat the README's “every change is reversible” as an editor-workflow claim, not a whole-machine safety guarantee. [S1, S6]<br>- <strong>Local MCP has a real authentication boundary.</strong> Transport generates a token, uses a private descriptor directory, verifies the connect token and binds TCP to localhost (or uses a Unix socket). It is not an unauthenticated public HTTP endpoint. Same-user processes and credential theft still belong in the threat model. [S7]<br>- <strong>Cloud auth is substantive but unaudited.</strong> The server resolves bearer sessions without allowing a cookie to replace an invalid bearer; auth includes hashed OTPs, short-lived handoff tokens and OAuth PKCE. Production misconfiguration gates and bounded, verified/idempotent Stripe webhook handling are present. No deployed CORS, origin, rate-limit or tenant-isolation behavior was probed; source presence is not a security certification. [S8]<br>- <strong>Native does not mean offline AI.</strong> Aerolite sends inference through Powermove's backend; Claude Code/Codex use their own sign-ins. Context and rendered frames supplied to agents can leave the machine. Telemetry opt-out does not disable provider traffic. Credits depend on tokens/model and do not roll over; separate provider subscriptions and cloud hosting/compute are additional cost boundaries. [S1, S9]<br>- <strong>“Anonymous” telemetry is still linkable.</strong> Documentation describes a random install ID linked to an account's anonymous ID, platform metadata, usage/performance/crash summaries and US PostHog transport. It excludes prompts/project names from telemetry, and documents an offline outbox capped at 200 files/8 MB plus deletion when disabled. These are scoped diagnostics claims, not a claim that all application data is never transmitted. Retention and deployed server behavior were not independently verified. [S10]</p><h4>Persistence and recovery</h4><p>The journal records checksummed operations against a base-document hash, with checkpoints and recovery that stops at a torn tail. A mismatched base becomes a recovery copy instead of silently merging into another document. Save points are made durable before replacing the saved file. These are particularly valuable patterns for agent-mediated editing. [S2]</p>
+<p>Crucially, normal edit acknowledgement is not identical to completed physical-disk synchronization: flush happens in a background durability loop. The kernel's actual error path can leave an edit applied but attach a <code>NotDurable</code> notice if append/sync fails. Therefore “no acknowledged loss” needs healthy journal/storage assumptions; power-loss latency claims require hardware testing. Undo history is bounded, and external history closures associated with dead runtimes can become barriers. No crash, disk-full, migration or power-loss scenario was executed in this review. Keep independent backups of projects and source media; journals are recovery machinery, not an off-device backup. [S2]</p><h4>Evidence and CI</h4><p>Anonymous GitHub metadata on 2026-11-29 reported 519 stars, 31 forks, 7 open issues/PRs combined, and last push 2026-11-29T01:30:35Z. These are mutable discovery signals, not quality measurements. Latest non-prerelease metadata was <strong>v2.0.5</strong>, published 2026-11-29T01:09:46Z; its public Git tag resolved to <strong>9763684ebee1cdf6e857093336e39ea2d62d9942</strong>, distinct from the reviewed main SHA. No release assets were downloaded or signatures/notarization independently verified. [M1, M2]</p>
+<p>Tests exist for transactions, recovery/save behavior, undo races, agent protocol fixtures and cloud authentication. CI includes path-filtered native/Wasm identity checks, a manual native release pipeline with packaging checks/signing/notarization/feed steps, and a manual v1-to-v2 update rehearsal. This is stronger than having no validation, but not evidence that every native path is continuously gated. [S11]</p>
+<p><strong>Observed failure:</strong> the secret-scan run for the exact reviewed head completed with failure; job details show scanner installation succeeded and “Scan complete Git history” failed. No logs or alleged secret material were reproduced. This establishes a failed scan gate, not that any particular credential is real or exploitable, and not that the native editor's tests failed. [M3]</p>
+<p>The README's After Effects comparisons—660 MB versus 4.10 GB, 65 versus 18 fps, and 2.8 versus 10.2 seconds export—are upstream claims, not reproduced findings. The inspected paired performance harness targets an older Powermove Electron reference and explicitly records missing evidence/conditions; it does not itself validate the After Effects headline. Benchmark workload, hardware, visual equivalence and independent repeats matter more than these ratios. [S1, S12]</p><h4>Verification and provenance</h4><p>Reviewed main ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d; released v2.0.5 points to 9763684ebee1cdf6e857093336e39ea2d62d9942. Metadata retrieved 2026-11-29 UTC.</p><p>Anonymous source/release/CI metadata retrieval, exact Git revisions, static file inspection and review-artifact checks only. No native launch, benchmark reproduction, test execution, malware/secret audit, provider billing exercise, cloud penetration test, restore drill or proof of released binary/source equivalence. Documentation can lag code; scope is sampled rather than exhaustive.</p><p>All source citations below are pinned to the reviewed commit; metadata links are mutable observations unless they identify a particular run.</p>
+<p>- <strong>S1</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/README.md">README.md</a><br>- <strong>S2</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/kernel/src/kernel.rs">apps/native/crates/kernel/src/kernel.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/kernel/src/journal.rs">apps/native/crates/kernel/src/journal.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/kernel/src/tx.rs">apps/native/crates/kernel/src/tx.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/docs/native/kernel.md">docs/native/kernel.md</a><br>- <strong>S3</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/Cargo.toml">apps/native/Cargo.toml</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/engine/Cargo.toml">engine/Cargo.toml</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/package.json">package.json</a><br>- <strong>S4</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/store-host/src/permission.rs">apps/native/crates/store-host/src/permission.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/runtime-v8/src/store_sandbox.rs">apps/native/crates/runtime-v8/src/store_sandbox.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/runtime-v8/store.sb">apps/native/crates/runtime-v8/store.sb</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/runtime-v8/Cargo.toml">apps/native/crates/runtime-v8/Cargo.toml</a><br>- <strong>S5</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/mcp/src/extensions/scan.rs">apps/native/crates/mcp/src/extensions/scan.rs</a><br>- <strong>S6</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/agents/src/approvals.rs">apps/native/crates/agents/src/approvals.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/agents/src/codex_exec.rs">apps/native/crates/agents/src/codex_exec.rs</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/agents/src/codex.rs">apps/native/crates/agents/src/codex.rs</a><br>- <strong>S7</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/mcp/src/transport.rs">apps/native/crates/mcp/src/transport.rs</a><br>- <strong>S8</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/cloud/src/app.ts">apps/cloud/src/app.ts</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/cloud/src/auth.ts">apps/cloud/src/auth.ts</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/cloud/src/routes/stripe-webhook.ts">apps/cloud/src/routes/stripe-webhook.ts</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/cloud/package.json">apps/cloud/package.json</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/cloud/README.md">apps/cloud/README.md</a><br>- <strong>S9</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/docs/native/aero-inference.md">docs/native/aero-inference.md</a><br>- <strong>S10</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/docs/telemetry.md">docs/telemetry.md</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/apps/native/crates/telemetry/src/lib.rs">apps/native/crates/telemetry/src/lib.rs</a><br>- <strong>S11</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/.github/workflows/engine-wasm-identity.yml">.github/workflows/engine-wasm-identity.yml</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/.github/workflows/release-v2.yml">.github/workflows/release-v2.yml</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/.github/workflows/update-rehearsal.yml">.github/workflows/update-rehearsal.yml</a> · <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/.github/workflows/secret-scan.yml">.github/workflows/secret-scan.yml</a><br>- <strong>S12</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/tools/perf-gate/README.md">tools/perf-gate/README.md</a><br>- <strong>S13</strong> <a href="https://github.com/iterative-computer/powermove/blob/ec0ba530e3c5ea19fca60d23f8b1e2a16de8322d/LICENSE">LICENSE</a><br>- <strong>M1</strong> <a href="https://api.github.com/repos/iterative-computer/powermove">Repository metadata</a>.<br>- <strong>M2</strong> <a href="https://github.com/iterative-computer/powermove/releases/tag/v2.0.5">v2.0.5 release</a>; tag separately resolved with anonymous Git transport.<br>- <strong>M3</strong> <a href="https://github.com/iterative-computer/powermove/actions/runs/46211507096">Exact-head secret-scan run</a>.</p>
+<p>---</p>
+<p><strong>Attribution:</strong> Iterative Computer, iterative-computer/powermove; AGPL-3.0-or-later, with component-specific terms.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Aspect</td><td>Powermove</td><td>Kdenlive</td><td>Blender</td><td>DaVinci Resolve</td></tr>
+<tr><td>Main fit</td><td>Native Mac motion/video plus in-app agent authoring</td><td>Conventional open-source nonlinear editing</td><td>3D, compositing and scripted pipelines</td><td>Established editing/color/audio pipeline</td></tr>
+<tr><td>Extensibility tradeoff</td><td>Live TSX/shaders, common agent/UI writes</td><td>Editing-focused workflow rather than this agent model</td><td>Powerful Python/add-on surface with its own trust risks</td><td>Proprietary ecosystem and product-specific automation</td></tr>
+<tr><td>Operating fit</td><td>Apple silicon/macOS 14+</td><td>Cross-platform choice</td><td>Cross-platform choice</td><td>Check supported hardware/edition</td></tr>
+<tr><td>Recommendation</td><td>Pilot on duplicate projects for customization value</td><td>Prefer for a conventional open-source timeline need</td><td>Prefer for deep 3D/compositing needs</td><td>Prefer when workflow compatibility/maturity outweigh openness</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>The desktop is local software, not a web service you deploy in Docker. A source build requires Apple-silicon macOS, Xcode tools, pinned Rust/Bun, media-library builds, V8 archive/bindings and app helper packaging; it is not a Linux desktop candidate merely because some test confinement code exists for Linux. Development builds require a separate profile. [S1, S4]</p>
+<p>The optional cloud stack is a distinct operational undertaking: Workers, database/object storage, auth/email configuration, billing and provider inference credentials. Local stand-ins exist for development; running them is not proof of production billing or account security. Do not assume a self-hosted cloud automatically preserves the hosted service's plans or provider terms. [S8, S9]</p><h4>License</h4><p>The root license contains AGPLv3, while README/manifests grant AGPL-3.0-or-later. Distribution of modified covered code and remote network use of modified server code bring corresponding-source obligations. Vendored GPUI, codecs, V8 and other dependencies retain their own notices/terms; the claimed LGPL-only FFmpeg build does not make the whole application LGPL. No component code was extracted. This review is analysis, not legal advice or a complete license-compliance audit. [S1, S3, S13]</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A serious extensible editor worth a bounded pilot, not an unqualified production recommendation. Shared transactions and isolated Store helpers are substantive; Computer access, hosted inference, storage-failure semantics and a failed exact-head secret scan require care. Static review only; no tests or benchmarks run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/iterative-computer/powermove">iterative-computer/powermove</a> · AGPL-3.0-or-later; component terms</span>
+    <span><a href="powermove.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
