@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junco — Review</title>
+<meta name="description" content="Native Gmail and calendar for Hyprland, with structured mail cards and Unix-tool plumbing.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / junco</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">JagritGumber/junco · reviewed 2026-11-29</div>
+    <h1>Junco</h1>
+    <p class="one-liner">Native Gmail and calendar for Hyprland, with structured mail cards and Unix-tool plumbing.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">GPL-3.0; branding exceptions</span>
+      <span class="chip">Python · QML · Maildir · SQLite</span>
+      <span class="chip"><a href="https://github.com/JagritGumber/junco">JagritGumber/junco ↗</a></span>
+      <span class="chip"><a href="https://github.com/JagritGumber/junco/tree/c2fdce205f69f7e94d22501ed5404300ef5d824a">v0.1.0 · c2fdce2</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">10</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Native, not an AI agent</h3><p>QML and Python wrap mbsync, notmuch and msmtp. Taught notification fields use deterministic templates; the Rust/Iced rewrite is roadmap, not the reviewed product.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Good defenses, broad authority</h3><p>OAuth uses PKCE/state and a keyring; remote image fetches pin validated public addresses. Full-mailbox access, automatic remote media and optional calendar-write remain meaningful trust boundaries.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Recovery and deletion deserve caution</h3><p>Permanent deletion uses mailbox-wide EXPUNGE; scheduled sending has crash windows between SMTP acceptance and local queue cleanup. These are static findings, not reproduced incidents.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Tech</td></tr><tr><td>UI</td><td>Qt 6/QML, Quickshell; Hyprland blur; optional Caelestia wallpaper palette</td></tr><tr><td>Mail transport/index</td><td>mbsync, Gmail IMAP/XOAUTH2, notmuch and its Python binding, msmtp SMTP</td></tr><tr><td>Backend</td><td>Python CLI processes; JSON responses; systemd user timers and IMAP IDLE</td></tr><tr><td>State</td><td>Maildir, notmuch index, JSON caches/queues, SQLite expiry and actionables</td></tr><tr><td>Auth</td><td>Google desktop OAuth, PKCE/state, loopback callback, libsecret/secret-tool</td></tr><tr><td>Media/tooling</td><td>Pillow, markdown-it-py, librsvg, kdialog, desktop notifications and packaged fonts</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>Junco presents people as conversations and machine mail/newsletters in separate lanes. Its QML interface talks to Python commands that return JSON; Gmail is mirrored into Maildir and indexed by notmuch, while msmtp sends messages. This is a desktop integration project, not a hosted mail service. Names and files still use the earlier code name <code>courier</code>. [S1, S2, S3]</p>
+<p>The companion calendar combines Google event reads, local events, reminders and SQLite-backed daily actionables. Structured mail notifications use built-in and user-taught field templates; these are deterministic layout/fingerprint extraction, not LLM calls. The v0.1.0 release mentions a future Rust/Iced cross-platform rewrite, but the inspected product is Python/QML and Linux-oriented. [S4, S5, M2]</p><h4>Native conversation-first UI</h4><p>The main QML singleton manages accounts, lanes, selected conversations and engine jobs. Commands are passed as argument arrays rather than assembling shell snippets for each message action. Native rich text avoids an embedded scripting browser, though an explicit original-message browser view remains available. Runtime responsiveness, accessibility and compositor compatibility were not tested. [S3, S6]</p>
+<h4>Structured notifications without model costs</h4><p>Templates identify sender/layout fingerprints and extract taught fields; notification profiles prioritize security, failed CI and review requests. This is a useful alternative to generic “new mail” alerts, but sender/template classification is not sender authentication or a guarantee that a linked action is trustworthy. Desktop notification contents and cached extracted values are additional sensitive surfaces. [S5, S13]</p>
+<h4>Expiry with meaningful safeguards—and an irreversible option</h4><p>SQLite expiry rules support previews, audit entries, disabled defaults, trash by default and a fresh starred-thread check for rule-driven expiries. Manual per-thread schedules do not inherit every rule safety condition. Crucially, <code>delete</code> is a separate permanent operation: it moves selected mail to Trash, marks it deleted and calls ordinary IMAP <code>EXPUNGE</code>. That expunges all messages already marked deleted in the selected mailbox, not a UID-scoped subset. This is a static protocol-level risk, not a demonstrated Gmail incident; avoid permanent deletion until this path is tightened and tested. Broad documentation wording that deletion is always recoverable is incomplete. [S7, S8, S2]</p>
+<h4>Calendar is local-first, not universally read-only</h4><p>Default OAuth requests read-only calendar access, and new local events stay on the computer. An explicit <code>--calendar-write</code> sign-in adds <code>calendar.events</code>; invitation responses then PATCH Google events with <code>sendUpdates=all</code>. The handler checks account/event timing and organizer correspondence, but this remains an outbound change that can notify participants. [S4, S9]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Revision and verification</h4><p><strong>Repo:</strong> https://github.com/JagritGumber/junco
+<strong>License:</strong> GPL-3.0; redistribution of modified covered code carries copyleft/source and notice obligations; branding exceptions below.
+<strong>Reviewed:</strong> 2026-11-29 (UTC)
+<strong>Revision:</strong> <code>c2fdce205f69f7e94d22501ed5404300ef5d824a</code> (<code>main</code>, also <code>v0.1.0</code>); scope: README, guide, architecture document, launchers, Python engine, QML service/view boundaries, systemd units and test sources.
+<strong>Verification:</strong> Static source review only. Anonymous GitHub metadata/source access and tag resolution verified; no installation, source execution, tests, Google sign-in, mailbox operations or live security probes.
+<strong>Stack:</strong> Python 3.14+, Qt 6/QML on Quickshell, Hyprland, mbsync/isync, notmuch/notmuch2, msmtp, SQLite, libsecret.
+<strong>What it is:</strong> A native Gmail mail client and companion calendar for a Linux/Hyprland desktop—not an AI agent or a shipped cross-platform Rust application.</p><p><code>QML → Python JSON CLI → Maildir/notmuch + Gmail IMAP/SMTP</code> is the main path. Push keeps an IDLE connection per account; timers provide fallback sync, reminders and delayed actions. The sync process uses a file lock and generates configs that pull new/changed/deleted mail and synchronize flags; remote moves/deletes happen separately through the Gmail action adapter. Local retag operations can be queued while the index is busy. This separation makes components inspectable, but creates multiple failure boundaries between server action, local index and UI state. [S2, S3, S8, S10]</p>
+<h4>Authority, security and privacy</h4><p></p>
+<ul><li><strong>Mailbox-wide access:</strong> Gmail IMAP/SMTP uses the full <code>https://mail.google.com/</code> scope. PKCE, random state, a loopback-only temporary listener and keyring-backed client/access/refresh secrets are good implementation choices; they do not narrow what a compromised desktop process can do. User services are ordinary same-user processes, not an application sandbox. There is no public multi-user web server or CORS boundary to configure here. [S9, S12]</li><li><strong>Remote-media defenses are substantial:</strong> <code>public_get</code> rejects credentials in URLs and non-web schemes/ports, checks every resolved address, connects to the checked address with hostname-verified TLS, and rechecks redirects. The renderer has byte, dimension/pixel and aggregate image budgets plus allowlisted rich text. This is stronger than simply stripping script tags, but was not fuzzed or penetration-tested. [S6, S14]</li><li><strong>Local rendering does not mean offline/privacy-neutral:</strong> designed mail can download remote images; avatar lookup contacts sender sites/BIMI/Gravatar, including an email-derived hash. Public-IP filtering blocks internal-address requests, not sender tracking. The explicit original-message view permits external images, styles, fonts and media in its CSP, bypassing the native fetcher’s mediation for those resources. Blocking scripts is not a no-network guarantee. [S6, S11]</li><li><strong>Local data is still sensitive:</strong> Maildir, search indexes, scheduled bodies, calendar caches, notifications and template values are not encrypted by the application. Private-file helpers and keyring custody help, but disk encryption, session access control, backups and notification privacy remain operator concerns. [S2, S4, S5, S10]</li><li><strong>Cost boundary:</strong> no model API or mandatory paid Junco backend appears in the reviewed implementation. Google account/storage limits, API quotas, network use and local disk are still external constraints; this review did not verify current provider pricing or organizational consent policy. User-created Google OAuth setup is a substantial onboarding dependency, not proof of third-party verification. [S1, S9]</li></ul>
+<h4>Persistence and recovery</h4><p></p>
+<p>The repository mixes stores: expiry/audit and actionables use SQLite with migrations/WAL, while Google/local calendar events remain JSON. The README’s broad “SQLite … calendar cache” description overstates that migration. Atomic replacement protects many JSON writes from partial-file reads; it does not make a read-modify-write sequence transactional across multiple processes. [S4, S7, S10]</p>
+<p>Scheduled sending illustrates the remaining recovery gap: <code>send_scheduled</code> invokes msmtp, then removes the message file; callers subsequently remove the JSON queue item. A crash after server acceptance but before deletion can leave retry ambiguity; a crash after file deletion but before queue update leaves a stale item. No durable provider receipt/claim state is present in that sequence, so exactly-once delivery must not be assumed. This was inferred from ordering, not reproduced. [S15]</p>
+<p>Expiry similarly performs the remote action before committing <code>executed_at</code>; interruption can leave an ambiguous retry. It treats any non-raising action callback as success without checking the returned matched-message count, while the Gmail adapter can legitimately return zero. An audit row therefore records local completion logic, not independent proof that every requested message changed remotely. Multi-account actions can also partially complete before a later account fails. [S7, S8, S16]</p>
+<p>Back up local events, actionables, templates, schedules and account configuration separately from server mail. The configured 10,000-message history limit and local mirroring/expiry behavior mean Maildir should not be treated as a full immutable mailbox archive. Plan keyring recovery or reauthorization, and inspect queue state before restarting delayed actions after a failure. No restore exercise was performed. [S4, S10, S15]</p><h4>Maturity and tests</h4><p>Anonymous metadata on 2026-11-29 reported 10 stars, 0 forks and 0 open issues; the all-state issue listing was empty. Repository creation was 2026-11-25; last push was 2026-11-29T00:05:32Z. The reviewed commit was authored/committed at 2026-11-28T11:56:50Z. Release <code>v0.1.0</code>, published 2026-11-29T00:05:32Z, resolves to this exact commit and has no uploaded binary assets. These are timestamped observations, not quality indicators. [M1, M2, M3]</p>
+<p>There are 20 <code>test_*.py</code> files, including OAuth, mail, expiry, calendar, rendering, image limits, notification and UI-source regression checks. Image tests explicitly cover decompression bombs and aggregate pixel budgets. That is useful evidence of engineering intent, not a passing result. The OAuth tests say they use the real desktop keyring under a self-test namespace; blindly running the suite on a normal desktop is not a pure no-side-effect check. No CI workflow was found, and no tests, benchmarks or graphical session were run for this review. [S12, S14, S17]</p>
+<p>Screenshots and demo media are upstream demonstrations using fictional mail, not independent verification. “Within seconds” push and lightweight/low-resource implications were not benchmarked. Documentation lags implementation in calendar storage, optional calendar-write access and permanent deletion; use the pinned implementation when deciding authority and backup policy. [S1, S2, S4, S8, S9]</p><h4>License and reuse</h4><p>The repository ships the full GPL v3 license and identifies itself as GPL-3.0. Preserve attribution/notices and comply with corresponding-source obligations when conveying modified covered software; do not assume permissive component extraction. README credits identify Caelestia GPL-3.0 influences, Quickshell LGPL-3.0, Simple Icons CC0 marks, separately licensed packaged fonts, and the Google Calendar logo as a trademark not covered by the project license. Dependency and trademark terms remain separate. This review extracts no code or artwork. [S1, S18]</p><h4>Pinned evidence</h4><p>All S citations are pinned to the reviewed commit; metadata endpoints are mutable observations retrieved on the review date.</p>
+<ul><li><strong>S1:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/README.md">README.md</a></li><li><strong>S2:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/HOW-IT-WORKS.md">HOW-IT-WORKS.md</a></li><li><strong>S3:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/shell/services/Inbox.qml">shell/services/Inbox.qml</a></li><li><strong>S4:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_calendar.py">engine/courier_calendar.py</a></li><li><strong>S5:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_templates.py">engine/courier_templates.py</a></li><li><strong>S6:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_html.py">engine/courier_html.py</a></li><li><strong>S7:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_expiry.py">engine/courier_expiry.py</a></li><li><strong>S8:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_gmail.py">engine/courier_gmail.py</a></li><li><strong>S9:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_auth.py">engine/courier_auth.py</a></li><li><strong>S10:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_sync.py">engine/courier_sync.py</a></li><li><strong>S11:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_avatars.py">engine/courier_avatars.py</a></li><li><strong>S12:</strong> <a href="https://github.com/JagritGumber/junco/tree/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/systemd">engine/systemd</a></li><li><strong>S13:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_notify.py">engine/courier_notify.py</a></li><li><strong>S14:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/tests/test_image_limits.py">engine/tests/test_image_limits.py</a></li><li><strong>S15:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_later.py">engine/courier_later.py</a></li><li><strong>S16:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/courier_mail.py">engine/courier_mail.py</a></li><li><strong>S17:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/engine/tests/test_courier_auth.py">engine/tests/test_courier_auth.py</a></li><li><strong>S18:</strong> <a href="https://github.com/JagritGumber/junco/blob/c2fdce205f69f7e94d22501ed5404300ef5d824a/LICENSE">LICENSE</a></li><li><strong>M1:</strong> <a href="https://api.github.com/repos/JagritGumber/junco">Repository metadata</a></li><li><strong>M2:</strong> <a href="https://github.com/JagritGumber/junco/releases/tag/v0.1.0">v0.1.0 release</a> and <a href="https://api.github.com/repos/JagritGumber/junco/releases">release metadata</a></li><li><strong>M3:</strong> <a href="https://github.com/JagritGumber/junco/issues">Issues</a></li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Aspect</td><td>Junco</td><td>Thunderbird</td><td>Evolution / aerc</td></tr><tr><td>Best fit</td><td>Hyprland-native Gmail experience, custom lanes and field cards</td><td>Broad desktop mail/calendar workflows</td><td>Evolution: integrated Linux mail/calendar; aerc: terminal-oriented mail</td></tr><tr><td>Setup</td><td>Own Google OAuth client, distro/AUR tools, manual services</td><td>Conventional packaged desktop onboarding</td><td>Distribution packages; account/backend setup varies</td></tr><tr><td>Tradeoff</td><td>Tight visual integration, very early release and recovery caveats</td><td>Broader ecosystem, less shell-specific visual integration</td><td>Less Junco-style frosted-glass/template UX; different interaction model</td></tr><tr><td colspan="4">Fit comparisons, not fresh audits. Alternative links appear in the full Markdown review.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a local desktop installation, not a Docker web stack. The documented target is Arch/CachyOS with Python 3.14+, Quickshell, Gmail and systemd user services. Caelestia colors are optional with a fallback palette; equivalent behavior on other compositors/distributions is unverified. Google OAuth client creation and desktop keyring availability are required practical dependencies. No accounts or packages were created here. [S1, S2]</p>
+<p>Start with a disposable mailbox, disable automatic expiry/scheduled sends until tested, avoid the permanent-delete option, verify remote-image expectations and confirm which calendar scope was granted. Exercise interrupted sync, token revocation, duplicate-send ambiguity and restoring local-only state before relying on it. Prefer an explicit pinned revision over unreviewed updates.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Thoughtful native mail UX, but not yet a low-risk primary-mail replacement. Broad Gmail authority, permanent-delete semantics and unproven crash recovery warrant a disposable-account trial before important mail. Static review only; no tests or live mailbox operations.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/JagritGumber/junco">JagritGumber/junco</a> · GPL-3.0; branding exceptions</span>
+    <span><a href="junco.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
