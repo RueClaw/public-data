@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSHeasy — Review</title>
+<meta name="description" content="Browser-side SSH/SFTP with a TCP relay and experimental web-over-SSH forwarding.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / ssheasy</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">hullarb/ssheasy · reviewed 2026-11-30</div>
+    <h1>SSHeasy</h1>
+    <p class="one-liner">Browser-side SSH/SFTP with a TCP relay and experimental web-over-SSH forwarding.</p>
+    <div class="verdict-pill">📚 Study</div>
+    <div class="chips">
+      <span class="chip">MIT + third-party notices</span>
+      <span class="chip">Go/Wasm · SSH/SFTP · WebSocket</span>
+      <span class="chip"><a href="https://github.com/hullarb/ssheasy">hullarb/ssheasy ↗</a></span>
+      <a class="chip" href="https://github.com/hullarb/ssheasy/commit/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5">Exact source revision</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">425</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">94</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>SSH runs in the browser—not the relay</h3><p>Go/Wasm handles authentication, SSH encryption and SFTP. The relay sees destinations and traffic metadata, but the web origin still controls code that handles secrets and remote-account authority.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Deployment boundaries are not production-ready</h3><p>The relay lacks application authentication and uses a literal destination blacklist, not network isolation. Compose publishes management and test ports; URL credential support can put secrets in web access logs.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>The web tunnel expands trust</h3><p>Tunneled content shares the application origin and onward HTTPS certificate verification is disabled. Unquoted remote shell commands and nonpersistent host-key trust also require correction before sensitive use.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Client</td><td>Go Wasm, x/crypto/ssh, pkg/sftp</td></tr><tr><td>UI</td><td>xterm 5.5.0, AngularJS 1.6.7, Bootstrap/jQuery</td></tr><tr><td>Relay</td><td>Go WebSocket-to-TCP; Prometheus instrumentation</td></tr><tr><td>State</td><td>Origin localStorage metadata and connection logs</td></tr><tr><td>Revision</td><td>7aebf5d24afed7b25ddf880887f14dd6fc6a76d5</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Browser-side SSH and SFTP</h4>
+<p>Passwords and parsed private keys feed the browser SSH library, with passphrase-protected key parsing supported. A remote PTY/shell and SFTP client share the authenticated SSH connection. SFTP includes upload/download, editing, deletion, rename and permission changes; these carry the full permissions of the remote account. The proxy-bypass option still requires a WebSocket endpoint, not a direct native TCP connection. <a href="ssheasy.md#evidence-and-provenance">[E2]</a><a href="ssheasy.md#evidence-and-provenance">[E4]</a></p>
+<h4>WebAuthn SSH signing</h4>
+<p>The client asks a browser authenticator to sign SSH challenge data using the OpenSSH WebAuthn security-key format. localStorage contains credential IDs, public coordinates and relying-party hostname—not an exported authenticator private key. Server authorization remains a public-key entry plus compatible SSH algorithm configuration; this is not login protection for the web application or relay. The documentation asks for OpenSSH 8.4+ and an explicit accepted-algorithm setting; interoperability and recovery were not tested. <a href="ssheasy.md#evidence-and-provenance">[E5]</a></p>
+<h4>Browser web tunnel</h4>
+<p>A service worker forwards page fetches to the owning SSH tab, then Go performs HTTP requests over SSH TCP forwarding. This makes web interfaces reachable through the remote account, but is not equivalent to a general browser VPN, SOCKS proxy or durable tunnel service. It buffers response bodies and text-decodes outgoing request bodies, so large/binary workloads need particular testing. <a href="ssheasy.md#evidence-and-provenance">[E6]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>Browser UI → Go/Wasm SSH → WebSocket /p → nginx → Go /ws relay → target TCP server. Inside the SSH connection: PTY, SFTP and forwarded TCP channels. Separately, an admin HTTP listener exposes metrics and configuration endpoints. <a href="ssheasy.md#evidence-and-provenance">[E2]</a><a href="ssheasy.md#evidence-and-provenance">[E3]</a><a href="ssheasy.md#evidence-and-provenance">[E8]</a></p>
+<p>The two-module split is easy to follow. It also makes the web origin a high-trust component: code delivered by that origin handles credentials, remote file authority, terminal I/O and forwarding. Browser-side encryption does not remove trust in the operator serving the JavaScript/Wasm, nor in same-origin code or dependencies.</p>
+<h4>Authentication, host keys and authority boundaries</h4>
+<ul><li><strong>Relay egress is not safely constrained.</strong> The public WebSocket handshake returns success without application authentication or explicit Origin validation. The destination check rejects only three literal loopback spellings; it neither resolves-and-filters addresses nor blocks private/link-local ranges or restricts ports. Consequently callers can request TCP access from the relay's network position. Exploitability against any particular infrastructure was not tested. Use authenticated ingress plus an explicit egress allowlist/firewall, not this string blacklist. <a href="ssheasy.md#evidence-and-provenance">[E3]</a></li><li><strong>Host-key checking is interactive, not persistent pinning.</strong> Normal UI calls request a displayed MD5 fingerprint and wait for acceptance. No known-hosts store or changed-key comparison was found; verify independently every time. A callable bypass flag also exists, though inspected normal UI paths pass false. This is not a finding that all connections automatically accept host keys. <a href="ssheasy.md#evidence-and-provenance">[E2]</a></li><li><strong>Command construction crosses file/host-data boundaries.</strong> The file-manager copy function concatenates unquoted paths into a remote shell command; remote name resolution similarly interpolates a hostname into a shell command. Metacharacters/whitespace can change command meaning. The user already has SSH authority, but file names and tunneled URLs should not implicitly acquire that authority. Replace shell copy with safe file operations and quote/validate unavoidable remote command arguments. No payload was executed. <a href="ssheasy.md#evidence-and-provenance">[E4]</a><a href="ssheasy.md#evidence-and-provenance">[E6]</a></li><li><strong>HTML sinks handle untrusted text.</strong> Connection status interpolates user/host strings and reaches jQuery .html(); error/reconnect messages also use .html(). This is an injection surface in the credential-bearing origin, requiring text-only rendering and browser regression tests; no XSS proof-of-concept was run. <a href="ssheasy.md#evidence-and-provenance">[E2]</a><a href="ssheasy.md#evidence-and-provenance">[E9]</a></li><li><strong>The web tunnel weakens separation.</strong> HTTP responses are presented under the SSHeasy origin via a service worker without a separate isolation origin; arbitrary active tunneled content can share origin storage/authority. Its Go HTTP transport explicitly disables TLS certificate verification. SSH protects the browser-to-SSH-server leg, not HTTPS authenticity from that server onward. Do not use it for untrusted sites or treat its HTTPS URLs as verified end-to-end HTTPS. <a href="ssheasy.md#evidence-and-provenance">[E6]</a></li></ul>
+<h4>Privacy and credential handling</h4>
+<p>The normal connection-history object saves user, host, port, proxy preference and WebAuthn selection, not passwords/private keys. Secrets remain in input fields for reconnect; there is no demonstrated secure memory erasure. More importantly, the documented /connect route accepts password and private-key query parameters. Those become URL/history data, and the supplied nginx access format logs the request (including its query). This defeats a blanket claim that credentials never reach the web server, even though SSH authentication normally occurs inside Wasm. Do not use secret-bearing connection URLs. <a href="ssheasy.md#evidence-and-provenance">[E1]</a><a href="ssheasy.md#evidence-and-provenance">[E9]</a><a href="ssheasy.md#evidence-and-provenance">[E8]</a></p>
+<p>The relay logs request headers, source/destination information, timestamps and transferred-byte counts; audit logs are created with mode 0600. Header logging may capture other credentials introduced by an external authentication proxy. CDN-loaded assets create third-party requests; the inspected Bootstrap/jQuery/Popper tags have integrity attributes, which helps integrity but does not eliminate availability, privacy or origin-delivery trust. No external analytics were identified in the inspected first-party entry page; this was not an exhaustive bundled-code audit. <a href="ssheasy.md#evidence-and-provenance">[E3]</a><a href="ssheasy.md#evidence-and-provenance">[E9]</a></p>
+<h4>Persistence, recovery and robustness</h4>
+<p>Connection/WebAuthn metadata persists in origin localStorage; clearing storage or changing origin can break saved credential selection. No export/import or recovery ceremony for WebAuthn metadata was found. Terminal history can be manually exported as a local download. Reconnect creates a new SSH session; no server-side session resumption, command replay safety or transfer checkpointing is established. A terminal multiplexer on the target would be a separate operational choice. <a href="ssheasy.md#evidence-and-provenance">[E2]</a><a href="ssheasy.md#evidence-and-provenance">[E5]</a><a href="ssheasy.md#evidence-and-provenance">[E9]</a></p>
+<p>The service worker's client mappings are in memory, with a visible <code>vent.replacesClientId</code> typo in a replacement-client branch and no durable reconstruction. Proxy blacklists/rate configuration are also in memory. The Compose log bind mount persists audit data, but no log rotation or comprehensive state backup procedure is supplied. <a href="ssheasy.md#evidence-and-provenance">[E3]</a><a href="ssheasy.md#evidence-and-provenance">[E6]</a><a href="ssheasy.md#evidence-and-provenance">[E8]</a></p>
+<p>Static code-quality concerns include writing the source-rate map while holding only an RLock, returning from a blocked-target check without releasing its RLock, and admin routes containing a duplicate blacklist GET and a tab-prefixed source-blacklist POST while the target setter is not registered. These undermine concurrent safety and operator recovery; race/deadlock behavior was not exercised. The audit-log disable flag also checks the flag pointer rather than an empty value, so the advertised empty-string disable path appears to attempt opening an empty filename. <a href="ssheasy.md#evidence-and-provenance">[E3]</a></p><h4>Maturity, license and verification</h4><p>Anonymous GitHub metadata on 2026-11-30 reported 425 stars, 94 forks and 3 open issues, with last push 2026-11-08T20:30:56Z. The reviewed commit is dated 2026-11-08 and titled “Merge pull request #33 from hullarb/go1.27”. The releases endpoint returned an empty list and git tag enumeration returned none. These are point-in-time observations, not quality guarantees. Open issues include UI layout, React conversion and Cloudflare Workers compatibility; issue reports are not independently reproduced results. <a href="ssheasy.md#evidence-and-provenance">[E10]</a></p>
+<p>Only one first-party test file was found: a timing-based relay rate-limiter test. No tracked GitHub Actions workflow was found. There are no observed host-key, browser credential, SFTP, WebAuthn, egress or recovery regression suites. Tests and builds were not run because this review intentionally did not execute source or install dependencies. Neither CVE reachability nor browser/SSH interoperability has been audited. <a href="ssheasy.md#evidence-and-provenance">[E11]</a></p>
+<p>The root MIT license permits reuse with its copyright/permission notice and warranty disclaimer. proxy/fileserver.go carries a Go Authors BSD-style provenance header, so do not assume the root MIT text replaces upstream notice requirements. Bundled xterm licenses and the AngularJS MIT header must also be respected; a complete third-party licensing/SBOM audit was not performed. No source code was extracted into this review library. <a href="ssheasy.md#evidence-and-provenance">[E12]</a></p><h4>Pinned evidence</h4><p>All source links below are pinned to the reviewed SHA; metadata links are mutable and were checked on the review date. The canonical source was anonymously accessible and no prior same-source review was found in the public library/index.</p>
+<ul><li><strong>E1:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/README.md#L7-L51">README</a>.</li><li><strong>E2:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/main.go#L32-L109">SSH authentication, host-key callback and transport</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/main.go#L220-L330">fingerprint display and WebSocket transport</a>.</li><li><strong>E3:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/proxy/main.go#L27-L329">relay, logging and destination policy</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/proxy/admin.go#L47-L154">admin API</a>.</li><li><strong>E4:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/browser.go#L147-L247">file operations and unquoted copy command</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/browser.go#L249-L626">remaining SFTP operations</a>.</li><li><strong>E5:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/webauth.go#L48-L103">WebAuthn signer</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/index.html#L304-L396">browser credential storage</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/webauthn.html">server requirements</a>.</li><li><strong>E6:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/proxy.go#L26-L208">HTTP tunnel and TLS policy</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/sw.js#L1-L136">service-worker routing and recovery</a>.</li><li><strong>E7:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/go.mod">web manifest</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/proxy/go.mod">proxy manifest</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/node_modules/.package-lock.json">bundled npm lock</a>.</li><li><strong>E8:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/docker-compose.yaml">Compose</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/nginx/nginx.conf#L10-L49">nginx request logging</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/nginx/Dockerfile">web image build</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/proxy/Dockerfile">relay image build</a>.</li><li><strong>E9:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/index.html#L7-L235">assets, history and URL credentials</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/index.html#L399-L469">HTML sinks and terminal export</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/index.html#L492-L582">tunnel launch</a>.</li><li><strong>E10:</strong> <a href="https://api.github.com/repos/hullarb/ssheasy">repository metadata</a>, <a href="https://api.github.com/repos/hullarb/ssheasy/releases">releases</a>, <a href="https://github.com/hullarb/ssheasy/issues">open issues</a>, <a href="https://github.com/hullarb/ssheasy/commit/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5">exact commit</a>.</li><li><strong>E11:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/proxy/main_test.go">rate test</a>, <a href="https://github.com/hullarb/ssheasy/tree/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5">tracked tree</a>.</li><li><strong>E12:</strong> <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/LICENSE">MIT license</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/proxy/fileserver.go#L1-L3">Go-derived file header</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/node_modules/@xterm/xterm/LICENSE">bundled xterm license</a>, <a href="https://github.com/hullarb/ssheasy/blob/7aebf5d24afed7b25ddf880887f14dd6fc6a76d5/web/html/node_modules/angular/angular.min.js">AngularJS header</a>.</li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><th>Tool</th><th>Tradeoff</th></tr><tr><td>SSHeasy</td><td>Browser SSH with relay; study or restricted experiment</td></tr><tr><td>OpenSSH</td><td>Native client and established known_hosts workflow; preferred administration baseline</td></tr><tr><td>Guacamole / WebSSH</td><td>Server-side gateway alternatives; separately evaluate deployment and host trust</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>The README's Compose command is a development stack, not a production-hardening recipe. It builds Wasm and a relay, serves HTTP, publishes web 8080, admin 6666, Prometheus 9090, Grafana 3000 and test WebSocket forwarding 2222 without loopback-only binding. It additionally starts two test SSH containers. The proxy admin key has a fixed source default, config authorization compares a literal Basic-prefixed value, and metrics sits outside that auth middleware. The compose file supplies no key override or TLS termination. Never publish these defaults to an untrusted network. <a href="ssheasy.md#evidence-and-provenance">[E1]</a><a href="ssheasy.md#evidence-and-provenance">[E3]</a><a href="ssheasy.md#evidence-and-provenance">[E8]</a></p>
+<p>Running the stack would pull/build several images, create containers/networks, write bind-mounted log/config data and establish restart policies. No host package manager, systemd or SSH configuration changes were performed for this review. The WebAuthn documentation separately proposes modifying the target server's authorized_keys and accepted algorithms; review that change with the target administrator. Image tags are not digest-pinned, some are floating, and the included Prometheus tag is old. Build reproducibility and image availability were not verified. <a href="ssheasy.md#evidence-and-provenance">[E5]</a><a href="ssheasy.md#evidence-and-provenance">[E8]</a></p>
+<p>Before any deployment: remove demo/monitoring port exposure; require authenticated ingress and strict origins; constrain relay egress; provision a unique admin secret and private management network; serve all assets over trusted HTTPS; remove URL credentials and HTML sinks; add persistent SHA-256 host-key pinning; isolate or disable the web tunnel; fix shell construction, concurrency and admin routing; update/audit dependencies; then test reconnect, key rejection, binary transfers and resource limits in an isolated environment. The forked file manager is bundled but README also documents a separate manual build/copy workflow, so asset provenance deserves attention. <a href="ssheasy.md#evidence-and-provenance">[E1]</a><a href="ssheasy.md#evidence-and-provenance">[E7]</a><a href="ssheasy.md#evidence-and-provenance">[E8]</a></p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Study</div>
+      <p>Study the browser-side SSH design; do not expose the supplied stack as a production gateway. Relay egress, URL credentials, host trust, shell construction and tunneled-origin isolation need substantial work. Static review only; no builds, SSH sessions or hosted-service probes.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/hullarb/ssheasy">hullarb/ssheasy</a> · MIT + third-party notices</span>
+    <span><a href="ssheasy.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
