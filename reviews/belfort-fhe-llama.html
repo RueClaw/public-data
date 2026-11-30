@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encrypted Llama: milestone, not private preview — Review</title>
+<meta name="description" content="A technical review of Bel-0’s encrypted generation, shared-key demo and benchmark evidence.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / belfort-fhe-llama</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Jeremy Kun · Math ∩ Programming · reviewed 2026-11-30</div>
+    <h1>Encrypted Llama: milestone, not private preview</h1>
+    <p class="one-liner">A technical review of Bel-0’s encrypted generation, shared-key demo and benchmark evidence.</p>
+    <div class="verdict-pill">⚠️ Interesting — verify before adoption</div>
+    <div class="chips">
+      <span class="chip">Article: reuse license unspecified</span>
+      <span class="chip">Article · FHE / CKKS · Llama 3.1 8B</span>
+      <span class="chip"><a href="https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/">Jeremy Kun · Math ∩ Programming ↗</a></span>
+      <a class="chip" href="belfort-fhe-llama.md">Full cited review</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">1.7 tok/s</div><div class="lbl">Reported decode</div></div>
+      <div class="stat"><div class="num">8× B200</div><div class="lbl">Preview hardware</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>The preview is not private</h3><p>Belfort discloses a shared secret key. Anyone obtaining preview ciphertext can decrypt it; use test data only. Individual-key tests are author testimony, not an audited deployment.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>A meaningful generation improvement</h3><p>Encrypted server-side token selection removes the client sampling round trip. The reported 4.8-second first token and 1.7 tok/s exclude key provisioning and come from five requests.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Fidelity and economics need context</h3><p>The 0.028% token disagreement is a vendor greedy-decoding result, not factual accuracy. Roughly 440 output tokens per dollar describes the preview; 2,800 is a multi-user estimate.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Claims, methods, boundaries and public evidence.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Provenance</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Claims</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Analysis &amp; evidence</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Source</td><td>https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/</td></tr>
+<tr><td>Author</td><td>Jeremy Kun / Math ∩ Programming (corroborated by the site's <a href="https://www.jeremykun.com/about/">About page</a>; article author metadata is empty).</td></tr>
+<tr><td>Date</td><td>2026-11-30. HTML publication and modification metadata both report 2026-11-30T09:00:00-08:00; no separately dated revision identified.</td></tr>
+<tr><td>Reviewed</td><td>2026-11-30 (UTC)</td></tr>
+<tr><td>Retrieved</td><td>2026-11-30 UTC; initial article fetch 18:15:49 UTC. SHA-256 of independently downloaded raw HTML: 4a1c913d37fa91fc2a6a858e3ab9487afad0b832e331ad74ae38f2078a55378d.</td></tr>
+<tr><td>Verification</td><td>Static public-source review: full article and linked Belfort technical sections read; Sylph v2 abstract and targeted full-HTML methodology/table inspected. Anonymous access and canonical URL checked. No inference, accounts, installation, model downloads, source execution, security audit, or benchmark reproduction.</td></tr>
+<tr><td>Topic</td><td>Fully homomorphic encrypted LLM inference; cryptographic deployment boundaries and performance evidence.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Summary</h4>
+<p>Kun celebrates nearly two generated tokens per second for an encrypted eight-billion-parameter Llama model on eight NVIDIA B200 GPUs. His most consequential observation is that the server can select the next token under encryption and feed it back into generation without a client decrypt/select/re-encrypt round trip. This is a systems milestone if implemented as described, not simply a faster encrypted matrix multiplication. [1, 2]</p>
+<p>The article reports approximately 45 GiB of key material, one concurrent user, single-turn conversations, and roughly 500 combined prompt/answer tokens. Kun says Belfort separately let him try his own keys and that corrupting his decryption key produced gibberish. This is useful first-person testimony, not an independently inspectable audit or proof that every computation stayed encrypted. [1]</p>
+<p>The primary technical pages specify Llama 3.1 8B Instruct with original weights, 32 transformer layers, CKKS approximate arithmetic, polynomial approximations for nonlinear operations, and encrypted server-side token selection. They report 4.8 seconds to first token and 1.7 tokens/second thereafter on eight B200 GPUs at an estimated 128-bit cryptographic security level. The implementation narrative is more detailed than the blog, but not a reproducible implementation package. [2–5]</p>
+<p>The vendor explicitly documents a shared preview secret key, 128 prompt tokens and 513 total tokens, no proof of correct computation, and metadata leakage. These qualify broad claims that only the user can read the answer. The prospective individual-key architecture and the public demonstration must not be conflated. The article's rounded 500-token and 45-GiB statements also should not silently replace the vendor's 513-token and approximately 45-GB specifications. [6, 7]</p>
+<h4>Key Claims</h4>
+<ul><li><strong>Nearly 2 tokens/sec.</strong> Supported as a vendor-reported 1.7 tok/s, not measured for this review. The appendix says five consecutive 128-token-prompt requests, reporting means; client encryption/decryption adds about 50 ms and is excluded. No confidence intervals, tail latency, queue delay, or key-provisioning benchmark is provided there. Its end-to-end terminology refers to the encrypted request/response interval, not a fresh user's complete onboarding experience. [4, 5]</li><li><strong>Generation without per-token client feedback.</strong> Both Kun and Belfort describe output embedding and token selection under HE, followed by encrypted feedback. The client still tokenizes and encrypts the prompt, receives and decrypts streamed tokens, and stops the request. This removes the sequential client sampling dependency, not client work, streaming traffic, or evaluation-key setup. The performance significance is plausible; implementation was not inspected. [1–3, 5]</li><li><strong>Only the user can read the answer.</strong> Conditional on a trusted client and genuinely private secret key. The preview's shared key is disclosed by Belfort, so anyone obtaining preview ciphertext can decrypt it. The advertised confidentiality boundary is not delivered by the public demo against a party possessing that key. [6, 7]</li><li><strong>128-bit, post-quantum security.</strong> Belfort identifies CKKS and says it ran a lattice estimator on actual ring dimensions, secret distributions and total modulus including key switching, with enforced modulus caps. These are security-estimation claims, not certification. The reviewed pages do not supply complete numerical parameter sets, estimator version/results, or an implementation audit to recompute the estimate. CKKS relies on ring-lattice/RLWE-style hardness and scheme-specific assumptions; bootstrapping/evaluation-key security also needs its key-dependent/circular-security model specified. A mathematical family shared with NIST lattice standards does not make Bel-0 a NIST-standardized or certified FHE implementation. [5, 8]</li><li><strong>Nearly identical model output.</strong> Belfort reports 85 different next-token choices among 304,061 tokens (85 / 304,061 ≈ 0.02795%), using 1,000 test prompts, greedy decoding, up to 350 output tokens, and a float64 plaintext reference. Near ties differed by at most 0.015 logits. This measures numerical fidelity on a selected corpus, not factual correctness, task competence, worst-case behavior, or equivalent stochastic sampling distributions. The exact corpus, raw traces and treatment of diverging token histories are not supplied in the inspected methodology. [3–5]</li><li><strong>Dramatic improvement over prior art.</strong> Kun's approximately 30-seconds/token historical comparison lacks a named benchmark in the article. Belfort compares Sylph's 12 seconds/token to its own roughly 0.588 seconds/token: about 20.4× faster decode, not a controlled 60× same-hardware result. Sylph v2 Table I independently confirms 12 seconds on four B200 GPUs and 20-second prefill on eight RTX PRO 6000 GPUs. Its abstract's 18-second decode concerns eight RTX PRO 6000s, so is not a contradiction. Bel-0 uses eight B200s; model versions, circuits, hardware counts and measurement boundaries differ. [1, 4, 9]</li></ul>
+<h4>Strengths</h4>
+<ul><li><strong>The key-management catch is explicit.</strong> Kun says the public key arrangement defeats HE's purpose within the demo's scope. The personal-key experiment is clearly his reported experience rather than a public reproducibility claim. [1]</li><li><strong>Concrete engineering insight.</strong> Moving token selection to the encrypted server removes a latency-sensitive feedback loop. Belfort describes GPU partitioning, packing to reduce rotations, layer-specific polynomial ranges, selective bootstrapping, and encrypted KV-cache pressure. These are architectural explanations, not independently measured attribution of speedup. [2, 3]</li><li><strong>Linked limitations improve the article.</strong> They distinguish confidentiality from correctness, disclose the shared key, document metadata leakage and identify client trust. The appendix supplies sample counts and pricing assumptions, enabling arithmetic and methodological checks without code. [5, 6]</li><li><strong>Specialist perspective, appropriately bounded.</strong> Kun publicly describes work on FHE tools and openly vouches for Belfort's engineers. That is useful context and personal endorsement, not independent validation; no broader conflict-of-interest conclusion is inferred. [1, 10]</li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Gaps &amp; Limitations</h4>
+<h4>Threat model: privacy is not integrity</h4>
+<p>With individual secret keys, a correctly implemented FHE scheme can hide plaintext from the evaluator while leaving model weights plaintext on the server. The prompt, activations, KV cache, logits and generated tokens are described as encrypted; this is inference, not encrypted training. The server still observes network address, timing and size. Endpoint compromise, malicious client delivery, key theft, ciphertext-handling bugs and application-level leakage remain outside a simple ciphertext-confidentiality claim. [2, 3, 6]</p>
+<p>FHE is deliberately malleable. An evaluator can return an encryption of the wrong computation; the vendor explicitly offers no proof that the claimed model ran. Confidentiality does not authenticate output, guarantee availability or make an answer true. Deployment needs an explicit malicious-server protocol, authenticated transport, error/decryption-oracle analysis, trusted client distribution and reviewed key lifecycle. None is established by a corrupted-key screenshot. Kun's experiment is consistent with key-dependent decryption, but does not prove correct parameters, absence of plaintext paths, or adversarial security.</p>
+<h4>Provisioning and serving economics</h4>
+<p>The vendor describes about 45 GB of evaluation keys per distinct secret key—not a 45-GB secret key. Client generation, upload, storage, GPU residency and tenant switching are operational costs. The preview amortizes these through one shared key and one request at a time; it does not demonstrate multi-tenant isolation or per-user-key service at advertised latency. Belfort reports about 0.5 MB network traffic per request, rising to about 1.4 MB for streaming 100 answer tokens, excluding one-time key upload. [6]</p>
+<p>At the appendix's assumed $1.73 per B200-hour, eight GPUs cost $13.84/hour; 1.7 × 3,600 / 13.84 ≈ 442 output tokens/dollar, consistent with its roughly 440 preview figure. This arithmetic is checked independently, but the inputs are vendor assumptions, not a rental quote or measured bill. That is approximately $2,260 per million output tokens on a decode-only, continuously occupied basis; prefill, idle time, provisioning and other service costs can worsen realized economics. [4, 5]</p>
+<p>The headline 2,800 tokens/dollar point is an estimate for eight users sharing one B200, derived from single-user measurements—not observed preview concurrency and not the eight-B200 1.7-tok/s configuration. The plaintext cost curve uses BF16 vLLM, 1,000 input/128 output tokens, decode-only measurements and an envelope over different deployments. On-premise cost assumes three-year write-off and four hours/day use. Thus the claimed 2,000× cost gap and 52× speed gap describe selected operating points, not controlled identical-service comparisons. [4, 5]</p>
+<h4>Fidelity, reproducibility and scope</h4>
+<p>Original weights do not mean exact arithmetic: CKKS and range-fitted nonlinear approximations can behave differently outside calibration ranges. A low per-token disagreement rate does not imply 99.972% of whole answers are identical, nor prove absence of long-generation drift. Greedy-decoding measurements do not fully validate the broader sampling claim. The blog's hallucination anecdotes illustrate model fallibility, not a quality benchmark or proof that encryption caused errors. [1, 3, 5]</p>
+<p>The reviewed material does not provide a runnable Bel-0 source release, checkpoint/revision manifest, complete cryptographic parameter bundle, public accuracy corpus, benchmark harness or raw timing traces sufficient to reproduce the results. No live inference was attempted. Sylph was checked as a paper, not run; its long-input result includes a large public prefix and only 128 encrypted tokens, so is not a fully encrypted 4,096-token comparison. Universal world's-first priority claims are not established by this bounded review. [5, 9]</p>
+<p>The 2027/2029 production and larger-model ambitions are projections, not delivered results. Short context and single-turn usage constrain suggested document-processing applications. Local plaintext inference offers a different operational trust boundary; TEEs rely on hardware/attestation and MPC adds interaction and its own party assumptions. None is universally interchangeable with Bel-0. Read this as a research milestone to monitor, not a reason to move sensitive workloads into the preview.</p>
+<h4>Evidence &amp; Verification</h4>
+<p>All citations below were anonymously accessible on 2026-11-30 UTC. Article canonical metadata matched the requested URL. README, public reviews and the research-repository index were searched before creating this review; no existing canonical review was found. This review summarizes public material without copying source implementations or the preview key. Article reuse license was not identified; analysis and limited paraphrase only. Belfort's appendix attributes the underlying model to Meta's Llama 3.1 Community License; that does not establish a license for Belfort's implementation or this article.</p>
+<p>1. <a href="https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/">Jeremy Kun, full article</a> — review subject; author-reported personal experiment and caveats.<br>2. <a href="https://bel.belfortlabs.com/about/how-bel-0-works">Belfort: How Bel-0 works</a> — model, client/server flow and token selection claims.<br>3. <a href="https://bel.belfortlabs.com/about/five-challenges">Belfort: Five challenges</a> — approximations, packing, bootstrapping, weights and GPU layout.<br>4. <a href="https://bel.belfortlabs.com/about/results">Belfort: Results</a> — latency, hardware, fidelity and cost claims.<br>5. <a href="https://bel.belfortlabs.com/about/appendix">Belfort: Appendix</a> — measurement scope, accuracy corpus description, pricing and security-estimation method.<br>6. <a href="https://bel.belfortlabs.com/about/limitations">Belfort: Limitations</a> — shared key, context, metadata, integrity and bandwidth.<br>7. <a href="https://bel.belfortlabs.com/about/faq">Belfort: FAQ</a> — broad confidentiality and fidelity claims, qualified by limitations.<br>8. <a href="https://bel.belfortlabs.com/about/fhe">Belfort: FHE background</a> — CKKS and lattice-security context; explanation, not parameter audit.<br>9. <a href="https://arxiv.org/abs/2601.18511v2">Park et al., Sylph, arXiv:2601.18511v2</a>, <a href="https://arxiv.org/html/2601.18511v2">full HTML</a> — v2 dated 2026-06-17; Table I and input/hardware scope checked against Belfort's comparison. Abstract and targeted full text inspected, not a separate full paper review.<br>10. <a href="https://www.jeremykun.com/about/">Jeremy Kun: About</a> — attribution and publicly stated FHE background.</p>
+<p><strong>Verification results:</strong> public access and canonical identity confirmed; article raw-response hash recorded; performance and quality arithmetic checked; Sylph hardware/timing distinction corroborated from Table I. No independent evidence of deployed cryptographic correctness, measured latency, model quality or tenant-key isolation was obtained. HTML uses the trusted template with no source scripts or external assets.</p>
+<p><strong>Attribution:</strong> Jeremy Kun, Math ∩ Programming, <a href="https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/">original article</a>. Supporting technical claims attributed to Belfort Team and the cited Sylph authors.<br></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting — verify before adoption</div>
+      <p>⚠️ <strong>Interesting milestone, not a private production service.</strong> Kun's report is worth reading for its explanation of encrypted server-side token selection and the shift toward key-management and memory bottlenecks. Belfort's methodology adds substance, but the public demo uses a shared, publicly reproducible secret key, and performance and fidelity remain vendor-reported rather than independently reproduced here. Never submit sensitive data to this preview.
+</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/">Jeremy Kun · Math ∩ Programming</a> · Article: reuse license unspecified</span>
+    <span><a href="belfort-fhe-llama.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

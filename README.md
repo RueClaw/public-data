@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [belfort-fhe-llama.md](reviews/belfort-fhe-llama.md) [page](reviews/belfort-fhe-llama.html) | [Encrypted Llama at 2 tokens/sec](https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/) | N/A | ⚠️ Interesting | Encrypted token selection milestone; shared-key preview, unreplicated fidelity and substantial serving costs. |
 | [open-ontologies.md](reviews/open-ontologies.md) [page](reviews/open-ontologies.html) | [fabio-rovai/open-ontologies](https://github.com/fabio-rovai/open-ontologies) | MIT; third-party data terms | ⚠️ Interesting | Certificate-backed ontology change control; partial validation, broad mutation authority and clinical provenance caveats. Static review. |
 | [typegpu-kit.md](reviews/typegpu-kit.md) [page](reviews/typegpu-kit.html) | [software-mansion/typegpu-kit](https://github.com/software-mansion/typegpu-kit) | MIT; OFL/Apache components | ⚠️ Interesting | Composable GPU modules with explicit ownership; caller-owned recovery, asset-fetch limits and unverified GPU behavior. Static review. |
 | [celestial-cloud-city.md](reviews/celestial-cloud-city.md) [page](reviews/celestial-cloud-city.html) | [gokayfem/celestial-cloud-city](https://github.com/gokayfem/celestial-cloud-city) | No project license; MIT helper attribution | 📚 Study | Procedural WebGL2 cloud-city artwork; licensing, GPU recovery, loop continuity and local-export safety caveats. Static review. |
