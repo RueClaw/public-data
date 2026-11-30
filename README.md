@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [typegpu-kit.md](reviews/typegpu-kit.md) [page](reviews/typegpu-kit.html) | [software-mansion/typegpu-kit](https://github.com/software-mansion/typegpu-kit) | MIT; OFL/Apache components | ⚠️ Interesting | Composable GPU modules with explicit ownership; caller-owned recovery, asset-fetch limits and unverified GPU behavior. Static review. |
 | [celestial-cloud-city.md](reviews/celestial-cloud-city.md) [page](reviews/celestial-cloud-city.html) | [gokayfem/celestial-cloud-city](https://github.com/gokayfem/celestial-cloud-city) | No project license; MIT helper attribution | 📚 Study | Procedural WebGL2 cloud-city artwork; licensing, GPU recovery, loop continuity and local-export safety caveats. Static review. |
 | [glsl-studies.md](reviews/glsl-studies.md) [page](reviews/glsl-studies.html) | [gokayfem/glsl-studies](https://github.com/gokayfem/glsl-studies) | MIT + third-party notices | 📚 Study | 307 procedural GLSL studies; strong learning/reference value, host-owned GPU safety and unreproduced QA. |
 | [sophon-realtime.md](reviews/sophon-realtime.md) [page](reviews/sophon-realtime.html) | [adventists-ai/sophon-realtime](https://github.com/adventists-ai/sophon-realtime) | Apache-2.0; weight-provenance caveat | ⚠️ Interesting | Expressive full-duplex voice stack; fail-open tool guards, audio-completion and commercial provenance caveats. Static review. |
