@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Ontologies — Review</title>
+<meta name="description" content="Ontology change control with checkable certificates—and explicit limits on what they prove.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / open-ontologies</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">fabio-rovai/open-ontologies · reviewed 2026-11-30</div>
+    <h1>Open Ontologies</h1>
+    <p class="one-liner">Ontology change control with checkable certificates—and explicit limits on what they prove.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT engine · third-party data terms</span>
+      <span class="chip">Rust · Oxigraph · SQLite · Lean 4</span>
+      <span class="chip"><a href="https://github.com/fabio-rovai/open-ontologies">fabio-rovai/open-ontologies ↗</a></span>
+      <span class="chip"><a href="open-ontologies.md">Full review and evidence</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">3,128</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">347</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Proofs cover encoded assumptions, not reality</h3><p>Separate Lean checkers are a real architectural strength. Graph scope, rule coverage, input truth and the rest of the Rust engine remain outside that blanket guarantee.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Coverage and authority must be gated</h3><p>Committed SHACL baselines include failures and unknowns. Apply can accept a high-risk plan: a report is not an approval policy.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Provenance and operations still matter</h3><p>Clinical data is seeded sample mapping, not an official release pipeline. Exact-SHA CI passed, but the latest observed scheduled audit failed; tests were not rerun here.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Engine</td><td>Rust CLI; rmcp MCP; Axum HTTP</td></tr><tr><td>Graph</td><td>Oxigraph 0.5 fork pinned to <code>37db8e1522585ed2f9aa994be6c5c716859af5c8</code>; snapshot/literal-preservation patches add maintenance responsibility</td></tr><tr><td>State</td><td>SQLite plans, versions, lineage and feedback; RDF persistence explicitly configured</td></tr><tr><td>Proof</td><td>Core Lean 4; additional Isabelle/Rocq/Dafny/Aeneas work not independently verified here</td></tr><tr><td>Optional</td><td>tract-onnx/tokenizers, wasmi, PostgreSQL/DuckDB; empty default Cargo feature set</td></tr><tr><td>Interfaces</td><td>Python companion; Tauri 2, React 19, Vite and Tailwind Studio</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Certificates with a bounded claim</h4>
+<p>The inspected <code>certificate_sound</code> theorem consumes a successful <code>checkCert</code> and establishes entailment of each conclusion; its source includes an axiom-footprint guard. The emitter, serialized input, graph selection, compiler/runtime and checker invocation still matter. This is not verification of the entire Rust application. A digest binds bytes, not world truth, authorship or temporal history. Scope records are useful evidence, but Lean does not validate the chosen store scope. [S3, S4]</p>
+<p>Current tool documentation derives <strong>29 fixpoint rules out of 78 OWL RL rules</strong>, plus 10 detected clash rules; 7 false-concluding rules are not detected. No clash is not a consistency proof. The DL path lacks nominals and approximates/skips some datatype constructs. Neither successful parsing nor a green certificate establishes complete OWL 2 DL/RL conformance. [S5]</p>
+<h4>SHACL has two evaluators</h4>
+<p>Committed baselines pin W3C suite revision <code>94d8bc2bd4fc4fdc6f2964d1ec4a892329e05f06</code>:</p>
+<table><tbody><tr><td>Committed baseline (120 cases)</td><td>Pass</td><td>Fail</td><td>Undetermined</td></tr><tr><td>Rust: focus/shape/component set</td><td>73</td><td>13</td><td>34</td></tr><tr><td>Rust: full report tuple multiset</td><td>65</td><td>21</td><td>34</td></tr><tr><td>Lean evaluator</td><td>91</td><td>0</td><td>29</td></tr></tbody></table>
+<p>These are checked-in results, not this review’s runs. Zero failures in the Lean subset is not full support. The verified bridge refuses to invent a Boolean when the checker is absent/unreadable; ordinary validation exposes skipped constraints and null verdicts. Documentation admits double-counting a node selected by multiple target declarations. Gate on completeness and skipped constraints, not only a headline pass. [S6–S8, S22]</p>
+<h4>Planning does not authorize a change</h4>
+<p>Plans compare structure, consequences and logical defects, persist IDs, and retain the latest 100 plans. Proposed content is the <strong>complete desired state</strong>: omitted individuals can be deleted. Apply does not refuse a high-risk/inconsistent plan merely because analysis found a problem. Monitor policy is separate and force can bypass it; plan exit zero does not mean safe. Latest-plan defaults are session-scoped, but explicit IDs can deliberately cross that boundary. Put approval and caller isolation above the interface. [S9]</p>
+<h4>Data and ontology validity require judgment</h4>
+<p>HQDM provenance distinguishes RDFS from OWL, recorded HermiT opinions and incomplete datatype modeling. This is better than presenting every count as a proof. Missing explicit class declarations are lint findings, not automatically invalid RDF/RDFS: class status can be inferred from use, and class/property categories need not be disjoint. Domain semantics still need experts. [S10]</p>
+<p>The clinical builder is a literal <code>SEED_DATA</code> list with broad source comments, not a downloader of versioned official mappings. Samples marked equivalent/related lack per-row release/provenance/validation evidence. A tracked Parquet file exists at this revision despite the CI guide saying the data is ignored/absent. Do not use it as clinical decision support or infer exact semantic equivalence from matching labels. [S11, S12, S23]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>CLI/MCP operations reach shared graph and state services. Oxigraph holds RDF, SQLite holds metadata/saved versions, and portable certificates go to separate checkers. Default graph storage is in-memory: separate load/reason processes can otherwise certify an empty graph. Multi-invocation work needs persistent mode and a deliberate data directory. [S1, S13]</p>
+<p>Named versions serialize <strong>N-Quads</strong>, preserving graph names. Rollback reads the saved format and calls replacement after parsing; graph writes use transactional machinery rather than naive clear-then-parse. This is a meaningful recovery foundation, not proof of crash-safe consistency across RDF, SQLite, external endpoints and certificates. Back up related artifacts together and test restores; a certificate is not a full database backup. [S13, S14]</p>
+<p>Documentation can drift: the trusted-base page contains two TCB-8 accounts with different inferred-graph leakage descriptions, and known limitations retain older scope wording. Prefer pinned code/tests over a single paragraph when determining what a proof covers. [S4, S8]</p><h4>Security, privacy, authority and cost</h4><ul><li><strong>Prefer local transport initially.</strong> HTTP defaults to loopback, supports optional bearer auth, checks Host and caps MCP bodies at 4 MiB by default. No built-in TLS; permissive CORS. A token grants broad access, not per-user graph authorization. Do not expose it as an unauthenticated multi-tenant service. [S15, S16]</li><li><strong>MCP is an operator interface.</strong> Pull/push, file loads, apply and rollback read or mutate data. <code>onto_pull</code> passes caller URLs to <code>reqwest::get</code>; the inspected helper has no private-address filter, response-size ceiling or explicitly configured timeout. This is an egress/server-side request and resource risk with untrusted callers, not a live-tested exploit. Restrict filesystem/network access outside the process. [S5, S13]</li><li><strong>Local-first is not always offline.</strong> Marketplace downloads and remote SPARQL are explicit network paths; optional remote embeddings POST text with an optional bearer key to a configured provider. Graph content and errors may be sensitive. Default local reasoning needs no paid model API; providers, compute, storage and proof toolchains can cost money. No calls/spend occurred here. [S13, S17, S18]</li><li><strong>Plugins/checkers need operational trust.</strong> WASM fuel does not make malicious intent safe to grant graph authority. Pin dependencies/checkers, use least privilege, protect archives, and never let source text or model output authorize apply silently. [S15]</li></ul><h4>Licensing and reuse</h4><p>Root MIT permits engine reuse with copyright/permission notices. It does <strong>not</strong> relicense imported ontologies or terminology. Built-in marketplace entries contain URLs/formats but no license field; many follow mutable main/latest or HTTP URLs. Record independently verified versions, digests and licenses for each import. [S17, S19]</p>
+<p>W3C fixtures carry the W3C Software and Document License; HQDM provenance names Apache-2.0/Crown Copyright. Clinical seed comments do not establish a complete SNOMED CT/WHO/NHS redistribution grant or clinical validity. Check supplier terms and geographic/use restrictions before distributing derived packs. No source code, ontology data or mappings were extracted. [S10, S11, S20]</p><h4>Tests and evidence</h4><p>Static inventory found 265 top-level Rust integration-test files, certificate fixtures, property tests, W3C baselines and a CI-gate coverage convention. <code>OO_REQUIRE_FIXTURES=1</code> makes missing toolchains fail selected jobs rather than silently skip. Optional embedding tests need model files; some corpus/clinical tests can skip. File counts are not coverage. [S12]</p>
+<p>At retrieval, the exact reviewed SHA’s <strong>CI succeeded</strong>, while the latest observed scheduled <strong>Audit failed</strong> in the step that installs cargo-audit and audits Cargo.lock. Public annotations give only exit code 1; no specific advisory diagnosis was obtained. Audit workflow comments explain that existing advisories can be warnings in ordinary CI. Successful CI therefore does not establish a clean dependency audit. [M4, M5, S21]</p>
+<p>No project tests or formal proof builds ran here. Reasoner completeness, published performance, checker binaries, model accuracy, production recovery and dependency exploitability remain unverified. This is a source-grounded evaluation, not security or ontology certification.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Need</td><td>Open Ontologies</td><td>Existing alternative / tradeoff</td></tr><tr><td>Human authoring</td><td>Broad lifecycle/agent integration</td><td><a href="https://protege.stanford.edu/">Protégé</a>: purpose-built interactive editor; retain expert review</td></tr><tr><td>OWL DL oracle</td><td>Native bounded tableaux with unknowns</td><td><a href="https://www.hermit-reasoner.com/">HermiT</a>: independent reasoner comparison; JVM and different integration</td></tr><tr><td>SHACL</td><td>Rust path plus checked Lean subset</td><td><a href="https://github.com/RDFLib/pySHACL">pySHACL</a>: focused independent implementation; compare actual constraints/full reports</td></tr><tr><td>RDF service</td><td>Oxigraph plus governance/proofs</td><td><a href="https://jena.apache.org/">Apache Jena</a>: established RDF/SPARQL/SHACL components; more assembly for this workflow</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Pilot a pinned release/source in isolation; verify optional features in the actual binary. Use stdio or loopback, explicit persistence, non-sensitive inputs, restricted egress and bounded reasoning. Separate original assertions from materialized inferences; record temporal scope and rule-table identity with certificates. Require review of unknown/skipped results and high-risk plans before mutation. Archive checker versions and test restore before production. One engine binary does not mean every Lean checker, model or external solver is included. [S1–S5, S9, S15]</p><h4>Revision and verification</h4><p>Static review of ef583f5ed26d73bce447d0c659d783d3a74e4925. No builds, installs, model downloads or live probes. Release v2.1.0 resolves to ef6e781c71aaccaa35c2a1cd06169f0c862d5769; main is newer.</p><p>Manifest version is 2.1.0, Rust minimum 1.89. Latest release observed: <strong>v2.1.0</strong>, published 2026-10-23, annotated tag resolving to <strong>ef6e781c71aaccaa35c2a1cd06169f0c862d5769</strong>. Released binaries are not the reviewed main snapshot. Anonymous API snapshot: 3,128 stars, 347 forks, 6 open issues/PRs combined; last push 2026-11-24. Popularity is not validation. [S2, M1–M3]</p><h4>Evidence and provenance</h4><p>Source links below pin the reviewed SHA. Public metadata retrieved anonymously on 2026-11-30 UTC. Source claims were inspected, not executed.</p>
+<ul><li><strong>S1:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/README.md">README.md</a></li><li><strong>S2:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/Cargo.toml">Cargo.toml</a></li><li><strong>S3:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/lean/OOCert/Soundness.lean">lean/OOCert/Soundness.lean</a></li><li><strong>S4:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/docs/trusted-computing-base.md">docs/trusted-computing-base.md</a></li><li><strong>S5:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/server.rs">src/server.rs</a></li><li><strong>S6:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/tests/w3c_shacl_baseline.json">tests/w3c_shacl_baseline.json</a></li><li><strong>S7:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/tests/fixtures/shaclcore/baseline.json">tests/fixtures/shaclcore/baseline.json</a></li><li><strong>S8:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/docs/lean-certificates.md">docs/lean-certificates.md</a></li><li><strong>S9:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/docs/lifecycle.md">docs/lifecycle.md</a></li><li><strong>S10:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/docs/assets/hqdm/PROVENANCE.md">docs/assets/hqdm/PROVENANCE.md</a></li><li><strong>S11:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/scripts/build_crosswalks.py">scripts/build_crosswalks.py</a></li><li><strong>S12:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/docs/ci-gates.md">docs/ci-gates.md</a></li><li><strong>S13:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/graph.rs">src/graph.rs</a></li><li><strong>S14:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/ontology.rs">src/ontology.rs</a></li><li><strong>S15:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/SECURITY.md">SECURITY.md</a></li><li><strong>S16:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/main.rs">src/main.rs</a></li><li><strong>S17:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/marketplace.rs">src/marketplace.rs</a></li><li><strong>S18:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/embed_remote.rs">src/embed_remote.rs</a></li><li><strong>S19:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/LICENSE">LICENSE</a></li><li><strong>S20:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/tests/w3c-shacl/LICENSE.md">tests/w3c-shacl/LICENSE.md</a></li><li><strong>S21:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/.github/workflows/audit.yml">.github/workflows/audit.yml</a></li><li><strong>S22:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/src/shacl_verified.rs">src/shacl_verified.rs</a></li><li><strong>S23:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/blob/ef583f5ed26d73bce447d0c659d783d3a74e4925/data/crosswalks.parquet">data/crosswalks.parquet</a></li><li><strong>M1:</strong> <a href="https://api.github.com/repos/fabio-rovai/open-ontologies">Public metadata / workflow run</a></li><li><strong>M2:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/releases/tag/v2.1.0">Public metadata / workflow run</a></li><li><strong>M3:</strong> <a href="https://api.github.com/repos/fabio-rovai/open-ontologies/git/tags/65da21d2fd16b99200917550897b37064110737f">Public metadata / workflow run</a></li><li><strong>M4:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/actions/runs/45318967222">Public metadata / workflow run</a></li><li><strong>M5:</strong> <a href="https://github.com/fabio-rovai/open-ontologies/actions/runs/46272807259">Public metadata / workflow run</a></li><li></li></ul>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Promising certificate architecture, not complete ontology validation. Pilot with independent checks, restricted authority and explicit approval; do not treat sample clinical mappings or successful CI as production assurance.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/fabio-rovai/open-ontologies">fabio-rovai/open-ontologies</a> · MIT engine · third-party data terms</span>
+    <span><a href="open-ontologies.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
