@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe C and Safe C++ — Review</title>
+<meta name="description" content="A substantial Clang fork bringing ownership checks and restricted safe subsets to C and C++.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / safe-c</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">safe-c-project/safe-c · reviewed 2026-12-03</div>
+    <h1>Safe C and Safe C++</h1>
+    <p class="one-liner">A substantial Clang fork bringing ownership checks and restricted safe subsets to C and C++.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0 WITH LLVM-exception</span>
+      <span class="chip">C++ · ClangIR · libc++ · Lean</span>
+      <span class="chip"><a href="https://github.com/safe-c-project/safe-c">safe-c-project/safe-c ↗</a></span>
+      <span class="chip"><a href="safe-c.md">Full evidence and citations</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">145</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">6</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real enforcement, conditional guarantee</h3><p>C ownership and strict C++ lifetime checks are implemented. Unsafe code, foreign contracts and the ownership-off migration switch remain outside full enforcement.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Checking is not protected execution</h3><p>Syntax-only checking omits generated bounds, null and integer traps. Safe C++ runtime bounds protection depends on libc++ hardening.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Evidence is promising, not certification</h3><p>Lean proves abstract models, not the compiler. Linux regressions have targeted tests, but this exact revision’s observed CI checks were cancelled and no tests were run for this review.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Compiler</td><td>LLVM/Clang, ClangIR/MLIR</td></tr><tr><td>Runtime checks</td><td>Bounds safety, null traps, hardened libc++</td></tr><tr><td>Verification</td><td>lit/FileCheck, Bun, shell, Lean 4</td></tr><tr><td>Source revision</td><td>7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e</td></tr><tr><td>Release snapshot</td><td>safe-c-v0.4.0 prerelease; distinct SHA</td></tr><tr><td>Review method</td><td>Static only; no installs or source execution</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>Safe C adds ownership moves, restricted borrows, nullability, buffer counts and locking contracts to C. Safe C++ instead restricts standard C++20 ownership/container idioms and upgrades Clang lifetime diagnostics to errors. Both intend accepted checked programs to run safely or stop before memory corruption. The authors explicitly say neither has outside production adoption yet. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/README.md">[1]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/status.md">[2]</a></p>
+<p>The attraction is incremental migration: annotate maintained C rather than rewrite it, or constrain C++ to an analyzable subset. Annotation compatibility and stock-library linkage ease integration, but do not make arbitrary existing code safe. Checker-only use omits generated bounds, null and integer traps. Compiling the same annotated source with an ordinary compiler likewise does not retain Safe C's guarantees. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/status.md">[2]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/building.md">[3]</a>
+</p><h4>1. Temporal safety is implemented, but conditional</h4>
+<p>The CIR analyzer represents owners, dead values, static values and borrows, tracks parent/root relationships and invalidates borrows on ownership-changing operations. Unknown operations are intended to fail closed. Its frontend wrapper attaches to syntax-only and normal object/assembly/LLVM emission when CIR support and ownership checking are enabled. This is stronger than optional lint warnings. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/CIR/FrontendAction/SafeCOwnership.cpp">[4]</a></p>
+<p>The normal driver enables ownership, but deliberately permits <code>-mllvm -safe-c-ownership=false</code>. A build with that migration switch is not evidence of use-after-free/double-free protection. Unsafe functions also bypass ownership; unsafe blocks have a narrower exception model. <code>_Unchecked</code> pointers and unsafe wrappers move responsibility to reviewers. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/building.md">[3]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/CIR/FrontendAction/SafeCOwnership.cpp">[4]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/Driver/ToolChains/Clang.cpp">[5]</a></p>
+<h4>2. Spatial and null safety need the generated program</h4>
+<p>C uses annotated counts and bounds-aware pointer handling, with runtime checks where static proof is unavailable. Null safety is not exclusively compile-time: the inspected regression explicitly expects a trap when loading a zero-filled non-null field. C++ depends on libc++ hardening; the Linux wrapper refuses normal builds without <code>-stdlib=libc++</code>, while allowing syntax-only checking. Running a checker and shipping a stock-compiler binary loses these dynamic protections. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/status.md">[2]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/Driver/ToolChains/Clang.cpp">[5]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/test/CodeGen/safe-c-null-load.c">[6]</a></p>
+<h4>3. Race prevention is a restricted programming model</h4>
+<p>C restricts mutable globals to guarded, atomic, thread-local or constant forms; <code>_Send</code> jobs must own reachable memory rather than carry arbitrary borrows. The thread regression checks use-after-send, missing joins and unlocked access. C++ rejects mutable globals and other patterns its lifetime/allowlist combination cannot justify. These are substantive static restrictions, not a runtime race detector. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-std/thread.h">[7]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/Sema/SemaSafeCXX.cpp">[8]</a></p>
+<p>They do not establish deadlock freedom, starvation freedom, correct atomic protocols or general application correctness. The supplied pthread bridge contains unsafe implementations; its header documents that array-held handles require manual joins and overwriting a live handle can leak a thread. A failed spawn runs the job synchronously, changing latency/concurrency behavior without losing the job. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-std/thread.h">[7]</a></p>
+<h4>4. Foreign contracts are part of the trusted computing base</h4>
+<p>A types overlay includes the real library header and uses <code>#pragma clang safe_c types</code> to declare trusted ownership, bounds and lifetime promises. Coverage is partial: missing pointer contracts are rejected or require unsafe wrappers. The zlib overlay visibly describes stream buffers and leaves opaque state unchecked. That validates callers against a declaration, not the actual stock library implementation. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-types/README.md">[9]</a></p>
+<p>System/legacy headers, <code>-isystem</code> paths, unsafe code and supplied contracts are trust boundaries. The wrapper searches user-local types before packaged types, so reproducible safety also depends on the effective include path and local overrides. ABI compatibility permits linking unchecked code; it cannot extend memory-safety guarantees into that code. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/building.md">[3]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/Driver/ToolChains/Clang.cpp">[5]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-types/README.md">[9]</a>
+</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The C path combines driver-injected flags/header, Sema checks, a separate CIR ownership consumer, and normal code generation with bounds/null/integer checks. The C++ path combines an explicit restricted language/library surface with lifetime analysis and libc++ checks. Ownership analysis uses CIR without bounds instrumentation for analysis; this is not evidence that emitted code lacks bounds checks. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/CIR/FrontendAction/SafeCOwnership.cpp">[4]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/test/CodeGen/safe-c-null-load.c">[6]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/Sema/SemaSafeCXX.cpp">[8]</a></p>
+<p>The separation is useful: policy is inspectable in Sema and ownership rules, contracts live in headers, and regressions encode accepted/rejected neighbors and emitted traps. The cost is a large, fast-moving compiler fork and several interacting trusted layers. This review sampled those layers; it is not a soundness audit of all Clang/LLVM transformations.</p>
+<h4>Proofs, tests and CI: meaningful, not interchangeable</h4>
+<ul><li><strong>Formal models:</strong> Lean sources include ownership, threads and C++ core-borrow models. The thread model abstracts heap blocks to one cell and schedules statement interleavings; C++ documentation explicitly says rules were modeled from their statement, not compiler source. The gate checks imports and prohibited proof shortcuts before building. None proves that Clang implements the model. The older protection page's single-thread-only summary is narrower than the current model tree, a documentation consistency issue rather than evidence that no thread model exists. <a href="https://github.com/safe-c-project/safe-c/tree/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-lean">[10]</a></li><li><strong>Corpus evidence:</strong> the README reports 10,394 memory attack programs, 21/21 rewritten Magma CVEs, and 8,330 ported Juliet cases. These are author-reported results on adapted workloads, not independently reproduced results or an arbitrary-C coverage percentage. The corpus gate compares verdict baselines, flags newly accepted cases and uses ASan-backed judges; Linux audit mode tests accepted programs at two optimization levels. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/README.md">[1]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/utils/safe-c/check-all.sh">[11]</a></li><li><strong>Platform gap and recovery:</strong> open issues #6 and #7 report v0.3.5 Linux buffer-contract and readdir-lifetime holes. The reviewed tree contains specific regressions for both and a native Linux corpus gate; do not mistake those old reports for demonstrated unfixed HEAD bugs, or their new test files for demonstrated shipped fixes. Neither issue had comments at retrieval. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/test/CodeGen/safe-c-glibc.c">[12]</a></li><li><strong>CI definition:</strong> Linux x86_64, Linux arm64 and macOS arm64 builds plus Lean are configured. macOS gets the broad named gate set; Linux gets the native corpus audit, not every macOS gate. C++ package compile/run smoke is macOS-only. The macOS named gate list omits the separately defined fuzz gate. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/utils/safe-c/check-all.sh">[11]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/.github/workflows/safe-c.yml">[13]</a></li><li><strong>Observed result:</strong> all four check runs for reviewed SHA were cancelled. An earlier SHA's run was still in progress when queried. Workflow presence is not a green build or release certification. <a href="https://github.com/safe-c-project/safe-c/actions/runs/47054298097">[14]</a></li></ul>
+<h4>Releases, activity and performance</h4>
+<p>At retrieval, GitHub reported 145 stars, 6 forks, 6 open issues and last push 2026-12-03T06:59:32Z; these indicate activity, not reliability. Latest listed release was prerelease <code>safe-c-v0.4.0</code>, published 2026-12-03T03:39:34Z, tag resolving to <code>13debbda421e7ec6714535f4ebb54f34e5bdcd11</code>—not the reviewed main SHA. Its observed asset list contained only <code>safe-c-linux-x86_64.tar.gz</code>. Documentation mentions other platforms, but this snapshot does not establish their availability in that release. <a href="https://github.com/safe-c-project/safe-c/releases/tag/safe-c-v0.4.0">[15]</a></p>
+<p>The README's performance figures are self-reported macOS arm64 measurements, not reproduced here. Crucially, zlib and lz4 compile-time comparisons have ownership disabled; stb_image's faster variant disables bounds checks in seven hot unsafe functions. Do not present these as full-safety, general-purpose overhead figures. C++ port reports are useful feasibility anecdotes, not representative migration costs. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/README.md">[1]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-notes/ports/zlib/PORT.md">[16]</a>
+</p><h4>Verification limits</h4><p>Verified repository identity/public access, exact checked-out SHA, tag ref, observed release assets, targeted source enforcement, regression definitions, CI configuration/check statuses and canonical deduplication. The source checkout remained unmodified. No tests or proofs were run, no binaries were downloaded/executed, and no new exploitable hole is claimed. Public metadata is a retrieval-time snapshot, not a guarantee of future main/release state.
+</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Safe C / C++</td><td>Incremental but restrictive; experimental compiler and trusted contracts.</td></tr><tr><td>Rust</td><td>More mature default for new components; larger migration cost.</td></tr><tr><td>Fil-C / sanitizers</td><td>Runtime-oriented alternatives or complementary testing; different compatibility and overhead tradeoffs.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a compiler, not a hosted service requiring auth/CORS setup. A normal compiler/build has the invoking user's file access and toolchain authority; memory-safe output is not a capability sandbox. Keep compilation of hostile source and especially execution of produced binaries in a disposable, unprivileged environment without credentials. Do not enable compiler plugins, arbitrary build scripts or network access merely because the source is called “safe.” The browser playground was not executed or audited here.</p>
+<p>For a pilot: pin an exact compiler build, preserve the previous toolchain, record all flags and header overlays, start with syntax-only checks, then build and test selected components with runtime enforcement. Audit unsafe regions and ownership-off files explicitly. Keep sanitizer/fuzzer coverage and test against the actual libc/libc++ and target platform. A clean syntax check is not a substitute for that rollout gate. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/status.md">[2]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/safe-c-docs/building.md">[3]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/clang/lib/Driver/ToolChains/Clang.cpp">[5]</a> <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/.github/workflows/safe-c.yml">[13]</a></p>
+<p>A trap is fail-stop containment, not rollback: prior file writes, requests or transactions may already have occurred. Applications need their own transaction boundaries, idempotency and restart supervision. Reverting to a previous compiler is straightforward operational recovery, but reverting to stock compilation also removes Safe C-specific protections. This is independent operational analysis, not a promise made by the compiler.</p>
+<h4>Licensing and supply chain</h4>
+<p>The root license is Apache-2.0 with LLVM exceptions and expressly identifies separately licensed third-party material and legacy LLVM terms. Compiler distribution and reuse must retain relevant notices; do not assume every imported port or bundled dependency has one uniform license. No source was extracted into this review. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/LICENSE.TXT">[18]</a></p>
+<p>Build dependencies include CMake/Ninja, a C++ bootstrap compiler and CIR/LLVM components; tests add Bun, Lean and platform SDK/tooling. CI uses version-tagged actions and downloads the elan installer from a moving master URL, with workflow-wide contents-write permission for release packaging. Those are concrete reproducibility/least-privilege hardening opportunities, not proof of compromise. No dependency-vulnerability scan or binary provenance/signature verification was performed. <a href="https://github.com/safe-c-project/safe-c/blob/7ee54d34b0a9cb5fe4a26b58b78f65b851cc8a1e/.github/workflows/safe-c.yml">[13]</a>
+</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Credible enforcement work, not yet a production safety guarantee. Pilot a small component; proof models and attack corpora do not establish compiler soundness, and the reviewed revision had cancelled CI checks.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/safe-c-project/safe-c">safe-c-project/safe-c</a> · Apache-2.0 WITH LLVM-exception</span>
+    <span><a href="safe-c.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
