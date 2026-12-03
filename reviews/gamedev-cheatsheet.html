@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Dev Cheat Sheet — Review</title>
+<meta name="description" content="A 34-concept game-development glossary and AI-prompt companion.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / gamedev-cheatsheet</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Nicolas Zullo · reviewed 2026-12-03</div>
+    <h1>Game Dev Cheat Sheet</h1>
+    <p class="one-liner">A 34-concept game-development glossary and AI-prompt companion.</p>
+    <div class="verdict-pill">📚 Good reference</div>
+    <div class="chips">
+      <span class="chip">No reuse license found</span>
+      <span class="chip">Interactive reference website</span>
+      <span class="chip"><a href="https://gamedev-cheatsheet.com/">Nicolas Zullo ↗</a></span>
+
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">34</div><div class="lbl">Concepts</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">Guides sampled</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A useful map, not a complete course</h3><p>Four categories connect rendering, game feel, systems, and performance. Short prompts help identify a technique; the full guides provide essential qualifications.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Short prompts need boundaries</h3><p>Delta-time clamping loses elapsed time, and fixed-step loops still need overload limits. Offscreen animation cannot universally be stopped without affecting gameplay.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Evidence and permissions are bounded</h3><p>Five complete guides and four external technical references were inspected without running source code. Maintenance dates and reuse permissions were not established; privacy claims are not a server audit.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Evidence, scope, and limitations.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Provenance</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Findings</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Limitations</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Author</td><td>Nicolas Zullo</td></tr><tr><td>Scope</td><td>Homepage, five guides, About, Privacy, static analytics code</td></tr><tr><td>Retrieved / reviewed</td><td>2026-12-03 UTC; publication/update date not found</td></tr><tr><td>Homepage hash</td><td>SHA-256 recorded in the full Markdown review</td></tr><tr><td>Verification</td><td>No animation, engine, signup, or benchmark tests</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The homepage groups 34 concepts into 3D &amp; rendering (8), game feel (10), systems (9), and performance (7). Each pairs an explanation with an advertised interactive example and a copyable “prompt bit.” Dedicated pages add use cases, engine-neutral pseudocode, common mistakes, and sometimes further reading. This is a visual reference website, not a downloadable library or repository review. The interactive behavior was not executed or visually verified.</p>
+<p>The educational approach is concrete: describe an observable effect, name the technique, then suggest a change to a game. Coyote time and input buffering cover opposite sides of jump timing; pooling, fixed timesteps, instancing, and spatial partitioning introduce common implementation vocabulary. These are useful starting points for discussion with a developer or coding assistant, not specifications sufficient to guarantee correct output.</p>
+<p>The <a href="https://gamedev-cheatsheet.com/about/">About page</a> explicitly says examples teach techniques rather than complete engine implementations, timings and distances need testing, and optimization must be measured in a representative scene. That qualification matters: the homepage's concise copy sometimes sounds more universal than the longer material supports.</p>
+<p>The five-page sample deliberately spans all four categories: <a href="https://gamedev-cheatsheet.com/concepts/delta-time/">delta time</a>, <a href="https://gamedev-cheatsheet.com/concepts/fixed-timestep/">fixed timestep</a>, <a href="https://gamedev-cheatsheet.com/concepts/frustum-culling/">frustum culling</a>, <a href="https://gamedev-cheatsheet.com/concepts/pathfinding/">A* pathfinding</a>, and <a href="https://gamedev-cheatsheet.com/concepts/draw-calls/">draw calls</a>. Full HTML was inspected because reader-mode extraction omitted the guides' implementation and common-mistake sections. This is a bounded sample, not an audit of every concept or linked reference.</p><h4>Technical assessment</h4><ul><li><strong>Delta time makes movement frame-rate independent — useful, but conditional.</strong> Units-per-second multiplied by elapsed seconds is correct for constant-velocity displacement. The prompt also clamps elapsed time to 0.05 seconds, which discards time on slower frames; the detailed guide acknowledges this explicitly. For physics, variable-step numerical integration can change behavior even with delta time. <a href="https://gafferongames.com/post/fix_your_timestep/">Glenn Fiedler&#x27;s linked explanation</a> supports the distinction and the fixed-step alternative. Treat “all movement” as shorthand, not a proof of equivalent simulations at every frame rate.</li><li><strong>Fixed-step accumulation plus interpolation — sound outline, incomplete overload policy.</strong> The guide tracks an accumulator and interpolates previous/current states, consistent with Fiedler. Its prompt describes an accumulator capped at 0.25 seconds, while the pseudocode caps the incoming frame duration before adding it: those are not identical operations. The common-mistakes section correctly calls for a catch-up budget and warns that a fixed timestep alone does not guarantee cross-machine determinism. Supply an explicit step limit/overload policy rather than copying the loop as a complete solution.</li><li><strong>Frustum culling saves render work — do not equate visibility with gameplay inactivity.</strong> Conservative world bounds and the distinction from occlusion culling are correctly described. However, the prompt tells readers to skip both drawing and animation updates outside the view. That is unsafe as a universal rule when animation drives gameplay, collision, root motion, or events; other cameras and shadow passes also need consideration. The guide&#x27;s pseudocode only gates drawing, which is a narrower and safer claim. <a href="https://threejs.org/docs/pages/Object3D.html#frustumCulled">Three.js Object3D documentation</a> identifies view-frustum culling as an object rendering property, not an application-wide simulation rule.</li><li><strong>A* uses cost-so-far plus heuristic — correct concept, not complete algorithm.</strong> Manhattan for four-way movement and octile for appropriate eight-way costs are reasonable defaults. The guide hides initialization, edge-cost accumulation, improved-path handling, and parent updates behind an undefined relaxation helper. Its linked <a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html">Red Blob Games introduction</a> makes cost tracking and improved-route updates explicit and is the better implementation starting point. The claimed roughly 40% fewer expansions is scoped to the site&#x27;s maze, not a general speedup; it was not independently reproduced.</li><li><strong>Instancing reduces compatible draw submissions — not every rendering cost.</strong> The 400-to-1 example is a demonstration claim, not a measured end-to-end speedup. The detailed guide correctly warns about material splits, overdraw, shader cost, and lost visibility granularity. <a href="https://threejs.org/docs/pages/InstancedMesh.html">Three.js InstancedMesh documentation</a> confirms shared geometry/material plus instance transforms and notes that bounds may need recomputation after transforms change. Real draw counts depend on passes, material groups, and visibility; benchmark the target scene.</li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p><strong>Coverage:</strong> The 34-item inventory is selective. It is not a sequenced course and does not provide comprehensive coverage of networking/rollback, save formats, audio systems, asset pipelines, accessibility, testing, or shipping/platform requirements. Numerical defaults such as jump windows, shake amplitudes, and camera distances need playtesting and accessibility controls. No learning-outcome study or comparative methodology was found in the inspected material.</p>
+<p><strong>Precision and reproducibility:</strong> Short prompts lose conditions present in the full guides. Bounds, units, coordinate conventions, movement costs, and engine-managed update loops must be specified when adapting them. No tests or benchmark harness were run, and no claim is made that the examples work across engines, browsers, input devices, or frame rates. The selected references were read, not all outgoing links.</p>
+<p><strong>Maintenance:</strong> The site names a maintainer and offers corrections through a public X profile. No dated changelog, version identifier, publication/update date, or linked source repository was found in the inspected pages. This does not establish inactivity; maintenance cadence and historical correctness remain unknown. The homepage content hash identifies this retrieval, not all scripts or every guide.</p>
+<p><strong>Privacy:</strong> The <a href="https://gamedev-cheatsheet.com/privacy/">Privacy page</a> discloses first-party aggregate analytics, OVHcloud hosting, and newsletter data storage. It says analytics have no cookies, local storage, persistent visitor IDs, or fingerprinting, respect Do Not Track/Global Privacy Control, and expire raw measurements after 90 days. A static check of the homepage's linked JavaScript found DNT/GPC gating and a same-origin analytics POST with credentials omitted, supporting part of that disclosure. This is not proof of server retention, logging, or overall compliance. The policy also describes Cloudflare Turnstile on signup, email/consent/unsubscribe-token storage, deletion from live records on unsubscribe, and encrypted backups retained for 30 days. No form was submitted and no server controls were tested. Reading without subscribing avoids providing an email, but does not mean there is no analytics processing.</p>
+<p><strong>Reuse:</strong> No license grant was found in the inspected homepage, About, Privacy, or sampled guides. This review links and analyzes rather than republishes the source assets or prompt collection. Do not infer an open-source or Creative Commons license from public access or a copy button.</p><h4>Recommended use</h4><p>Use the site to identify a technique and formulate a question; then read the full concept page, follow its primary reference, translate to your engine's APIs, and test the result. For physics-loop decisions, prefer Fiedler's full treatment. For pathfinding implementation, prefer Red Blob's algorithm walkthrough and implementation material. For actual renderer behavior, consult the relevant engine documentation, such as Three.js. Those references are deeper complements, not replacements for the site's quick discovery format.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Good reference</div>
+      <p>Useful for discovering vocabulary and techniques, not production-ready implementations. Read the detailed caveats, follow primary references, and test in your engine. Static review only; animations and performance claims were not tested.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://gamedev-cheatsheet.com/">Nicolas Zullo</a> · No reuse license found</span>
+    <span><a href="gamedev-cheatsheet.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

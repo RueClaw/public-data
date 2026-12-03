@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [gamedev-cheatsheet.md](reviews/gamedev-cheatsheet.md) [page](reviews/gamedev-cheatsheet.html) | [Game Dev Cheat Sheet](https://gamedev-cheatsheet.com/) | No license found | 📚 Study | 34 game-development concepts; useful vocabulary with prompt caveats and incomplete implementation detail. |
 | [e2e.md](reviews/e2e.md) [page](reviews/e2e.html) | [e2e-inc/e2e](https://github.com/e2e-inc/e2e) | Apache-2.0 | ⚠️ Interesting | Cross-platform agentic tests and replay; strict-cache gaps, MCP host authority and credential-boundary caveats. Static review. |
 | [shadcn-ui.md](reviews/shadcn-ui.md) [page](reviews/shadcn-ui.html) | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | MIT | ✅ Deploy candidate | Editable UI source and registry distribution; strong foundation with upgrade, accessibility and installer trust duties |
 | [cellgemma-e4b.md](reviews/cellgemma-e4b.md) [page](reviews/cellgemma-e4b.html) | [google/cellgemma-e4b](https://huggingface.co/google/cellgemma-e4b) | Apache-2.0 | ⚠️ Interesting | Residual gene-expression predictor; assay-specific decoders, qualified benchmarks and research-only biological claims. |
