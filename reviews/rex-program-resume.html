@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Resume Protocol (OSC 7577) — Review</title>
+<meta name="description" content="Application-directed terminal relaunch, not durable execution or exactly-once effects.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / rex-program-resume</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Superlogical / Rex documentation · reviewed 2026-12-03</div>
+    <h1>Program Resume Protocol (OSC 7577)</h1>
+    <p class="one-liner">Application-directed terminal relaunch, not durable execution or exactly-once effects.</p>
+    <div class="verdict-pill">⚠️ Interesting but verify</div>
+    <div class="chips">
+      <span class="chip">Documentation license unspecified</span>
+      <span class="chip">Terminal protocol · static document review</span>
+      <span class="chip"><a href="https://www.superlogical.com/rex/docs/build/program-resume">Superlogical / Rex documentation ↗</a></span>
+
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">0.5</div><div class="lbl">Document revision</div></div>
+      <div class="stat"><div class="num">2026-11-25</div><div class="lbl">Updated</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A fresh process, not a checkpoint</h3><p>The application owns its saved state. Zero or repeated launches are allowed; external effects have no exactly-once guarantee. [1]</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Trust the boundary, not the PID</h3><p>The token protects against untrusted output, not hostile same-user code. Restricted children must not inherit it. [1]</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Product policy matters</h3><p>Rex requires trust rules, can retain permission-bypass flags, and stores commands in plaintext. A rule does not mean an agent reports. [2–3]</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the specification and product policy.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Provenance</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Claims</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Limits &amp; sources</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Provenance</td><td><strong>Source:</strong> https://www.superlogical.com/rex/docs/build/program-resume<br><strong>Author:</strong> Superlogical / Rex documentation; no individual byline on the reviewed page.<br><strong>Date:</strong> First draft 2026-11-18; latest listed revision 0.5, 2026-11-25.<br><strong>Reviewed:</strong> 2026-12-03 (UTC)<br><strong>Retrieved:</strong> 2026-12-03T07:06:35.441Z, anonymous HTTP 200, full Markdown representation. SHA-256: <code>6d98401b3c0eadbaa8bb4dbd12bcb07953edc0d1d2421949dbc7e9fd89bd9678</code><br><strong>Verification:</strong> Static public-document review; full protocol and linked primary documentation inspected. No installation, source execution, accounts, paid calls, service probes, crash tests, or implementation audit.<br><strong>Topic:</strong> Terminal restart declarations, session restoration, execution trust.<br></td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The actual document is <strong>Program Resume Protocol (OSC 7577)</strong>, not a workflow checkpointing API. A program sends a terminal escape sequence describing a future launch: an argument vector, owning PID, timestamp, token-derived hash, and optionally a working directory. The terminal can retain that report and later launch a new process. The protocol explicitly permits zero resumptions and repeated resumptions. It neither keeps the original process alive nor restores its memory, open connections, shell variables, or terminal modes. [1]</p><p>The application must know how to recover itself: an editor session file or an agent conversation ID can be named in the arguments. State files belong to the application; the terminal does not track, read, or delete them. The application should use separate private files per instance, tolerate missing files, make loading repeatable, and age out unused files. Saving a resume command is therefore not the same as saving the state the command needs. [1, Guidance for programs]</p><p>The report format is deliberately limited. Arguments are individually base64-encoded UTF-8, not a shell command string; control characters and relative executable paths are forbidden. Environment variables cannot be saved by the protocol. A new shell's startup environment and PATH can differ from the old one, so target/profile/context-sensitive applications should encode resolved nonsecret choices explicitly or decline to report. [1, Keys; Restoring]</p><p>Rex adds a product policy above this generic protocol. Its docs distinguish reconnecting a client to a still-running server from restarting the server. Server restart restores session structure and then either uses a trusted reported command, a detection rule, or an ordinary shell. Reporting support and a trust rule are separate requirements: built-in rules for Codex and several other agents do not mean those agents currently report. The Pi support table and prose disagree on whether support begins at 1.6.1 or the first release after it; verify the actual supported release before relying on it. [2]</p><h4>Key claims</h4><p>- <strong>“Resume” is a hint, not a guarantee.</strong> Terminals may decline reports and choose zero, one, or multiple unrelated records, with at most one foreground job per pseudo-terminal. Failure retry is discouraged, not guaranteed recovery. Rex further documents that it never tries the same saved program twice, falling back to a shell. This is not an exactly-once external-effect guarantee. [1, Restoring; 2, When a Program Doesn't Resume]<br>- <strong>Durable storage is recommended, not fully specified.</strong> Terminals saving records SHOULD save each change/removal immediately. The protocol supplies no fsync, atomic-update, transactional checkpoint, corruption recovery, or recovery-point objective. Rex documents snapshot locations and permissions, but the checked pages do not establish power-loss durability or an atomic relationship with application state files. [1, Command execution; 2, Where State Is Kept]<br>- <strong>No exactly-once claim is made.</strong> A command may run more than once or not at all. A repeat-safe resume command is the application's responsibility. Restarting an agent conversation does not prove a payment, deployment, file mutation, or tool call completed only once. Such applications need their own durable operation IDs, idempotency keys and outcome reconciliation; these are recommendations from this review, not protocol features. [1, The resume command]<br>- <strong>Authentication protects against untrusted output, not all local code.</strong> The per-pane token prevents arbitrary file or remote output from creating a valid report when the token is secret. The MAC is explicitly SHA-256(body + colon + token), not HMAC; the document motivates this for shell portability. No cryptographic audit is established here. The recommended 60-second acceptance window limits replay rather than eliminating replay within the window. PID validation is not sender authentication. [1, mac; time; Threat model]<br>- <strong>Argument fidelity is a substantive safety requirement.</strong> Elements MUST reach the program unchanged and MUST NOT become shell source. This blocks accidental evaluation of metacharacters by the terminal; it does not make the executable or its options harmless. Reporting a wrapper around an arbitrary command does not transform that command into resumable state. [1, Command execution; Examples]</p><h4>Strengths</h4><p>The specification distinguishes <strong>ignore</strong> from <strong>reject</strong> usefully: an unauthenticated or stale report cannot delete an existing record, while a verified but unacceptable changed command removes its owner's old records. This avoids silently resuming obsolete arguments. Oversized incomplete reports are ignored; applications should clear first when a replacement exceeds supported limits. [1, Records; Limits]</p><p>Lifecycle handling is unusually explicit: re-report when the session or directory changes, clear on deliberate exit but not terminal-loss signals, consider PID reuse, and allow a short exit grace period during shutdown. These details matter more than a generic “session persistence” label. [1, pid; Guidance for programs]</p><p>The threat model openly names the dangerous boundary: a restricted child with the token and terminal access can register code that later runs with the user's full rights. Reporting parents should strip the token from children; even non-reporting launchers should strip it from restricted children and not forward it over SSH or into containers. Rex additionally documents rule filtering, checks against wrapped programs, and disabling resume as root or Windows SYSTEM. These are documented defenses, not independently verified implementation properties. [1, Security; 2; 3]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Recovery and versioning</h4><p>This is application-directed relaunch, not process checkpoint/restore or a durable workflow engine. There is no report acknowledgement, acceptance receipt, transactional effect ledger, checkpoint schema, or guaranteed retention interval. A terminal may discard records; a missing application state file may yield an ordinary fresh start. Unsaved application work remains outside the contract. [1]</p><p>Protocol evolution uses unknown-key tolerance and the <code>need</code> list for keys an implementation must understand; there is no negotiated wire-version handshake. Revision 0.5 is the document revision, not a pinned Rex build. Bare executable names resolve against the *new* PATH; absolute paths reduce ambiguity but do not pin binary contents. State-format migrations, changed flags, and application downgrade compatibility remain application concerns. Rex documents refusing an unknown newer saved source, but this is not a general compatibility guarantee. [1, Syntax; Keys; 2, Debugging]</p><h4>Permissions, privacy, and cost</h4><p>Records MUST be resumed as the same user, and persisted records must not be readable or writable by other users. That does not recreate a sandbox, prior reduced privileges, or revoked authorization. Rex's built-in Claude rule retains permission-affecting flags including <code>--dangerously-skip-permissions</code>; some other agent rules retain analogous bypass flags. Operators can deny these commands or explicitly drop such flags. Automatic resume deserves explicit policy, not blanket trust in an inherited session ID. [1, Command execution; 2; 3, Built-in Rules]</p><p>No environment export reduces one leak surface, but arguments can contain secrets. Rex documents <strong>plaintext saved commands</strong>, with 0600 files and 0700 directories on Linux/macOS/FreeBSD; encryption is future work, not a current guarantee. A shared server's account owns that state. The protocol token is a launch capability and must not be logged or forwarded. Base64 is encoding, not encryption. [1; 2]</p><p>Rex's privacy page says it has no telemetry or account/license checks, while documenting mandatory Mac update checks, optional remote/Tailscale traffic, and Apple/TestFlight reporting. Those are vendor disclosures, not traffic measurements, and exclude programs run inside Rex. Neither the protocol nor the reviewed pages establish permanent free pricing or an open-source license for Rex. The protocol itself specifies no paid API, but resumed applications can incur compute, model/API, network and external-action costs. No billing controls or cost benchmarks are supplied. [4]</p><h4>Evidence and maturity</h4><p>The full public specification provides normative rules and examples, not a conformance report, benchmark, fault-injection study, or proof of deployment-wide interoperability. No implementation source or pinned build was established through the checked protocol/product pages; this review makes no claim about uninspected source availability. Public access to documentation is not permission to redistribute implementation code. No document license was identified on the reviewed specification; this review paraphrases and cites rather than extracts code.</p><p>POSIX concepts dominate the protocol and Windows mapping is left partly unspecified. Rex's actual shell/OS support must be checked separately. Runtime validation would need malformed reports, token leakage, restricted children, PATH changes, trust-rule changes, crash-between-save-and-launch, missing state, and uncertain external effects; none was performed. [1, Conventions; 2]</p><h4>Verification &amp; provenance</h4><p>- Anonymous full text returned HTTP 200 and supplied canonical URL/title in Markdown frontmatter. The full document through Revision history was read, including material beyond the fetch display limit.<br>- Hash above is SHA-256 of the returned Markdown content, excluding the fetch wrapper, with trailing whitespace normalized to one final LF; it is not an HTML/network-response hash. No source author was inferred from URL alone: the page identifies Rex/Superlogical, and the documentation index provides publication context. [1, 8]<br>- Checked linked sources below anonymously on 2026-12-03; these are living pages, not pinned implementation revisions. No source commands were run.<br>- Artifact checks cover citations, public-only content, template CSS/JS preservation, safe links, placeholder removal, HTML structure and task-only diff. They do not validate Rex behavior.</p><h4>Sources</h4><p>1. <a href="https://www.superlogical.com/rex/docs/build/program-resume">Program Resume Protocol</a>, full text, revision 0.5. Sections cited above.<br>2. <a href="https://www.superlogical.com/rex/docs/features/session-restore">Session Restore</a>, product behavior, support table, storage and failure handling.<br>3. <a href="https://www.superlogical.com/rex/docs/customize/resume-rules">Resume Rules</a>, How Rex Decides and Built-in Rules; targeted sections checked.<br>4. <a href="https://www.superlogical.com/rex/docs/reference/privacy">Privacy &amp; Telemetry</a>, vendor disclosures.<br>5. <a href="https://github.com/otty-sh/osc-88">OSC 88 primary README</a>, proposal and verification requirements.<br>6. <a href="https://github.com/tmux-plugins/tmux-resurrect">tmux-resurrect primary README</a>, scope, conservative defaults and pane/window idempotency.<br>7. <a href="https://zellij.dev/documentation/session-resurrection.html">Zellij Session Resurrection</a>, saved state, command override and confirmation gate.<br>8. <a href="https://www.superlogical.com/rex/docs/">Rex documentation index</a>, publication context and primary-doc links.</p><p><strong>Attribution:</strong> Superlogical, Rex documentation, <a href="https://www.superlogical.com/rex/docs/build/program-resume">Program Resume Protocol</a>. Documentation license not identified; independent commentary, no implementation-code extraction.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Approach</td><td>What it offers</td><td>Important distinction</td></tr><tr><td>OSC 7577</td><td>Application-declared argv, token-authenticated report, terminal-chosen resume</td><td>Portable proposal/contract, not a verified universal implementation or state engine. [1]</td></tr><tr><td>OSC 88</td><td>Related vendor-neutral resume proposal, process-identity verification gate, command plus argument-tail string</td><td>The checked primary README specifies a gate, not no security; 7577 adds token knowledge and explicit argument boundaries. Neither proves effect idempotency. [5]</td></tr><tr><td>tmux-resurrect</td><td>Saved tmux layouts/directories and conservative program list; optional Vim/Neovim sessions; tmux-continuum for continuous saving</td><td>Useful existing option for tmux users. Its claimed idempotency concerns not recreating existing panes/windows, not arbitrary external operations. [6]</td></tr><tr><td>Zellij resurrection</td><td>Serialized layouts/commands, optional scrollback, explicit per-pane resurrection-command CLI</td><td>Existing integrated option. Commands are gated by “Press ENTER to run” unless forced; app-specific CLI coupling differs from a generic escape-sequence contract. [7]</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting but verify</div>
+      <p>⚠️ <strong>Interesting but verify: a careful restart contract, not durable execution.</strong> Read this if you build terminals, editors, TUIs, or agent session integrations. Its strongest ideas are explicit argument boundaries, authenticated reports, and a candid trust model. Treat it as a specification to implement and test—not evidence that application state, external effects, or arbitrary commands survive a crash safely.
+
+---</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://www.superlogical.com/rex/docs/build/program-resume">Superlogical / Rex documentation</a> · Documentation license unspecified</span>
+    <span><a href="rex-program-resume.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
