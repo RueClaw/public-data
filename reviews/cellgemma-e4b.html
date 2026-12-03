@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CellGemma E4B — Review</title>
+<meta name="description" content="Residual transcriptomic prediction for research, with assay-specific calibration and unreplicated biological claims.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / cellgemma-e4b</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">google/cellgemma-e4b · reviewed 2026-12-03</div>
+    <h1>CellGemma E4B</h1>
+    <p class="one-liner">Residual transcriptomic prediction for research, with assay-specific calibration and unreplicated biological claims.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">Text · Gemma 4 E4B · ExpressionDecoder</span>
+      <span class="chip"><a href="https://huggingface.co/google/cellgemma-e4b">google/cellgemma-e4b ↗</a></span>
+      <span class="chip"><a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">Scientific report ↗</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">32</div><div class="lbl">Holdout settings</div></div>
+      <div class="stat"><div class="num">10</div><div class="lbl">Perturbation datasets</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Residual prediction, not a chatbot</h3><p>A shared text backbone predicts ranked signed gene residuals; dataset-specific MLPs reconstruct expression. Baselines, preprocessing and decoder choice define the actual task.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Benchmark gains are not clinical validity</h3><p>The authors report gains over mean shift across 32 settings. Normalized signal recovery, cohort splits and selected tumor-cell experiments do not establish patient benefit or universal biological generalization.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Open release, substantial boundaries</h3><p>Anonymous metadata reports ungated Apache-2.0 availability. BF16 parameter storage alone is about 15.46 GB; no inference, weight download or privacy audit was performed.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Public model card, configuration and scientific report.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Model</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Evidence</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Design &amp; safety</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Resources</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Architecture</td><td>Dense Gemma4ForCausalLM; text only; 42 layers</td></tr><tr><td>Parameters</td><td>7,730,531,370 in Hub metadata; 4.5B effective per card</td></tr><tr><td>Context</td><td>16K documented; config 131072 is not validated task capacity</td></tr><tr><td>Revision</td><td>6212145e0131d3744171739ea5232afc6aaa7c76</td></tr><tr><td>Verification</td><td>Static public sources; reviewed 2026-12-03 UTC</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Training and provenance</h4><p>The card lists CZ CELLxGENE/Human Cell Atlas and scBaseCount (including 24 species) for transcriptomic pretraining, plus WikiCrow gene descriptions. Its fine-tuning inventory is Tahoe-100M, SciPlex 3, EmeraldBay, LINCS L1000; Norman CRISPRa, Nadig/Replogle CRISPRi and Virtual Cell Challenge; Parse PBMC, Dong PBMC and TISCH2 clinical cohorts. Bulk L1000 and single-cell assays are not interchangeable. STRING-based gene context is described in the report. [1; 4, M.1–M.2]</p>
+<p>These are creator disclosures, not an independent audit of corpus counts, consent, quality, demographic coverage or dataset licensing. The report gives original dataset accessions and sources, but this review did not retrieve data. Public availability does not erase patient-data governance or transfer dataset rights through the model’s Apache license. Training coverage is concentrated in cancer cell lines and immune cells; broader tissue and disease generalization remains insufficiently characterized by the authors’ own account. [4, §4, Data availability]</p><h4>Evaluation and generalization</h4><p>The report distinguishes unseen perturbation/context pairs from unseen perturbations, mechanisms, cell contexts, donors and gene combinations. It harmonizes chemical identities, gene targets and contexts across co-trained datasets to reduce cross-dataset leakage. It discloses three cross-screen gene-symbol exceptions involving different perturbation modalities and an exclusion sensitivity check (0.495 versus 0.493 in the affected Norman setting). An author-run n-gram/edit-similarity overlap check reports zero overlap with Gemma 4 pretraining; that is not an independently audited proof against every kind of biological or semantic overlap. [4, M.2.3]</p>
+<p>The precise M.3.3 definition of Pearson Δ is correlation across measured genes between predicted and observed population-mean shifts from control. Earlier report prose loosely associates it with DEGs, so the methods equation is the better reference. Correlation alone does not establish calibrated absolute effects, causal mechanism, functional activity or utility in a different assay. The report also includes DEG R², rank/direction metrics, overlap and distributional metrics. [4, §§2.2, M.3.3]</p>
+<p>Representative card values (CellGemma versus mean shift): Tahoe unseen perturbation 0.56 ± 0.02 versus 0.26 ± 0.02; L1000 unseen cell line 0.15 ± 0.01 versus 0.13 ± 0.01; TISCH cross-study 0.28 ± 0.02 versus 0.05 ± 0.01. Appendix tables describe means and standard errors over held-out perturbation/context pairs; these are not patient confidence intervals or proof every small difference is significant. [1; 4, Appendix benchmark tables]</p>
+<p>Comparators include C2S-Scale 27B, scGPT, STATE/Tx1 encoders with prediction heads, TxPert, GEARS, MLP, Rhaister and mean shift. The authors retrain applicable methods on common partitions and a shared gene vocabulary, freezing designated upstream encoders. Their Benchmark Score assigns zero to unsupported settings, blending capability coverage with accuracy; Normalized Recovery uses empirical split-half ceilings on supported tasks. Prefer shared-split comparisons over sweeping aggregate rankings. [4, §§2.1–2.2, M.3]</p>
+<p>Clinical-cohort benchmarks are also limited: within-study TISCH reserves 30% of cells in 11 training cohorts, whereas cross-study holds out nine cohorts. A within-study cell split is not equivalent to independent unseen-patient prospective evaluation. Neither split constitutes a diagnostic or therapeutic trial. [4, M.2.3]</p><h4>Evidence limits</h4><p>No independent performance, privacy, safety or biological replication was conducted. The report is a launch preprint, not independently verified peer review. Source code, complete training artifacts, weights and datasets were outside scope; the released example does not itself reproduce the full paper pipeline. Model/card configuration discrepancies, cross-assay calibration, sparse-output ranking, stochastic generation and limited biological coverage all matter before deployment. No benchmark should be converted into a claim of clinical validity. [1–5]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>CellGemma is not a chatbot, image model, sequence-design tool or medical adviser. It consumes a fixed text prompt describing a perturbation, ranked baseline gene expression and a mean-shift prediction, then generates ranked signed residual gene symbols. Researchers can use those predictions to prioritize hypotheses for compound screening, target research and mechanism exploration. The model card explicitly excludes diagnosis, patient care and medical decision-making. [1]</p>
+<p>The two-stage system matters more than the E4B label. A shared decoder-only language model predicts residual changes, while dataset-specific ExpressionDecoder MLPs reconstruct continuous expression. The card instructs users to pseudobulk counts, restrict to protein-coding genes, library-size normalize and log1p-transform, then rank the top 1,000 expressed genes. Assay-specific baseline priors and decoders are essential; a single backbone does not mean a universal calibrated output model. [1]</p>
+<p>Google reports training on more than 564 million profiles/500 billion tokens and fine-tuning across ten perturbation datasets. The report evaluates 32 holdout settings across drug, genetic, cytokine and clinical-cohort contexts. Its 48.9% normalized signal recovery versus 32.7% for mean shift is a benchmark-specific, noise-ceiling-normalized quantity—not “49% accuracy,” a measure of treatment efficacy, or a guarantee on a new sample. [4, §§2.1–2.2, M.3.3]</p>
+<p>The announcement also reports prospective laboratory follow-up in selected thyroid tumor cell lines involving antigen expression and CAR T activity. The report explicitly leaves more complex tumor/immune environments unresolved. This is author-reported preclinical evidence, not independent replication, an animal/clinical efficacy result or permission to translate outputs into patient interventions. [4, §3–4; 5]</p><h4>Configuration and output caveats</h4><p> the card advertises 16K context; config.json sets max_position_embeddings=131072. The report describes 16,384-token training packing. Treat 16K as the documented task context, not proof that useful 128K inference has been validated. The card also describes unified keys/values while config has attention_k_eq_v=false; without inspecting the implementing library, that prose/config relationship is unresolved. [1,3–4]</p>
+<p>A subtle output-label issue deserves attention: the card calls reconstructed differences “LFC,” but its example returns predicted_expr − ctrl_expr after log1p preprocessing. That transformed-expression difference is not automatically a conventional raw-expression log2 fold change; preserve the exact preprocessing and metric definition. The parser drops unknown genes; absent residuals fall back to baseline. Sparse generation therefore constrains ranking over ungenerated genes, a limitation acknowledged in the report. [1; 4, §4]</p><h4>License, privacy and misuse</h4><p>Apache-2.0 permits reuse and modification subject to license, notice and change-marking obligations, with patent provisions and warranty disclaimers. The public file listing contains no standalone LICENSE entry; the card and metadata link the full Apache text. Gated=false describes current Hub metadata, not proof of every possible download path or downstream dataset permission. The model card’s research-only/no-clinical-use guidance is a safety boundary; do not misdescribe it as a custom Apache field-of-use restriction. [1–2,6]</p>
+<p>Local inference can avoid sending profiles to a hosted service, but does not itself anonymize transcriptomic data or secure logs, backups and collaborators. Do not upload sensitive patient profiles to public demos; assess consent, access controls, retention, re-identification risk and applicable regulation separately. No sensitive input was used here. The card says no conversational alignment or dialogue moderation was applied. Gene-only output is not a biological misuse safeguard: downstream interpretation and experimental access still need institutional oversight and application-specific safety review. [1,5]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>The published example uses Transformers, PyTorch, Accelerate, safetensors and huggingface_hub (also importing NumPy). It samples at temperature 0.7 with up to 8,192 new tokens, so reproducible evaluation needs pinned software/revision, controlled seeds and repeated-sampling analysis. Config records transformers_version=5.18.0.dev0; compatibility with any particular installed release was not tested. [1,3]</p>
+<p>Arithmetic from the API parameter count gives approximately 15.46 GB (14.40 GiB) for BF16 parameter storage alone. This excludes caches, activations, allocation overhead, tokenizer, decoders and potentially additional stored tensors; it is not a minimum-VRAM recommendation. Quantized memory/accuracy, CPU throughput and workstation latency were not measured. The report’s inference-cost analysis uses a standardized FLOP estimate at 1,000 generated gene slots, not wall-clock deployment benchmarks; reported training used 512 TPU v5p chips. Do not confuse inference affordability with affordable reproduction of training. [2; 4, M.1, A.3.1]</p>
+<p>For an eventual research pilot, compare against matched mean shift and simpler models first, keep baseline/decoder/preprocessing paired, and validate on a genuinely held-out assay with uncertainty and laboratory follow-up. The card explicitly says new assays with different technology or normalization require decoder retraining. No installation or pilot was performed in this review. [1,4]</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Useful research architecture and explicit holdout methodology, not a clinical or universally calibrated virtual-cell system. Creator-reported benchmarks and a narrow laboratory proof-of-concept require independent replication; new assays need matched decoders and experimental validation.</p>
+    </div>
+  </section>
+
+<h4>Primary sources and provenance</h4><ul><li>[1] <a href="https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/README.md">Pinned card</a></li><li>[2] <a href="https://huggingface.co/api/models/google/cellgemma-e4b">Hub metadata</a></li><li>[3] <a href="https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/config.json">Pinned config</a></li><li>[4] <a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">Report, Wang et al., 2026-12-01</a></li><li>[5] <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/">Launch, Azizi and Barral, 2026-12-01</a></li><li>[6] <a href="https://gemma.ai/resources/apache-2/">Apache-2.0</a></li></ul><p>Retrieved 2026-12-03 UTC. Card SHA-256: e78ea820377cfb6546257212ff3fbdad346fdb17fe35ede575d5e2573e489663. Report SHA-256: 2f2e085527f7a0a925aa0cc0222b9aecd1cfa3628cf0afda2b332fe3b2c801ff. Research-only; no model or biological tests.</p>
+  <footer>
+    <span>Attribution: <a href="https://huggingface.co/google/cellgemma-e4b">google/cellgemma-e4b</a> · Apache-2.0</span>
+    <span><a href="cellgemma-e4b.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [cellgemma-e4b.md](reviews/cellgemma-e4b.md) [page](reviews/cellgemma-e4b.html) | [google/cellgemma-e4b](https://huggingface.co/google/cellgemma-e4b) | Apache-2.0 | ⚠️ Interesting | Residual gene-expression predictor; assay-specific decoders, qualified benchmarks and research-only biological claims. |
 | [rex-program-resume.md](reviews/rex-program-resume.md) [page](reviews/rex-program-resume.html) | [Program Resume Protocol](https://www.superlogical.com/rex/docs/build/program-resume) | N/A | ⚠️ Interesting but verify | OSC 7577 terminal relaunch contract; token trust, application-owned state, plaintext records and no exactly-once guarantee. Static document review. |
 | [regicideosarch.md](reviews/regicideosarch.md) [page](reviews/regicideosarch.html) | [awdemos/RegicideOSArch](https://github.com/awdemos/RegicideOSArch) | GPL v3 declared; license text absent | 📚 Study | Experimental Arch/COSMIC images; unsafe access defaults, build trust and boot/rollback integration gaps. Static review. |
 | [safe-c.md](reviews/safe-c.md) [page](reviews/safe-c.html) | [safe-c-project/safe-c](https://github.com/safe-c-project/safe-c) | Apache-2.0 WITH LLVM-exception | ⚠️ Interesting | Experimental Clang safety modes; trusted FFI, conditional runtime checks and unverified platform gates. Static review. |
