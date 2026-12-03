@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e2e — Review</title>
+<meta name="description" content="Cross-platform tests combining exact assertions, agent actions and recorded replay.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / e2e</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">e2e-inc/e2e · reviewed 2026-12-03</div>
+    <h1>e2e</h1>
+    <p class="one-liner">Cross-platform tests combining exact assertions, agent actions and recorded replay.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">TypeScript · Playwright · agent-device · Rust</span>
+      <span class="chip"><a href="https://github.com/e2e-inc/e2e">e2e-inc/e2e ↗</a></span>
+      <a class="chip" href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/README.md">source 02191ce4dce8</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">14,703</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">825</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Replay is not a no-model firewall</h3><p>Strict cache rejects stale recordings, but missing or incomplete recordings can still run live. Semantic judgments remain model-backed; use exact assertions for release-critical invariants.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>MCP grants host execution authority</h3><p>The stdio server exposes run_code through its call catalog. AsyncFunction executes ordinary Node JavaScript with imports and process access, not a browser-only sandbox.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Secrets need destination and artifact controls</h3><p>Host-side secret handles and encrypted app sessions are useful defenses. Redirect headers, a WebKit basic-auth exception, images, video and app logs still require explicit containment.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Runner</td><td>TypeScript / Node; e2e 0.26.1</td></tr><tr><td>Engines</td><td>Playwright web; agent-device mobile; experimental desktop/Electron</td></tr><tr><td>Models</td><td>Optional AI SDK, ACP adapters, local or remote providers</td></tr><tr><td>Build / tests</td><td>pnpm, TypeScript, Vitest and Cargo; not executed in this review</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>1. Replay is useful, but “strict” is narrower than “offline”</h4><p>The core checks recording completeness and start-route context, relocates targets, replays actions and verifies an end-state delta. Non-strict divergence can hand the already-executed prefix to the live executor. Strict mode throws REPLAY_STALE for selected stale-recording reasons, including changed recorded keys, rather than silently healing them. However, missing/truncated recordings and an unavailable store can still dispatch live execution; the README warns about unrecorded/gapped steps. Built-in agent.assert, waitFor and extract still call a model. Deterministic locator assertions are the clearest model-free gate. Review reports and cache coverage rather than treating the flag as a spending or network firewall. [1][3]</p><h4>2. Host-side secret authorization is real, but not destination authorization</h4><p>Secret-fill code checks configured handles, editable/enabled fields and password purpose before resolving plaintext. This is meaningfully safer than asking the model to type a password string. It does not establish an origin allowlist: a model can navigate to another site and use an available step secret there. Text redaction does not cover arbitrary transformed values, screenshots of secrets outside secure fields, raw app logs or video. Treat app content as prompt-injection exposure and give tests disposable, least-privilege accounts. [4][5]</p><p>The web engine scopes configured headers to the request&#x27;s starting origin, but redirects retain them. Its WebKit workaround explicitly returns an unscoped basic-auth credential when an allowed origin uses a default port or IPv6 host. This is a concrete implementation-backed exception, not an untested claim that all credentials are origin-confined. Avoid sensitive preview credentials across redirects and avoid this WebKit basic-auth configuration when visiting untrusted origins. [6]</p><h4>3. MCP is a trusted local execution interface</h4><p>The server uses stdio, not a public authenticated HTTP service; the launching process and MCP client&#x27;s approval policy are the access boundary. The session call catalog includes run_code, which compiles ordinary JavaScript with AsyncFunction in the Node process. Dynamic imports, process and fetch are available; a test explicitly checks these capabilities. The security reference says it is on by default with no CLI disable flag and that approving the generic call tool includes it. This is intentional functionality, not a claimed exploit: connecting this MCP server grants substantially more authority than a browser-only action list. Never rely on a client-side shell restriction to sandbox a separately launched server. [2][7]</p><h4>4. Better persistence safeguards than a plain auth-state dump</h4><p>Per-run app sessions use AES-256-GCM, a random in-memory key transferred to workers via IPC, identity/expiry checks, atomic writes and restrictive creation modes. This is distinct from provider OAuth credentials, which are stored as permission-restricted JSON with atomic replacement and advisory refresh locks, not encrypted by this store. Cache recordings are unsigned executable action inputs; non-secret typed values may remain in them. Review committed recordings like test code and do not mistake file permissions for protection from the same user or a compromised runner. [8][9]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The e2e runner coordinates config loading, fixture/worker lifecycles and artifacts. The core package separates engine contracts from agent observation, tool dispatch, replay and recording. Engines translate that common surface into Playwright, device or desktop operations; optional providers allocate hosted infrastructure. The internal agent consumes app observations through bounded action interfaces, whereas project tools/config/tests execute with host permissions. ACP launches a separate coding-agent process; its environment helper removes designated secret variables and NODE_DEBUG but otherwise derives from the runner environment. Permission mediation is not OS isolation. [1][4][10]</p><p>Recovery is deliberately layered: per-phase fixture budgets preserve a separate teardown window after body timeout; MCP disconnect handling closes sessions and logs teardown failures; replay can continue from partial progress. None of this proves rollback of app-side effects. A payment, message or account mutation already performed is not undone by a failed end-state check or a retry. Seed isolated fixtures, make cleanup idempotent, and reconcile external effects before retrying sensitive flows. run_code timeout uses asynchronous cancellation/racing, not a separate process kill boundary. [3][7][11]</p><p>- Model-backed steps send instructions and observed app content to the selected provider; hosted browser/device integrations add another data processor. Local execution is not automatically local-only inference. No provider pricing, retention policy or subscription entitlement was independently verified.
+- Telemetry is enabled by default. The implementation collects bounded events, random machine/session identifiers and a hashed project identifier, with opt-outs including E2E_TELEMETRY_DISABLED=1 and DO_NOT_TRACK. “Anonymous” is the project&#x27;s description; persistent pseudonymous identifiers still deserve a policy decision. This review inspected construction/opt-out logic, not captured network traffic. [12]
+- Screenshots, video, downloads, app stdout/stderr and saved cache values need artifact retention/access rules. The security docs are unusually explicit about redaction exceptions, including model-visible pixels. [5]
+- Bounds on steps/model calls and fixture timeouts help contain work, not guarantee a dollar ceiling. Cache misses, semantic judgments, retries and hosted-device duration still cost resources. The default maxSteps is 25; it is not a cost estimate. [14]</p><p>The repository contains concrete integration tests for MCP ordinary-Node behavior, disconnects, secrets, cache replay, changed-key strict failures and encrypted session handling. The spec workflow defines lint/type checks, package tests across Node versions, browser testbed shards, fresh-install smoke tests, Bun checks and macOS Rust jobs. Actions inspected in that workflow use commit-pinned references and top-level contents: read. A PR testbed path uses model-assisted filtering when a key exists; other paths include full suites. These are workflow definitions and test assertions, not proof that this SHA passed all jobs. No test pass rate, coverage percentage, benchmark speedup or model reliability claim was reproduced. [15]</p><h4>Provenance and evidence</h4><p>Reviewed 2026-12-03 UTC at 02191ce4dce82e0d5ad72201fb5321a1a5e9897b. Release e2e@0.26.1 is a different revision. Static source review only; CI definitions were inspected, not verified passing. Public popularity counts are a review-date snapshot.</p><ul><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/README.md">[1] README and package surface</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/e2e/src/mcp/server.ts">[2] MCP stdio server</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/core/src/agent/step-cache.ts">[3] Replay decisions and handoff</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/core/src/agent/secrets.ts">[4] Secret fill authorization</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/docs/reference/security.mdx">[5] Security reference and documented exceptions</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/web/src/protected-app.ts">[6] Configured browser credential routing</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/e2e/src/session-tools/run-code.ts">[7] Ordinary Node MCP execution</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/core/src/run/sessions.ts">[8] Encrypted app session store</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/e2e/src/oauth/store.ts">[9] Provider OAuth credential store</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/acp/src/session.ts">[10] ACP process and permission mediation</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/core/src/run/budget.ts">[11] Per-phase recovery budgets</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/e2e/src/telemetry/telemetry.ts">[12] Telemetry construction and opt-outs</a></li><li><a href="https://api.github.com/repos/e2e-inc/e2e">[13] Public GitHub repository metadata</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/core/src/config/agent.ts">[14] Agent limits</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/.github/workflows/spec.yml">[15] Spec CI definition</a></li><li><a href="https://github.com/e2e-inc/e2e/blob/02191ce4dce82e0d5ad72201fb5321a1a5e9897b/packages/web/src/browser-connection.ts">[16] Chromium sandbox default</a></li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>Best fit</td><td>Tradeoff</td></tr><tr><td>Playwright Test</td><td>Deterministic browser gates</td><td>Less extra agent/replay machinery</td></tr><tr><td>Maestro</td><td>Mobile declarative flows</td><td>Different semantic-agent and extensibility model</td></tr><tr><td>Appium</td><td>Broad device driver ecosystem</td><td>More infrastructure assembly</td></tr><tr><td>e2e</td><td>Unified locator / agent / MCP workflow</td><td>More trust boundaries and pre-1.0 change</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is primarily a local/CI runner, not a multi-tenant service to expose. Pin package and engine versions; validate against the exact browser/device combination. Put untrusted PR code and MCP in a separate least-privilege environment without production secrets or write tokens. On Linux, Chromium&#x27;s sandbox is opt-in in the inspected implementation; enable it where supported, but retain an external isolation boundary. Restrict egress independently when no model/network use is permitted. Use exact locator assertions for release-critical invariants; audit replay coverage, retained artifacts and cloud cleanup behavior before broader deployment. No deployment was attempted. [6][16]</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Pilot on isolated test infrastructure. Assertion-backed replay is valuable, but strict cache is not universally model-free, MCP grants ordinary Node execution, and browser credentials have important destination exceptions. Static review only; no tests or live security probes run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/e2e-inc/e2e">e2e-inc/e2e</a> · Apache-2.0</span>
+    <span><a href="e2e.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

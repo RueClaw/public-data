@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [e2e.md](reviews/e2e.md) [page](reviews/e2e.html) | [e2e-inc/e2e](https://github.com/e2e-inc/e2e) | Apache-2.0 | ⚠️ Interesting | Cross-platform agentic tests and replay; strict-cache gaps, MCP host authority and credential-boundary caveats. Static review. |
 | [shadcn-ui.md](reviews/shadcn-ui.md) [page](reviews/shadcn-ui.html) | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | MIT | ✅ Deploy candidate | Editable UI source and registry distribution; strong foundation with upgrade, accessibility and installer trust duties |
 | [cellgemma-e4b.md](reviews/cellgemma-e4b.md) [page](reviews/cellgemma-e4b.html) | [google/cellgemma-e4b](https://huggingface.co/google/cellgemma-e4b) | Apache-2.0 | ⚠️ Interesting | Residual gene-expression predictor; assay-specific decoders, qualified benchmarks and research-only biological claims. |
 | [rex-program-resume.md](reviews/rex-program-resume.md) [page](reviews/rex-program-resume.html) | [Program Resume Protocol](https://www.superlogical.com/rex/docs/build/program-resume) | N/A | ⚠️ Interesting but verify | OSC 7577 terminal relaunch contract; token trust, application-owned state, plaintext records and no exactly-once guarantee. Static document review. |
