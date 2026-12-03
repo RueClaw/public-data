@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegicideOSArch — Review</title>
+<meta name="description" content="Experimental Arch/COSMIC image pipelines and privileged Btrfs update tooling—not a certified AI desktop.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / regicideosarch</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">awdemos/RegicideOSArch · reviewed 2026-12-03</div>
+    <h1>RegicideOSArch</h1>
+    <p class="one-liner">Experimental Arch/COSMIC image pipelines and privileged Btrfs update tooling—not a certified AI desktop.</p>
+    <div class="verdict-pill">📚 Study</div>
+    <div class="chips">
+      <span class="chip">GPL v3 declared; license text absent</span>
+      <span class="chip">Python · Bash · Dagger · Arch · Btrfs</span>
+      <span class="chip"><a href="https://github.com/awdemos/RegicideOSArch">awdemos/RegicideOSArch ↗</a></span>
+
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">3</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">1</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real engineering, qualified claims</h3><p>The product is a Linux image builder plus Python update tools. Optional AI-workforce sources are absent, Asterinas is separate research, and v0.0.4 is source-only.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Audit trust before building</h3><p>Default access combines a known-password user, passwordless wheel sudo and enabled SSH. One gptfdisk staging path disables TLS verification; ROOTS encryption leaves HOME and OVERLAY outside its scope.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Rollback needs boot-level proof</h3><p>The x86 builder installs GRUB but A/B management writes systemd-boot entries. Slot boot assets and whole-transaction recovery are not assured; source tests are not evidence of successful cold-boot recovery.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Image assembly</td><td>Python Dagger SDK; common package/cache helpers and per-target pipelines</td></tr>
+<tr><td>Provisioning</td><td>Bash post-install stages; Arch package lists; optional npm and Flatpak downloads</td></tr>
+<tr><td>Desktop/runtime</td><td>COSMIC, Linux, Podman, Distrobox; optional NVIDIA drivers</td></tr>
+<tr><td>Storage</td><td>ROOTS, OVERLAY and HOME layouts; Btrfs subvolumes plus writable OverlayFS</td></tr>
+<tr><td>Boot</td><td>QEMU/UEFI; x86 builder installs GRUB, A/B manager assumes systemd-boot</td></tr>
+<tr><td>Management</td><td>Standard-library Python CLI; pacman, Btrfs, mkinitcpio subprocesses</td></tr>
+<tr><td>Validation</td><td>pytest sources, archive regressions, privileged loop-device integration and VM smoke scripts</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>RegicideOSArch is awdemos’s Arch-based side project alongside the Gentoo RegicideOS. It assembles COSMIC desktop images with container tooling and NVIDIA support, plus x86_64, ARM64, WSL and experimental ARM64 ext4/unkernel output paths. The normal distribution uses Linux; Asterinas is a separate research harness, not its production kernel. [S1, S2]</p>
+<p>Its substantive custom runtime is a small Python package exposing package transactions, snapshot rollback and root-image installation. The AI CLI installation is real, but the optional workforce installer explicitly skips absent source assets; those assets are not present in this checkout. README discussion of regicideDB/Turso is not evidence of a shipped, audited agent runtime. [S3, S4]</p>
+<p>The anonymous metadata snapshot reported 3 stars, 1 fork, no open issues, and last push at 2026-12-02T22:28:03Z. The issues endpoint returned six closed pull requests and no ordinary issues. These are activity observations, not safety evidence. Latest published release was <strong>v0.0.4</strong>, source-only with zero uploaded assets; tag object 9ef93d4c7977c1a2e37066b905cd9318880f6d17 resolves to commit bc44f8941f2aec6fe336223d33991f8ec995e369, not the reviewed HEAD. Its publication timestamp is 2026-09-13T00:36:12Z. README separately points to an older ISO hosted in the sibling Gentoo repository; that artifact was not downloaded or verified. [S1, M1–M3]</p><h4>Useful decomposition, not an appliance</h4>
+<p>Dagger separates package assembly and exports from shell disk builders; post-install work is split into domain stages. Base containers have digest pins, and Python dependencies have a lockfile. This makes the intent inspectable, but rolling pacman packages, current npm installs and first-boot Flatpaks still make output time-dependent. The repository is more useful to distribution engineers than users seeking an install-and-forget desktop. [S3–S6]</p>
+<h4>Archive defenses are substantive</h4>
+<p>Image installation requires a caller-supplied SHA256 or an explicit development bypass, copies the input into a private staging file before verification, validates archive paths/link interactions, rejects special files and duplicate symlink conflicts, and stages extraction before handoff. Error handling attempts restoration and retains a backup when handoff recovery is incomplete. These are valuable controls, not proof of a complete privileged parser audit; the image’s reseed script is subsequently executed as root, so accepting an image still means trusting its publisher. [S7, S8]</p>
+<h4>Snapshots and A/B roots are separate mechanisms</h4>
+<p>Package updates snapshot the writable etc/var/usr subvolumes. Root-image A/B mode is opt-in via --ab; the documented default image install instead replaces the target root’s entries. Snapshot storage is actually on OVERLAY, correcting a cross-filesystem problem, while README still describes storage under ROOTS. Neither mechanism is an off-device backup. [S7, S9–S12]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The build graph is roughly: pinned container base → current packages → post-install stages → rootfs archive → SquashFS/live ISO or host/VM disk builder. Runtime package changes go through pacman and snapshot bookkeeping; image changes go through staged archive extraction, optional slot activation, and boot entry rewriting. There is no web-service authentication/CORS boundary here: the important boundaries are host root, image publisher, package registries, guest access and boot/recovery state. [S3, S5–S12]</p>
+<h4>High-priority security and privacy findings</h4>
+<p>1. <strong>Development access defaults are unsafe on a reachable machine.</strong> The image creates a known-password default user, grants wheel passwordless unrestricted sudo, deletes the root password rather than locking it, and enables sshd. README’s description of the root password disagrees with the script. A separate recovery password hash is baked into recovery files. Exact empty-password login behavior depends on PAM/SSH configuration, but changing only the user password does not remove the broad sudo policy or fix root/recovery access. No network login was attempted. [S13, S14]<br>2. <strong>One builder dependency path bypasses TLS verification.</strong> The VM-image wrapper fetches gptfdisk metadata and its package with curl -k, extracts the archive without a visible signature/checksum gate in that path, and stages its binaries; the guest builder copies these into /usr. This permits network substitution where the attacker can intercept that connection. Pacman’s usual trust checks elsewhere do not protect this direct extraction path. Remove the bypass and verify authenticated package signatures before using downloaded tools. [S15, S16]<br>3. <strong>“Encrypted” does not mean user-data encryption here.</strong> The x86 builder encrypts ROOTS with LUKS2/PBKDF2 for GRUB compatibility, while it formats OVERLAY and HOME separately without encryption. User files and mutable application/configuration data therefore are not covered by that ROOTS option. Protect those partitions separately if confidentiality is required. [S17]<br>4. <strong>Checksums are not publisher authentication.</strong> Installation’s mandatory digest is a good integrity control, but source authenticity depends on where the expected digest comes from. Fetch allows HTTP as well as HTTPS, follows urllib transport behavior, and has no explicit total-size quota. No signed release-manifest verification, anti-rollback version policy or reproducible-build attestation was found in the examined updater/release path. Prefer independently authenticated release metadata; do not use the development bypass. [S7, S8, S18]<br>5. <strong>AI and first-boot networking widen the trust surface.</strong> OpenCode is installed globally through an unversioned npm request that permits its install scripts, and installation failure is ignored. Flatpaks can be fetched on first boot; failures can still be followed by a completion marker. No application-level telemetry conclusion can be drawn from these install hooks. Model-provider prompts/files, accounts, retention and costs depend on later configuration and upstream software, not an audited local-only promise. [S4, S6, S23]</p>
+<h4>Recovery and data-loss limitations</h4>
+<p><strong>A/B boot integration is incomplete in the inspected paths.</strong> The x86 builder installs GRUB using /boot/efi, whereas boot_entry.py writes systemd-boot entries under /boot/loader. The latter discovers kernel names inside each slot but emits ESP-root filenames without copying slot kernels/initramfs to the ESP or giving each slot separate boot assets. It writes the active marker before entry synchronization and has no overall transaction rollback if synchronization fails. This is a static integration mismatch, not a reproduced boot failure. File-existence “verification” and the loop-device integration test’s empty kernel files cannot establish bootability. Encrypted GRUB compatibility is not supplied by those systemd-boot entries. [S10, S11, S17, S19]</p>
+<p><strong>Overlay rollback is neither a whole-system transaction nor application-consistent backup.</strong> Creation/restoration iterates etc, var and usr separately; there is no application quiescing. Rolling back var can discard newer database or application state while HOME stays newer. Boot revert checks the snapshot path before its helper mounts OVERLAY, so startup depends on mount ordering; the unit does not explicitly require the snapshot filesystem mount. Missing targets cancel the revert; missing component snapshots are skipped. Recovery needs actual cold-boot and interrupted-write validation, not only mocked sequencing. [S9, S12, S20, S24]</p>
+<p><strong>Failure handling does not cover every transaction stage.</strong> A nonzero pacman result schedules rollback, but a later post-snapshot, retention or mkinitcpio failure is outside that branch. The snapshots exclude boot assets. Sync invokes pacman -Sy separately from upgrade’s -Su, making sync-then-install a partial-upgrade hazard on Arch. Direct-root image handoff renames individual entries and handles exceptions, not a power-loss-atomic filesystem transaction; it deletes its backup before running the image-provided reseed helper. Existing overlay files are not a versioned counterpart of the new root merely because directory trees were reseeded. [S8–S12, S21, S25]</p>
+<p><strong>Operational precautions:</strong> preserve external backups of HOME, configuration, application data and boot/encryption material; rehearse recovery on disposable disks; verify the exact bootloader, ESP, mount layout and rollback target before use. USB-writing instructions destroy the selected device, and host loop-mount/chroot builders are privileged operations. A container build engine is not a blanket host-isolation guarantee. No install commands were run for this review. [S1, S17]</p><h4>Tests, evidence and provenance</h4><p>The project deserves credit for its explicit limitations. STATUS.md says final security review is pending and records a source-test result of <strong>174 passed, 2 skipped out of 176 collected</strong>, while stating that container/runtime blockers prevented fresh end-to-end builds, disposable-VM update/rollback checks and bare-metal certification. Those are <strong>author-reported historical results</strong>, not tests run by this review or proof of current HEAD. The status document’s symbolic HEAD description is weaker provenance than a fixed tested SHA. [S2]</p>
+<p>Tests include real archive payload regressions, mocked command orchestration, privileged Btrfs integration and separate smoke scripts. No tracked GitHub Actions workflow was found. The A/B integration test checks generated configuration and fake boot files, not an actual boot. The Rust badge and Asterinas harness do not turn the Python/Bash/Linux distribution into a Rust kernel product. Performance modes and metric-generation code exist; comparative performance, hardware compatibility and recovery reliability were not measured here. [S1–S3, S19, S22]</p><h4>Reviewed revision</h4><p>4f0bf5c1451c55a93573c7d01f941f0f611bf159; whole-repository static scope. Submodule and release binaries not audited.</p><h4>Sources and limitations</h4><p><br>All S-links below are pinned to the reviewed commit. Metadata endpoints and release pages are mutable, observed 2026-12-03 UTC. Only public source facts and independent static analysis are included. The source submodule, sibling release binaries, package internals, model-provider behavior and real machine execution were outside scope. No vulnerabilities were actively exploited; identified failures are code-path observations requiring isolated runtime confirmation. License declaration is present in README, but the full project license text was absent from the tracked tree and GitHub’s license field was null; no code was extracted for reuse.</p>
+<p>- <strong>S1:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/README.md">README.md</a><br>- <strong>S2:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/STATUS.md">STATUS.md</a><br>- <strong>S3:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/pyproject.toml">pyproject.toml</a><br>- <strong>S4:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/post-install.d/56-ai-workforce.sh">build-system/arch/post-install.d/56-ai-workforce.sh</a><br>- <strong>S5:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/dagger_common.py">build-system/dagger_common.py</a><br>- <strong>S6:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/post-install.d/70-flatpak-apps.sh">build-system/arch/post-install.d/70-flatpak-apps.sh</a><br>- <strong>S7:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/cli_image.py">src/regicide_update/cli_image.py</a><br>- <strong>S8:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/image.py">src/regicide_update/image.py</a><br>- <strong>S9:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/common.py">src/regicide_update/common.py</a><br>- <strong>S10:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/root_ab.py">src/regicide_update/root_ab.py</a><br>- <strong>S11:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/boot_entry.py">src/regicide_update/boot_entry.py</a><br>- <strong>S12:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/snapshots.py">src/regicide_update/snapshots.py</a><br>- <strong>S13:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/post-install.d/10-users-sudo.sh">build-system/arch/post-install.d/10-users-sudo.sh</a><br>- <strong>S14:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/post-install.d/40-services.sh">build-system/arch/post-install.d/40-services.sh</a><br>- <strong>S15:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/build-vm-image.sh">build-system/arch/build-vm-image.sh</a><br>- <strong>S16:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/vm-builder.sh">build-system/arch/vm-builder.sh</a><br>- <strong>S17:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/build-qemu-image.sh">build-system/arch/build-qemu-image.sh</a><br>- <strong>S18:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/validation.py">src/regicide_update/validation.py</a><br>- <strong>S19:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/tests/test_ab_root_integration.py">tests/test_ab_root_integration.py</a><br>- <strong>S20:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/boot_revert.py">src/regicide_update/boot_revert.py</a><br>- <strong>S21:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/src/regicide_update/cli_update.py">src/regicide_update/cli_update.py</a><br>- <strong>S22:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/tests/test_image.py">tests/test_image.py</a><br>- <strong>S23:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/post-install.d/55-ai-cli.sh">AI CLI installation</a><br>- <strong>S24:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/data/regicide-rollback-apply.service">Boot revert service</a><br>- <strong>S25:</strong> <a href="https://github.com/awdemos/RegicideOSArch/blob/4f0bf5c1451c55a93573c7d01f941f0f611bf159/build-system/arch/seed-overlays.sh">Overlay reseeding</a><br>- <strong>M1:</strong> <a href="https://api.github.com/repos/awdemos/RegicideOSArch">Repository metadata</a><br>- <strong>M2:</strong> <a href="https://github.com/awdemos/RegicideOSArch/releases/tag/v0.0.4">v0.0.4 release</a> and <a href="https://api.github.com/repos/awdemos/RegicideOSArch/releases">release listing</a><br>- <strong>M3:</strong> <a href="https://api.github.com/repos/awdemos/RegicideOSArch/issues?state=all&amp;per_page=100">Issues/PR metadata</a></p>
+<p>---</p>
+<p><strong>Attribution:</strong> awdemos/RegicideOSArch; README credits Andrew White and declares GNU GPL v3.0. Review is independent analysis; no source code redistributed.<br></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Aspect</td><td>RegicideOSArch</td><td>Alternative</td></tr>
+<tr><td>COSMIC on Arch</td><td>Custom images, overlays and updater</td><td><a href="https://wiki.archlinux.org/title/COSMIC">Arch + COSMIC</a>: fewer custom recovery layers, but ordinary rolling-system maintenance remains the operator’s responsibility</td></tr>
+<tr><td>Transactional desktop</td><td>Experimental A/B and overlay logic</td><td><a href="https://docs.fedoraproject.org/en-US/fedora-silverblue/">Fedora Silverblue</a>: documented deployment/rollback model, different desktop/package workflow</td></tr>
+<tr><td>Btrfs recovery</td><td>Custom snapshot naming and boot revert</td><td><a href="https://doc.opensuse.org/documentation/tumbleweed/snapper/">openSUSE Snapper</a>: established snapshot administration; still not an external backup</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is an OS build/deployment project, not a hosted SaaS. Dagger needs a container engine; the documented nested build does not work through rootless Podman and suggests a rootful socket. Disk builders can partition, format, mount and chroot, while encrypted builds additionally handle passphrases. Start only in an isolated disposable build environment with no personal secrets or valuable attached disks, after auditing scripts and dependency authentication. Do not expose default accounts, VNC or forwarded SSH to untrusted networks. A working greeter would not validate package updates, encryption scope, A/B switching, rollback or power-failure recovery. [S1, S15–S17]</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Study</div>
+      <p>Study the image/update design, not as a primary-machine deployment. Archive hardening and candid test limitations are strengths; access defaults, dependency authentication and boot/rollback integration need work. Static review only: no builds, tests or boots were run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/awdemos/RegicideOSArch">awdemos/RegicideOSArch</a> · GPL v3 declared; license text absent</span>
+    <span><a href="regicideosarch.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
