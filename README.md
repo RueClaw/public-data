@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [forma.md](reviews/forma.md) [page](reviews/forma.html) | [wrong-nebula/forma](https://github.com/wrong-nebula/forma) | GPL-3.0-or-later | ⚠️ Interesting | Rust agent-oriented 3D mesh engine; incomplete rollback, filesystem/service boundaries and qualified benchmarks. Static review. |
 | [ssheasy.md](reviews/ssheasy.md) [page](reviews/ssheasy.html) | [hullarb/ssheasy](https://github.com/hullarb/ssheasy) | MIT + third-party notices | 📚 Study | Browser-side SSH/SFTP; unsafe relay defaults, URL credentials and web-tunnel trust boundaries. Static review. |
 | [belfort-fhe-llama.md](reviews/belfort-fhe-llama.md) [page](reviews/belfort-fhe-llama.html) | [Encrypted Llama at 2 tokens/sec](https://www.jeremykun.com/2026/11/30/belfort-fhe-llama/) | N/A | ⚠️ Interesting | Encrypted token selection milestone; shared-key preview, unreplicated fidelity and substantial serving costs. |
 | [open-ontologies.md](reviews/open-ontologies.md) [page](reviews/open-ontologies.html) | [fabio-rovai/open-ontologies](https://github.com/fabio-rovai/open-ontologies) | MIT; third-party data terms | ⚠️ Interesting | Certificate-backed ontology change control; partial validation, broad mutation authority and clinical provenance caveats. Static review. |
