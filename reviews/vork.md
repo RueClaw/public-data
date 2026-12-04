@@ -1,150 +1,156 @@
 # vork (voyager-so/vork)
 
 **Repo:** https://github.com/voyager-so/vork
-**License:** Custom vork Preview License; source-available, not open source. Commercial internal use is allowed; modified redistribution and third-party rendering services require permission.
-**Reviewed:** 2026-11-07 (UTC)
-**Revision:** 44188baab29ad1c174c9e949c982d9edb45308fc (main; repository-wide static sampling, with emphasis on CLI, scene schema, renderer, compiler, SDKs, installers and benchmarks). Commit dated 2026-11-07 UTC.
-**Verification:** Static review only. No builds, source tests, installers, GPU rendering, asset downloads or benchmark runs performed.
-**Stack:** Rust 2024 / Rust 1.96, Slang 2026.20, wgpu 29 with native Vulkan/Metal paths, Python and TypeScript authoring SDKs, OIDN, FFmpeg/native video encoding.
-**What it is:** Voyager's headless 3D and VFX rendering kernel for code-writing agents: declarative scenes and programmable GPU stages become stills, control passes and movies. It is not an agent harness, model, desktop editor or general-purpose execution sandbox.
+**License:** Custom vork Preview License: source-available, not open source; internal commercial use permitted, modified redistribution and third-party render services restricted.
+**Reviewed:** 2026-12-04 (UTC)
+**Revision:** d76dcca1470eac100820e24a57847fbf44799e46 (main; commit dated 2026-12-03). Repository-wide static sampling, emphasizing CLI/session supervision, scene admission, canvas integration, SDK writes, media inputs, cache, licensing and release workflow.
+**Release:** Latest observed v0.8.0, published 2026-12-03; tag resolves to 21549996a24eca149962bd8b75fdc4ad2b87e70d, not the reviewed main SHA.
+**Verification:** Static only. No installation, source execution, tests, GPU renders, benchmarks, accounts or cloud calls. Anonymous public repository and release metadata checked.
+**Stack:** Rust 2024 / Rust 1.96, wgpu 29, Slang 2026.21, Vulkan/Metal, Moda 2D/text engines, Python/TypeScript SDKs, FFmpeg and native encoding.
+**What it is:** Voyager's local code-driven 3D/VFX and 2D motion-graphics renderer, intended for coding-agent iteration rather than generative-video inference.
 
 ---
 
 ## Verdict
 
-⚠️ **Interesting — a substantive agent-friendly renderer, suitable for a bounded creative pilot rather than an assumed Blender replacement.** The retained scene architecture, generated schema/help and programmable camera/material/compute hooks are real implementation features. Narrow GPU support, research-preview rendering limits, unreproduced unequal-quality benchmarks and a restrictive service/distribution license are material adoption gates.
+⚠️ **Interesting — substantially broader than the initial preview, but still a bounded creative-pilot candidate.** Retained sessions, native 2D composition and explicit failure/reporting paths are substantive implementation, not just agent branding. Hardware/transport limitations, unverified performance and a non-open-source service/distribution license remain adoption gates. Use trusted scenes on qualified hardware; do not mistake a supervised worker for a hostile-job sandbox.
 
-Try it for owned scenes and iterative previews on explicitly supported hardware. Keep Blender/Cycles or another established pipeline available for demanding transport, volumes, interchange and recovery; do not build a public render service around the preview license without permission.
+## Update Notes
+
+This refresh replaces the 2026-11-07 review of 44188baab29ad1c174c9e949c982d9edb45308fc. Both revisions were acquired and targeted diffs inspected. Material changes include a much larger workspace with Moda canvas/text integration, kept-alive session and update-notifier modules, current SDK package naming, changed sidecar cleanup, broader hardware guidance and a public registry-publication workflow. The prior blanket volume limitation is obsolete: current documentation and transport code distinguish path media support from raster omissions/refusals. The license's third-party paragraph no longer singles out a Blender bridge; the commercial/service restrictions remain. Rating unchanged, rationale updated. [E1–E8]
 
 ## What It Is
 
-An external agent writes scene JSON, optionally using Python or TypeScript helpers, invokes the native CLI, inspects the rendered image and revises the scene. There is no embedded LLM or required model-provider key in the inspected render path. Agent intelligence and any image-model assets belong to the surrounding workflow, not to the rendering kernel.
+An external coding agent or developer produces scene JSON, optionally through Python or TypeScript, then asks the CLI to render and examines the result. Vork is the rendering engine, not an LLM harness or model-provider credential manager. The inspected local render/session path does not require a model account. The README separately advertises a hosted cloud offering; that service's implementation, authentication, prices and retention were outside this review. [E1, E2]
 
-Scene API v2 separates content from render profiles. The standard previs/draft/final/path profiles trade fidelity and cost; the default hybrid renderer combines raster visibility and ray-traced lighting, while path tracing is a separate choice. Assets can be imported from glTF, and libraries/examples cover simulation, compositing, camera effects and VFX on real footage. These are executable graphics workflows, not generative-video inference. The README explicitly identifies image-model-painted backgrounds in one showcase and qualifications on other demos. [E1–E4]
+The current engine covers declarative 3D scenes and a 2D canvas of text, paths, images and nested worlds. Native Moda pipelines draw the canvas; this is not a Chromium screenshot wrapper. Programmable Slang stages and standard render profiles expose control to code-generating clients. Scene correctness and artistic quality still require inspection of actual output. [E3, E4]
 
 ## Stack
 
 | Layer | Technology / role |
 |---|---|
-| Entry point | Clap CLI: render, setup, std and topic/field help |
-| Scene contract | Serde/schemars scene v2, validation, generated SDK types and JSON Schema |
-| Renderer | Rust, wgpu 29, Vulkan/Metal, native ray queries, retained GPU scene and per-frame values |
-| Programs | Pinned Slang compiler; generated shader modules, reflection and program ABI |
-| Standard library | Native geometry/text/environment helpers and embedded QuickJS for shared functions |
-| Output | PNG, EXR/control outputs; NVENC/VideoToolbox or FFmpeg fallback |
-| Persistence | Files, immutable SDK buffer sidecars, content-keyed BLAKE3-checked disk cache; no database |
+| CLI | Clap commands including render, session, ask, setup and take |
+| Scene contract | Rust/Serde schema, validation and generated Python/TypeScript interfaces |
+| 3D | Retained GPU resources, wgpu 29, Vulkan/Metal, Slang programs |
+| 2D | Moda scene/assets/drawing/text crates; shared animation and output pipeline |
+| Media/output | FFmpeg/ffprobe fallbacks, native media paths, OIDN and native video encoding |
+| State | Files, scene sidecars, content-keyed disk cache, temporary supervision journals, take archives |
+| Auth | OS process/file access for local operation; no local HTTP auth layer identified in sampled entrypoints |
+
+Workspace and render manifests show separate input, media, audio, time, take and splat crates alongside the original renderer/scene/compiler components. Vendored wgpu and other patches have provenance, but add maintenance obligations. Large renderer modules and native/GPU interfaces make this substantially more complex than a thin CLI. [E2, E3]
 
 ## Key Features
 
-### An interface designed for iterative code generation
+### Kept-alive, inspectable iteration
 
-The CLI exposes short progressive help, exact field help, named render profiles and structured scene validation. Scene structs reject unknown fields in inspected definitions, and reference/name/resource validation runs before rendering. Python/TypeScript types derive from the scene contract rather than being unrelated hand-written APIs. This reduces spelling and schema drift; it does not ensure that an agent's composition is artistically correct or that a supported scene fits VRAM. [E2, E3]
+The session protocol uses JSON lines on stdin/stdout, with progress on stderr. Open/render/ask/close requests retain a device and installed scene. Whole-document edits are compared for reuse; receipts distinguish reused, updated, reinstalled, reloaded, replaced and recompiled installations. Compatible camera/light/material edits can update retained state instead of reinstalling everything. The protocol explicitly describes itself as same-build private, not a stable remote API. [E4]
 
-### Retained scene resources and programmable rendering
+Progressive RGBA8 stills enforce a declared sample budget, continuation ID and unchanged options. This is useful interactive accumulation, not a durable cross-process render checkpoint. The ask command parses structured questions and invokes renderer queries; its name does not imply a remote chatbot. [E4]
 
-The install step creates an immutable GPU scene and effect plan; frame processing supplies animation and changing values instead of rebuilding every resource. Slang hooks cover camera, materials, propagation, display/compositing and compute-based geometry/simulation. This is the most useful architectural distinction from driving an editor through clicks. CPU parsing, planning, animation evaluation and I/O remain necessary; “GPU” is not “CPU-free.” [E4, E5]
+### Real 2D composition and better transport distinctions
 
-### Actual preview limits, not just a roadmap disclaimer
+Canvas code converts scene nodes into Moda documents, lays out text and draws through native GPU pipelines; complex-script text can use a degraded raster tier. Nested 3D worlds enter as pictures, with shared clocks. This creates a useful mixed 2D/3D motion-graphics path, though typography and pixel parity need actual visual testing. [E3]
 
-The current install code deliberately strips participating-media bindings and volume geometry, warning that they are ignored. Extra environment lights are also reduced to the first one in that path. Thus the presence of volume-related source modules is not proof of usable volume rendering in this release. The README documents allocation failures on dense scenes, quality losses at four/eight samples, long compilation stalls, and limited water simulation. More samples cannot restore omitted indirect transport. [E1, E4]
+Current fog documentation describes world/finite media in std/path and raster omission with reporting. Source admission collects media use sites and has transport-specific refusals; path source contains medium stages. This substantiates implementation presence, not optical correctness. Current limits still document Metal glass/interior device failures, finite transport approximations, a single environment light and unsupported effects. Read structured warnings, not merely the process exit status. [E5]
 
-## Architecture
+### Supervision that improves diagnostics, not isolation
 
-The main flow is:
+Render/session workers run under a parent-owned temporary compilation journal. Linux uses a parent-death signal; worker destruction kills/reaps a live child. Abnormal exits are classified using active compilation records and adapter details, while completed cache entries remain. Session handling distinguishes terminal GPU loss from replaceable worker failure and tells clients to reopen a scene after failure. These are meaningful lifecycle features, but no tenant separation, filesystem jail or general GPU quota follows. [E4]
 
-1. CLI/SDK authors or loads scene JSON and selects a profile and output paths.
-2. Scene/standard-library expansion normalizes geometry and resource references; validation checks structure and relationships.
-3. Renderer installation imports assets, compiles programs, builds acceleration/resources and derives the effect plan.
-4. Retained resources are reused across ordered frame work; native encoders can keep video on GPU, with readback fallbacks.
-5. Output workers encode/write frames, and cache entries preserve expensive intermediate work.
+## Architecture and Trust Boundaries
 
-Seven Rust workspace crates divide CLI, scene, standard library, mesh processing, Slang, rendering and encoding. The renderer remains a large, tightly coupled subsystem with many inline regression modules. Vendored wgpu family patches, EXR bounds changes and Basis compression changes have provenance files; this improves inspectability but makes upstream updates a maintenance responsibility. GPU/FFI code and dynamic native libraries mean Rust alone is not an isolation guarantee. [E2, E4–E6]
+1. A host process or SDK supplies scene JSON and a base directory.
+2. Schema/scene validation and resource resolution build the render inputs.
+3. Asset import and Slang compilation create retained GPU resources or update compatible ones.
+4. A 3D transport or native canvas pipeline evaluates frames; media/encoding writes outputs.
+5. Disk caches preserve regenerable work; sessions retain in-memory state; explicit takes publish simulation data. [E2–E6]
 
-## Execution, Permissions, Network and Privacy
+**Execution authority remains that of the invoking OS user.** SDK authoring scripts are ordinary Python/JavaScript, resource paths can point outside the scene directory, and Slang/native tools are executable dependencies. Canonicalization and file-revision tracking improve identity, not confinement. VORK_SLANGC/tool search paths and the caller's environment are trusted configuration. Scene validation rejects unknown fields and inconsistent content, but is not authorization for hostile scenes. [E2, E6, E7]
 
-**The trust boundary is the operating-system process, not the scene document.** Asset and shader paths are resolved for use, not confined to a dedicated scene root. SDK path rewriting intentionally permits relative paths outside the scene directory. Slang runs as a subprocess and uses authored module origins for imports. Python/TypeScript authoring programs are ordinary host code; their helpers are not an execution sandbox. Only the embedded standard-library QuickJS context has the narrower no-host-binding boundary. [E3, E5, E7]
+No HTTP listener, bearer-token service or CORS policy is part of the sampled local CLI/session flow. Access to its pipes is the local control channel; do not expose it as a multi-user service without separate authentication, authorization, filesystem and resource boundaries. The license independently restricts third-party hosted rendering. For untrusted assets use a secret-free isolated worker, approved read-only inputs, separate output/cache storage, denied egress and external resource limits. This is a recommendation, not a tested containment recipe.
 
-The inspected SDK render calls use argument arrays rather than concatenating a shell command, which avoids that common injection class. However, executable selection through VORK_BIN, Slang selection through VORK_SLANGC and native tools on PATH remain trusted configuration. Unix compiler subprocesses use a process-group guard to prevent orphaned compilers after the parent dies; that is lifecycle cleanup, not CPU/VRAM quotas or a filesystem jail. The non-Unix compiler path simply spawns the process. [E5, E7]
+## Privacy, Network and Cost
 
-There is no HTTP service/auth/CORS layer in the inspected CLI architecture. That is appropriate for a local renderer, not evidence that arbitrary remote jobs are safe. No account, telemetry uploader or provider-credential flow was identified in the sampled core path; this is not a network trace or a whole-dependency privacy certification. Installers and example preparation recipes do download software/assets. Video input invokes FFmpeg/ffprobe without an explicit protocol allowlist in the inspected calls, so local-looking media inputs should not be treated as a guaranteed no-network boundary. External authoring agents can separately transmit scene content to their providers. [E1, E7, E8]
+**Local rendering is not an unconditional offline guarantee.** Packaged installations now have a best-effort background update notifier. Its implementation fetches a fixed public npm metadata endpoint, caches checks for a day, caps responses at 64 KiB, uses a three-second timeout and disallows redirects. No scene data, account token or installed-version header is sent by that fetch implementation, but ordinary IP/network metadata is necessarily exposed. Setting VORK_NO_UPDATE_NOTIFIER disables it; presence of CI also disables it. This corrects the earlier review's narrower network observation. [E8]
 
-For untrusted scenes/assets, use a secret-free worker, read-only approved inputs, a separate output/cache directory, denied outbound networking and external time/memory/process limits. GPU exposure and native image/video/compiler parsers still enlarge the attack surface. This review did not demonstrate an exploit or certify these components against hostile media.
+The inspected Moda asset loader refuses HTTP(S) sources and accepts local/data inputs. The current media revision code supplies an already-open file to FFmpeg through a file descriptor rather than simply treating the original asset string as a remote input operand. Neither finding certifies all native decoders, shader imports or dependencies as network-free or safe against malicious files. Failed-asset reports can retain the full source URL; sanitize logs before sharing, especially URLs with capability query strings. [E6, E9]
 
-## Data Preservation and Recovery
+Installers/setup download software and optional OpenVDB support; external coding agents may transmit prompts, scenes or images under their own policies. No cloud privacy or pricing claims were independently verified. Local use is free under this version's preview license, but GPU time, VRAM, electricity, compilation/storage, external model calls and any optional cloud rendering remain real costs. New programs can compile after setup; a successful default warmup can defer work at its five-minute limit. No cost or speed guarantee is justified by source inspection. [E1, E5, E10]
 
-SDK scene writes are thoughtfully ordered: immutable UUID buffer sidecars are written first, then a temporary JSON file atomically replaces the destination. Existing destination symlinks are rejected, new files are private, and old sidecars are retained for concurrent readers. This avoids replacing a reader's backing buffers midway through a save. It also accumulates old/orphan sidecars; these are not automatic scene-history snapshots, and the inspected writes do not establish power-loss durability through explicit fsync. Back up the scene plus all referenced assets/sidecars. [E7]
+## Persistence and Recovery
 
-The renderer cache has integrity hashes, version/content keys, a store lock, temporary-file publication and budget-based eviction. It is regenerable acceleration state, not a backup. In particular, eviction considers .entry files in the configured cache directory, so dedicate VORK_CACHE_DIR to this tool rather than pointing it at a general data folder. [E9]
+**SDK writes changed materially.** Both writers first complete UUID buffer sidecars, then rename/replace a temporary JSON destination and retire obsolete generated sidecars referenced by the prior document. They reject a destination symlink, use creation modes subject to umask, and preserve existing JSON file permissions. The API explicitly asks callers to serialize saves and buffer reads. An old JSON copy may no longer have its sidecar after another save: copy JSON plus resources for a lasting snapshot. Atomic rename is not a multi-file transaction or proof of power-loss durability. [E7]
 
-Rendered PNG/EXR files use direct writes in the output worker, unlike the SDK's atomic scene publication. Do not assume an interrupted render leaves an old destination intact or produces a transactionally complete image sequence. Use a new run directory, verify expected frames, then promote accepted outputs. The inspected interface supports frame ranges, but that is not a proven general checkpoint/resume system for stateful simulation. [E10]
+The disk cache uses content/identity keys, checksums, advisory locking, temporary publication and eviction. Its write path explicitly omits fsync: incomplete data after power loss can be rejected and regenerated, not treated as a backup. Dedicate the cache directory to Vork. [E11]
 
-The Unix installer verifies a release checksum and stages a complete install tree, testing --version before replacing the old tree. The old install is retired and deleted by cleanup, and GPU setup occurs after replacement. A setup failure explicitly leaves the new version installed; there is no automatic rollback to the prior working GPU setup. Retain the old archive/version if rollback matters. Default installation also appends PATH entries to shell startup files; custom PREFIX or VORK_NO_MODIFY_PATH opts out. Nothing was installed during this review. [E8]
+Take archives have a stronger explicit publication boundary: the writer appends an index/footer, syncs the archive and uses no-clobber persistence; unfinished queues discard unpublished generations. This does not establish durable recovery for every image sequence, session or simulation state. Session GPU state and progressive exposures are transient. Use new output directories, verify frame completeness, and promote only accepted results; interrupt/restart behavior was not exercised. [E4, E12]
 
-## Claims and Evidence
+The Unix installer checks release SHA-256 sums, but checksums fetched with the distribution are not independent publisher attestation. It can modify shell PATH configuration. A setup failure leaves the new installation present; do not assume automatic rollback. Archive a known-good version and validate the complete shot before upgrading a production pipeline. [E10]
 
-| Claim / impression | Evidence and qualification |
+## Claims, Tests and Maturity
+
+| Source claim/evidence | Assessment |
 |---|---|
-| Agent-friendly rendering | CLI, schema, SDKs and program hooks substantiate the interface; no independent agent-success study was performed. |
-| Faster than Blender | Vendor final-profile warm timings include selected 1.14–2.32× movie ratios, but quality/sample/denoising and startup boundaries differ. Not equal-quality speedups. |
-| Million simulated birds | Example compute programs and recorded workflow exist; Blender figures are sparse-frame projections, not complete measured movies. |
-| Fast path tracing | Carried-forward path measurements are actually 5.81× and 1.99× slower than Cycles for two reported scenes. |
-| Reproducible benchmark | Public runner omits the historical draft profile/seed and forces denoise=false; Blender helper is documented broken on 5.2.1. Historical tables are not currently reproducible by those commands. |
-| Physical correctness | Analytic-oracle and numerical/regression test source exists; no independent executed result or broad correctness guarantee follows. |
+| Agent-oriented 3D/VFX and motion graphics | Scene/SDK interfaces, retained workers and canvas implementation substantiate the architecture; no agent-success evaluation run. |
+| Seven 1080p movies 1.1–2.3× faster than EEVEE | README attributes this to historical build 81ae2b075 and explicitly different quality/timing boundaries; not equal-quality evidence for reviewed HEAD. |
+| 2D exports 6–13× faster than Remotion | Vendor reports warm median pairs for logo/chart; the same table reports moving-shadow cards 3.59× slower. Different versions, render settings and delivered bitrates limit generalization. |
+| Public release quality | Source includes tests and packaging checks; release archives are built privately, and public registry publication is not a full public build/test pipeline. |
 
-The tables primarily describe frozen build 81ae2b075 or earlier freezes, not the reviewed HEAD. The reported sweep delivered 583/585 images, with a million-stars allocation failure in both profiles; 19 earlier comparisons failed their no-worse FLIP condition. These unusually candid qualifications are valuable, but do not rescue the missing independent rerun. Setup/warmup can cost minutes, and new shaders can compile long after initial setup. [E1, E11]
+The 2D table compares Vork 0.6.2 or build b27346d15 with Remotion 4.0.547, not this HEAD, and excludes dependencies/authoring/setup. Read these as disclosed vendor measurements, not independently reproduced results. [E1, E13]
 
-## Tests, CI and Maturity
+Tests present include session/recovery, canvas output/packing, source admission, ranges, media formats, shader failure, SDK serialization and installer/registry checks. Build documentation distinguishes CPU tests from ignored GPU tests requiring explicit opt-in and supported adapters, and states that corpus-dependent unshipped tests are excluded. This is useful transparency, not executed coverage. [E14]
 
-Public GitHub metadata retrieved 2026-11-07: repository created 2026-11-05; last push 2026-11-07; 787 stars, 49 forks and one open issue/PR in the repository aggregate. Release v0.1.0 was published 2026-11-06. These are a fresh public launch's popularity/activity signals, not production validation. The shallow clone does not establish the full development history. [E12]
+The one observed public workflow is manually dispatched registry publishing with dry-run default, tested-file manifest checks, environment gates and OIDC publishing. Its workflow comment references docs/CI.md, absent in this tree; docs/BUILD.md does explain the private archive build boundary. Anonymous GitHub checks at the reviewed SHA returned zero check runs and zero commit statuses; the aggregate status value was pending, not a passing check. No inference about private CI success is made. [E14–E16]
 
-The tree includes CLI invalid-scene/help/range/output tests, standard-library property tests, SDK serialization/render-option tests, installer/package tests, and renderer analytic/GPU/regression tests. Examples include independent trilinear-field and brute-force geometry oracles. No GitHub Actions workflow files were present under .github/workflows at the reviewed SHA; build documentation's references to CI are not independently verifiable public workflow evidence. Cargo.lock, dependency policy and pinned Slang/OIDN distribution metadata are positive reproducibility inputs. No dependency vulnerability audit or binary/notarization validation was performed. [E2, E6, E13]
-
-**Tests run: none.** Static acquisition, source inspection and review-artifact checks must not be confused with upstream test results. Rendering quality, runtime safety, performance and platform compatibility remain unverified here.
+Metadata observed 2026-12-04 UTC: 2,341 stars, 190 forks, seven open issues/PRs in the aggregate, last push 2026-12-03; latest release v0.8.0. These show activity, not safety or reliability. **Tests run: none.** No dependency vulnerability audit, binary provenance verification, GPU compatibility test, visual comparison or recovery drill was performed. [E16]
 
 ## License and Reuse
 
-Copyright is attributed to Nullframe, Inc.; the public project is voyager-so/vork. The custom Preview License allows free use including commercial work, private modification, and unmodified redistribution with notices. It prohibits distributing modified versions, selling/licensing the software, and offering a hosted/managed service where others submit scenes/code/jobs without permission. Rendering internally and delivering finished media to clients is explicitly allowed. Rights for this version survive a later version's change to paid terms. Contributions grant broad perpetual relicensing rights to the company. [E14]
+The copyright holder is Nullframe, Inc. The custom Preview License explicitly says not open source. It allows free use, including internal commercial work, private modifications and unmodified sharing with notices. Distributing modified versions, selling/relicensing Vork and hosting a service where other people submit render jobs require permission. Internal rendering and delivering finished client media are explicitly allowed. This version's rights survive later paid terms; contributions grant broad perpetual relicensing rights. [E17]
 
-The Blender bridge is separately GPL-3.0-or-later; third-party libraries and example assets retain their own terms. NOTICE is substantial, and showcase assets include CC BY, CC BY-SA, CC0 and footage-specific licenses. A renderer license does not grant unrestricted rights to demo assets or all generated derivatives. No upstream code/assets were extracted into this review. This is not an OSI-open-source fork/service foundation.
+Separately licensed dependencies and example assets retain their own terms; NOTICE and provenance/credits must be checked for the specific material reused. No code or assets were extracted here. This is not a default foundation for an open-source fork or public render farm.
 
 ## Comparison
 
-| Option | Best fit | Tradeoff against vork |
+| Option | Better fit | Tradeoff against Vork |
 |---|---|---|
-| [Blender](https://www.blender.org/) / EEVEE / Cycles | Broad production authoring, mature simulation/compositing and established interchange | Larger UI/Python API surface, but supports headless scripting too; stronger default choice when completeness and ecosystem outweigh compact agent help. |
-| [Mitsuba 3](https://github.com/mitsuba-renderer/mitsuba3) | Research-grade programmable/differentiable light transport | Different focus from quick hybrid VFX/movie authoring; useful when transport experimentation matters most. |
-| [Three.js](https://github.com/mrdoob/three.js) | Browser-delivered interactive graphics | Much easier web distribution; not a direct replacement for this offline ray-traced VFX/encoding pipeline. |
+| [Blender](https://www.blender.org/) / EEVEE / Cycles | Established full 3D production and interchange | Broader ecosystem and headless scripting; Vork offers a compact scene/help surface and retained agent iteration, not demonstrated feature/quality parity. |
+| [Remotion](https://www.remotion.dev/) | React/browser-based video and existing web UI skills | Vork avoids the browser for native canvas rendering and adds 3D transport; benchmark wins are workload-specific. Check Remotion's separate commercial terms. |
+| [Mitsuba 3](https://github.com/mitsuba-renderer/mitsuba3) | Research and differentiable light transport | Different priorities from agent-authored mixed VFX/video delivery. |
+| [Three.js](https://threejs.org/) | Interactive browser graphics | Easier web delivery; not an equivalent offline movie/path-rendering pipeline. |
 
-Within this library, [ManimGX](manimgx.md) is a closer comparison for code-authored educational animation, not a general VFX substitute. The choice should follow output type and fidelity, not the shared “agent-native” label.
+These are architectural fit comparisons, not new benchmark results. Try Vork where a trusted code-to-preview loop is the main need; prefer established alternatives when production completeness, broad deployment or permissive service rights dominate.
 
 ## Self-Hosting / Local Operation Notes
 
-This is a local executable distribution, not a ready-made web deployment. Published requirements are Linux x64 with glibc 2.35+ and suitable libstdc++, or Windows x64, with a supported NVIDIA hardware-ray-tracing Vulkan GPU; Apple Silicon uses Metal with macOS 26 required by the bundled Slang toolchain. Intel Mac, Linux ARM and software Vulkan are not qualified paths. NVIDIA data-center accelerators without the required ray tracing are not made suitable merely by being newer. [E1, E15]
+Published support now includes Apple Silicon macOS 15+, recent NVIDIA Vulkan on Windows/Linux, and Linux AMD Vulkan with ray queries and storage buffer arrays (RADV/RDNA3 specifically tested by the project). Intel GPUs remain unsupported. Opt-in CPU Vulkan is documented for Linux; it is slow, macOS CPU mode is unavailable and Windows CPU rendering is unqualified. Do not carry forward the prior review's macOS 26/NVIDIA-only guidance. [E5]
 
-Keep Slang, OIDN, libraries, notices and SDK companions together. Linux video output needs FFmpeg even when NVENC supplies encoding; input videos need ffprobe too. Mac H.264 can use VideoToolbox. Source builds require Rust 1.96, a native C/C++ toolchain/libclang and separately provisioned pinned Slang. SDKs require Python 3.11+ or Node 22.18+; the npm package named vork is unrelated, and the shipped TypeScript import is @usevoyager/vork. Avoid an accidental namesake package install.
+Source builds need Rust 1.96, native tooling/libclang, pinned Slang and companion libraries; Node/npm participates in SDK checks. The current TypeScript package is @voyager-so/vork, not the old @usevoyager name. Linux release requirements include x64/glibc 2.35+; FFmpeg/ffprobe remain relevant. Preserve the distribution's companions/notices, check the exact platform release, and budget for shader warmup. [E1, E7, E14]
 
-Acceptance gates for a pilot: verify actual GPU/driver/compiler compatibility, render a representative interior/transparency/simulation shot, measure cold and warm wall time including setup, inspect outputs at equal quality, interrupt and recover a run, and check the license against the intended internal/client/service use. Do not promise performance or production readiness before those checks.
+Pilot gates: qualify actual GPU/driver and representative glass/fog/text scenes, measure cold and warm complete exports at comparable quality, inspect warnings and final frames, test interruption and snapshot restoration, review outbound behavior, and confirm license fit. Nothing in this review authorizes running untrusted render jobs or proves the hosted cloud product suitable.
 
 ## Evidence / Source Map
 
-All source links below are pinned to the reviewed revision unless marked live metadata.
+Source citations are pinned to d76dcca1470eac100820e24a57847fbf44799e46; metadata endpoints are explicitly live.
 
-- **E1:** [README: demos, limits, measurements and installation](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/README.md).
-- **E2:** [Workspace manifest](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/Cargo.toml), [CLI entry point](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-cli/src/main.rs).
-- **E3:** [Scene v2 validation](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-scene/src/v2/mod.rs), [standard-library boundary](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-std/src/lib.rs).
-- **E4:** [Installation and ignored media](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src/install.rs), [effect plan](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src/plan.rs).
-- **E5:** [Slang compiler and subprocess lifecycle](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-slang/src/lib.rs).
-- **E6:** [Vendored dependencies](https://github.com/voyager-so/vork/tree/44188baab29ad1c174c9e949c982d9edb45308fc/vendor), [dependency policy](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/deny.toml).
-- **E7:** [TypeScript scene writer](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/packages/ts/src/index.ts), [Python SDK](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/packages/python/vork/__init__.py), [video decoder](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src/footage.rs).
-- **E8:** [Unix installer](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/install.sh).
-- **E9:** [Disk-cache integrity, publication and eviction](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src/disk_cache.rs).
-- **E10:** [Output writing](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src/png_output.rs), [shot lifecycle](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src/shot.rs).
-- **E11:** [Benchmark method and known reproduction failure](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/benchmarks/README.md), [recorded results](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/benchmarks/RESULTS.md).
-- **E12:** [Public repository metadata](https://api.github.com/repos/voyager-so/vork), [releases](https://github.com/voyager-so/vork/releases) (live, retrieved 2026-11-07).
-- **E13:** [CLI tests](https://github.com/voyager-so/vork/tree/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-cli/tests), [renderer source/test modules](https://github.com/voyager-so/vork/tree/44188baab29ad1c174c9e949c982d9edb45308fc/crates/vork-render/src), [SDKs](https://github.com/voyager-so/vork/tree/44188baab29ad1c174c9e949c982d9edb45308fc/packages), [.github tree](https://github.com/voyager-so/vork/tree/44188baab29ad1c174c9e949c982d9edb45308fc/.github).
-- **E14:** [License](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/LICENSE), [third-party notices](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/NOTICE).
-- **E15:** [Build requirements](https://github.com/voyager-so/vork/blob/44188baab29ad1c174c9e949c982d9edb45308fc/docs/help/build.md).
+- **E1:** [README.md](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/README.md).
+- **E2:** [Cargo.toml](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/Cargo.toml), [crates/vork-cli/src/main.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/src/main.rs), [crates/vork-scene/src/v2/mod.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-scene/src/v2/mod.rs), [crates/vork-render/Cargo.toml](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/Cargo.toml).
+- **E3:** [crates/vork-render/src/canvas.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/canvas.rs), [crates/vork-render/src/canvas_draw.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/canvas_draw.rs).
+- **E4:** [crates/vork-cli/src/session.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/src/session.rs), [crates/vork-cli/src/supervise.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/src/supervise.rs), [crates/vork-cli/src/ask.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/src/ask.rs), [crates/vork-render/src/shot/worker.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/shot/worker.rs).
+- **E5:** [docs/help/fog.md](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/docs/help/fog.md), [docs/help/limits.md](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/docs/help/limits.md), [crates/vork-render/src/install.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/install.rs), [crates/vork-render/src/passes/path.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/passes/path.rs), [crates/vork-render/src/raster_admission.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/raster_admission.rs).
+- **E6:** [crates/vork-inputs/src/lib.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-inputs/src/lib.rs), [crates/vork-media/src/revision.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-media/src/revision.rs), [crates/vork-slang/src/lib.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-slang/src/lib.rs).
+- **E7:** [packages/ts/src/index.ts](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/packages/ts/src/index.ts), [packages/ts/package.json](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/packages/ts/package.json), [packages/python/vork/__init__.py](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/packages/python/vork/__init__.py).
+- **E8:** [crates/vork-cli/src/update_notice.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/src/update_notice.rs).
+- **E9:** [crates/moda-assets/src/fetch.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/moda-assets/src/fetch.rs).
+- **E10:** [install.sh](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/install.sh), [crates/vork-cli/src/setup_vdb.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/src/setup_vdb.rs).
+- **E11:** [crates/vork-render/src/disk_cache.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-render/src/disk_cache.rs).
+- **E12:** [crates/vork-take/src/lib.rs](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-take/src/lib.rs).
+- **E13:** [benchmarks/RESULTS.md](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/benchmarks/RESULTS.md), [benchmarks/2d-export.md](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/benchmarks/2d-export.md).
+- **E14:** [docs/BUILD.md](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/docs/BUILD.md), [crates/vork-cli/tests](https://github.com/voyager-so/vork/tree/d76dcca1470eac100820e24a57847fbf44799e46/crates/vork-cli/tests), [packages/ts/test](https://github.com/voyager-so/vork/tree/d76dcca1470eac100820e24a57847fbf44799e46/packages/ts/test).
+- **E15:** [.github/workflows/registry-publish.yml](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/.github/workflows/registry-publish.yml).
+- **E16:** [Repository metadata](https://api.github.com/repos/voyager-so/vork), [releases](https://github.com/voyager-so/vork/releases), [check runs](https://api.github.com/repos/voyager-so/vork/commits/d76dcca1470eac100820e24a57847fbf44799e46/check-runs), [commit statuses](https://api.github.com/repos/voyager-so/vork/commits/d76dcca1470eac100820e24a57847fbf44799e46/status) (live, observed 2026-12-04 UTC).
+- **E17:** [LICENSE](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/LICENSE), [NOTICE](https://github.com/voyager-so/vork/blob/d76dcca1470eac100820e24a57847fbf44799e46/NOTICE).
 
 ---
 
-**Attribution:** voyager-so/vork / Nullframe, Inc.; vork Preview License, with separately licensed dependencies, Blender bridge and assets. Independent analysis; not an endorsement or legal opinion.
+**Attribution:** voyager-so/vork / Nullframe, Inc.; custom vork Preview License, with separately licensed dependencies and assets. Independent analysis, not legal advice or endorsement.
