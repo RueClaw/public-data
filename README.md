@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [uphill.md](reviews/uphill.md) [page](reviews/uphill.html) | [wevm/uphill](https://github.com/wevm/uphill) | MIT | ⚠️ Interesting | Target-scored metrics and paired comparisons; execution trust, cache integrity and missing-sample caveats. Static review. |
 | [hermes-steel.md](reviews/hermes-steel.md) [page](reviews/hermes-steel.html) | [marcho78/hermes-steel](https://github.com/marcho78/hermes-steel) | MIT | ⚠️ Interesting | Local Hermes browser proxy routing; narrow egress enforcement, shared cookies and recovery limits. Static review. |
 | [intelligence-as-a-resource.md](reviews/intelligence-as-a-resource.md) [page](reviews/intelligence-as-a-resource.html) | [Intelligence as a Resource](https://github.com/sebkrier/intelligence-as-a-resource/blob/main/Krier_2026_Intelligence_as_a_Resource.pdf) | N/A | 📚 Study | Modular-control framework; conceptual synthesis, not proof of durable safety or market plurality. |
 | [contrast-flow.md](reviews/contrast-flow.md) [page](reviews/contrast-flow.html) | [contrastdata/flow](https://github.com/contrastdata/flow) | Apache-2.0 | ⚠️ Interesting | PostgreSQL-to-Iceberg CDC with explicit recovery; unresolved audit gate, latency limits and transport hardening duties. |
