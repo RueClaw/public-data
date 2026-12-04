@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [intelligence-as-a-resource.md](reviews/intelligence-as-a-resource.md) [page](reviews/intelligence-as-a-resource.html) | [Intelligence as a Resource](https://github.com/sebkrier/intelligence-as-a-resource/blob/main/Krier_2026_Intelligence_as_a_Resource.pdf) | N/A | 📚 Study | Modular-control framework; conceptual synthesis, not proof of durable safety or market plurality. |
 | [contrast-flow.md](reviews/contrast-flow.md) [page](reviews/contrast-flow.html) | [contrastdata/flow](https://github.com/contrastdata/flow) | Apache-2.0 | ⚠️ Interesting | PostgreSQL-to-Iceberg CDC with explicit recovery; unresolved audit gate, latency limits and transport hardening duties. |
 | [lakeserve.md](reviews/lakeserve.md) [page](reviews/lakeserve.html) | [contrastdata/lakeserve](https://github.com/contrastdata/lakeserve) | Apache-2.0 | ⚠️ Interesting | Rust Iceberg serving preview; shared trust boundary, mesh/restore duties and unresolved benchmark answer differences. Static review. |
 | [pixijs.md](reviews/pixijs.md) [page](reviews/pixijs.html) | [pixijs/pixijs](https://github.com/pixijs/pixijs) | MIT | ✅ Deploy candidate | Modular 2D rendering; backend parity, resource ownership, recovery and HTML/asset trust require application validation. |
