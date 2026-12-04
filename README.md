@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [hermes-steel.md](reviews/hermes-steel.md) [page](reviews/hermes-steel.html) | [marcho78/hermes-steel](https://github.com/marcho78/hermes-steel) | MIT | ⚠️ Interesting | Local Hermes browser proxy routing; narrow egress enforcement, shared cookies and recovery limits. Static review. |
 | [intelligence-as-a-resource.md](reviews/intelligence-as-a-resource.md) [page](reviews/intelligence-as-a-resource.html) | [Intelligence as a Resource](https://github.com/sebkrier/intelligence-as-a-resource/blob/main/Krier_2026_Intelligence_as_a_Resource.pdf) | N/A | 📚 Study | Modular-control framework; conceptual synthesis, not proof of durable safety or market plurality. |
 | [contrast-flow.md](reviews/contrast-flow.md) [page](reviews/contrast-flow.html) | [contrastdata/flow](https://github.com/contrastdata/flow) | Apache-2.0 | ⚠️ Interesting | PostgreSQL-to-Iceberg CDC with explicit recovery; unresolved audit gate, latency limits and transport hardening duties. |
 | [lakeserve.md](reviews/lakeserve.md) [page](reviews/lakeserve.html) | [contrastdata/lakeserve](https://github.com/contrastdata/lakeserve) | Apache-2.0 | ⚠️ Interesting | Rust Iceberg serving preview; shared trust boundary, mesh/restore duties and unresolved benchmark answer differences. Static review. |

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes Steel — Review</title>
+<meta name="description" content="Hermes browser and web routing through local Steel and an upstream proxy gateway—not a whole-agent sandbox.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / hermes-steel</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">marcho78/hermes-steel · reviewed 2026-12-04</div>
+    <h1>Hermes Steel</h1>
+    <p class="one-liner">Hermes browser and web routing through local Steel and an upstream proxy gateway—not a whole-agent sandbox.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">Python · Node · Podman · Steel</span>
+      <span class="chip"><a href="https://github.com/marcho78/hermes-steel">marcho78/hermes-steel ↗</a></span>
+      <a class="chip" href="https://github.com/marcho78/hermes-steel/commit/674303623793716e51f64145e3b7e25067ab074c">Source 6743036</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">0</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>An enforced browser boundary, not a VPN</h3><p>An internal browser network and mandatory gateway upstream selection are real controls. Host commands can ignore proxy variables, and documented Hermes fallback paths still bypass Steel.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local trust and shared identity</h3><p>Loopback ports have no authentication; dashboard login belongs to Hermes. Provider secrets are permission-protected plaintext, and tasks and profiles share browser cookies.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Recovery is useful, but not transactional</h3><p>Single-file settings writes use fsync and atomic rename. Provider switching spans multiple files, while browser registry lock timeouts explicitly continue unlocked; mutable images also weaken reproducibility.</p></div></div>
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Tech</td></tr>
+<tr><td>Browser</td><td>Unmodified Steel image; Chromium/CDP and scrape/session APIs</td></tr>
+<tr><td>Egress</td><td>Node 22 Alpine image, proxy-chain 2.5.9, custom selection/retry logic</td></tr>
+<tr><td>Host integration</td><td>Python CLI and providers; shell installer; systemd user services</td></tr>
+<tr><td>UI</td><td>Hermes desktop JavaScript/React page; FastAPI backend delegating to CLI</td></tr>
+<tr><td>State</td><td>Local env files, proxy files and JSON records; no database</td></tr>
+<tr><td>Authentication</td><td>Hermes-owned dashboard login; unauthenticated loopback browser/proxy ports</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Real topology enforcement, within a narrow boundary</h4>
+<p>The browser Quadlet joins only <code>steel-int</code>, whose network sets <code>Internal=true</code>. Only the gateway joins the egress network as well. The gateway's <code>prepareRequest</code> rejects missing upstreams with 503 and returns an upstream URL rather than a direct route; its HTTP CONNECT retry path likewise contacts the configured upstream. Gateway hardening includes dropped capabilities, no-new-privileges, a read-only root filesystem and a read-only config mount. These are implementational controls, not just a skill telling the agent to behave. Actual Podman networking, IPv6/DNS behavior and runtime escape resistance were not tested. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/quadlet/steel-int.network">quadlet/steel-int.network</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/quadlet/steel-browser.container">quadlet/steel-browser.container</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/quadlet/steel-proxy.container">quadlet/steel-proxy.container</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/gateway/gateway.mjs#L818-L840">gateway selection</a>.</p>
+<h4>Terminal proxying is advisory; browser selection still matters</h4>
+<p>Terminal support supplies proxy environment variables, not a network namespace or firewall for host commands. A program can ignore them, clear them or use an unsupported transport. The terminal hook even sources the generated local shell file: that file and the plugin execute with the host user's authority. There is no new command-approval or action-authorization boundary here. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/terminal_env.py">hermes/plugins/steel/terminal_env.py</a>.</p>
+<p>The default browser provider deliberately returns a short-lived failed Steel session rather than raising an exception that could trigger local fallback; explicitly enabling <code>STEEL_FALLBACK_TO_LOCAL</code> relaxes that behavior. This mitigation requires a loaded provider. The README warns that disabled/broken plugins, private-URL local browsing, real-browser profiles, manual browser attachments and other Hermes tools can bypass it. Model calls, messaging, arbitrary Python and local DNS lookups are not comprehensively routed. Those host-Hermes behaviors are documented upstream claims, not independently verified against a Hermes checkout here. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/browser_provider.py#L185-L230">provider fallback</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/README.md#what-still-leaves-from-your-own-address">limits</a>.</p>
+<h4>Useful operational control, not multiple isolated browsers</h4>
+<p>Sticky sessions, rotation, per-search alternative exits, provider profiles and error explanations are practical features. Extraction returns completed pages before Hermes's overall deadline rather than losing the entire batch. Search relies on DuckDuckGo/Yahoo page layouts and challenge detection; it is not a stable search API or a guarantee of access to blocked sites. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/web_provider.py">hermes/plugins/steel/web_provider.py</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/serp.py">hermes/plugins/steel/serp.py</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/lib/steelctl/providers.py">lib/steelctl/providers.py</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p><code>Hermes web/browser provider → Steel API/CDP → gateway → configured proxy → destination</code> is the data path. <code>Hermes page → FastAPI router → steelctl → config files/systemd/Hermes settings</code> is the control path. UI requests use structured models and validated names; CLI execution uses an argument list without a shell, and proxy lines travel over stdin. The router relies on the surrounding Hermes login rather than defining its own authentication dependency; that host authentication was not audited. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/dashboard/plugin_api.py">hermes/plugins/steel/dashboard/plugin_api.py</a>.</p>
+<p>The integration has substantial host authority: installation creates user services and installs/links plugins across profiles; enable/disable changes routing settings; control operations restart services and write credential-bearing configuration. The client can autostart services on connection failure. None of this should be confused with a read-only browser add-on. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/install.sh">install.sh</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/bin/steelctl">bin/steelctl</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/client.py">hermes/plugins/steel/client.py</a>.</p>
+<h4>Security, credentials, privacy and cost</h4>
+<ul><li><strong>Local is not authenticated.</strong> Browser/API/CDP and proxy/control ports publish on loopback. The gateway control handler rejects Origin-bearing requests and unexpected Host headers, requires a fixed custom header for POST, and limits proxy-validation body size. These are useful browser-origin defenses, not authentication against another local process. Do not expose/forward these ports or treat this as a multi-user service. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/gateway/gateway.mjs#L1040-L1109">control handler</a>.</li><li><strong>Credentials are protected by permissions, not encryption.</strong> Settings writes use mode 0600; provider directories use 0700; user names are masked and passwords omitted from normal control output. Saved provider profiles duplicate secrets on disk, and the gateway mounts the whole configuration directory read-only. A compromise of the host user or gateway can read those files. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/lib/steelctl/settings.py">lib/steelctl/settings.py</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/lib/steelctl/providers.py">lib/steelctl/providers.py</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/quadlet/steel-proxy.container">quadlet/steel-proxy.container</a>.</li><li><strong>Proxy transport matters.</strong> HTTP upstream CONNECT authentication uses Basic credentials; on a plain HTTP proxy hop those are not transport-encrypted even when the destination tunnel carries HTTPS. The parser supports HTTPS upstream URLs too. Proxy providers see the client connection and destination metadata; destination logins can still identify the user. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/gateway/gateway.mjs#L686-L703">CONNECT transport</a>.</li><li><strong>Privacy is selective.</strong> Request-host logging is off by default but can be enabled. The documented verification workflow contacts direct IP-check services, and proxy-side IP/geolocation services. Shared browser cookies span tasks and Hermes profiles; these are not separate trust domains. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/README.md#other-limits-you-should-know">README</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/browser_provider.py">hermes/plugins/steel/browser_provider.py</a>.</li><li><strong>No billing cap found in the reviewed routing/control paths.</strong> Residential traffic commonly incurs bandwidth charges; full-page loads, retry attempts and terminal downloads consume that allowance. Media-blocking settings apply to browser-session behavior, not independently to every scrape. Hermes model costs remain separate. Local hosting removes neither bandwidth costs nor provider trust. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/web_provider.py#L1-L31">web provider</a>.</li></ul>
+<h4>Persistence and recovery</h4>
+<p>Single-file settings writes are thoughtfully implemented with a same-directory temporary file, fsync, chmod, rename and a best-effort directory fsync. Provider switching backs up touched files and rolls them back on caught failures. However, sequential per-file replacement is not a multi-file atomic transaction: abrupt termination/power loss can leave a mixed provider/config state, and rollback write errors are suppressed. Do not read the function's “atomically” wording as crash-transactional guarantees. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/lib/steelctl/settings.py#L339-L365">atomic writer</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/lib/steelctl/providers.py#L382-L424">provider switching</a>.</p>
+<p>Browser holders are recorded in JSON and dead processes pruned. A registry lock is attempted, but after timeout the code explicitly continues <strong>without the lock</strong>, writes a fixed temporary filename and replaces the state file. That is a concrete contention/recovery weakness: concurrent writers or releases may race; its runtime frequency was not measured. All users share one browser, and the last release can reset it. Restart and rotation can terminate sessions/connections rather than resume downloads or preserve exactly-once actions. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/hermes/plugins/steel/browser_provider.py#L89-L124">registry</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/gateway/gateway.mjs">gateway/gateway.mjs</a>.</p>
+<p>The installer preserves configuration and records unapplied service changes; uninstall first tries to restore Hermes routing before removing the plugin. These are useful operational safeguards, not a backup/restore system. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/install.sh">install.sh</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/bin/steelctl">bin/steelctl</a>.</p><h4>Maturity and verification</h4><p>At retrieval, anonymous GitHub metadata showed 0 stars, 0 forks and 0 open issues, with last push 2026-12-04T04:35:09Z. The reviewed commit is dated 2026-12-04T04:31:34Z. These are snapshots, not quality signals. <a href="https://api.github.com/repos/marcho78/hermes-steel">Repository metadata</a>, <a href="https://api.github.com/repos/marcho78/hermes-steel/releases">releases</a>.</p>
+<p>There are Python suites for CLI/settings/providers/install/profile wiring and backend behavior, JavaScript gateway/tunnel/page suites, and a container-based mock-upstream end-to-end topology test. The runner explicitly reports skipped dependencies; a green command can therefore mean incomplete coverage. No tracked GitHub Actions workflow or dependency lockfile was found at this revision. Tests were inspected, <strong>not run</strong>, and no CI pass is asserted. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/tests/run-all.sh">tests/run-all.sh</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/tests/run-unit.sh">tests/run-unit.sh</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/tests/e2e.sh">tests/e2e.sh</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+<p>Reproducibility is weaker than the exact source pin suggests: Steel uses <code>:latest</code>, the Node base image is a mutable tag and the gateway image builds with <code>npm install</code> without a lockfile. The direct proxy-chain dependency is pinned, but the complete image/dependency graph is not. Hermes compatibility depends on evolving provider/session hooks; the README reports testing with 0.23.6, which this review did not reproduce. <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/quadlet/steel-browser.container">quadlet/steel-browser.container</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/gateway/Containerfile">gateway/Containerfile</a>, <a href="https://github.com/marcho78/hermes-steel/blob/674303623793716e51f64145e3b7e25067ab074c/gateway/package.json">gateway/package.json</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>Best fit</td><td>Tradeoff</td></tr>
+<tr><td>Hermes Steel</td><td>Hermes-specific local proxy/browser control and shared provider settings</td><td>Broad integration convenience; narrow enforced egress boundary and shared browser identity</td></tr>
+<tr><td><a href="https://github.com/steel-dev/steel-browser">Steel browser directly</a></td><td>Building an independent browser automation stack</td><td>Avoids Hermes coupling; operator must supply routing topology and control integration</td></tr>
+<tr><td><a href="https://github.com/microsoft/playwright">Playwright</a> with explicit proxy configuration</td><td>Application-owned browser contexts and lifecycle</td><td>More implementation work; a browser proxy setting alone is not a network kill switch</td></tr>
+<tr><td>OS/container network isolation around the entire agent</td><td>A requirement that all agent-originated traffic follow policy</td><td>Wider enforcement scope, but substantially more routing, credential and service integration work</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Requires Linux, a systemd user session, rootless Podman 4.4+, Python 3.10+, curl, compatible Hermes and configured upstream proxies. Budget for the large Steel image and browser resources. Keep the four published ports loopback-only; use a dedicated trusted user, explicitly review all fallback paths and profile settings, pin images/digests, and validate the supplied isolation tests in a disposable environment before sensitive deployment. Back up credential-bearing settings securely; expect restarts and rotation to disrupt sessions. This review provides no installation or deployment verification.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Credible browser-egress isolation with explicit limits. Suitable for evaluation on a trusted single-user Hermes host; terminal routing remains advisory, cookies are shared, and crash recovery and mutable images require validation. Static review only; tests and live routing were not run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/marcho78/hermes-steel">marcho78/hermes-steel</a> · MIT</span>
+    <span><a href="hermes-steel.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
