@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakeserve — Review</title>
+<meta name="description" content="Rust SQL serving for Iceberg, from local files to a Spark Connect cluster.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / lakeserve</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">contrastdata/lakeserve · reviewed 2026-12-04</div>
+    <h1>Lakeserve</h1>
+    <p class="one-liner">Rust SQL serving for Iceberg, from local files to a Spark Connect cluster.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">Rust · DataFusion · Iceberg</span>
+      <span class="chip"><a href="https://github.com/contrastdata/lakeserve">contrastdata/lakeserve ↗</a></span>
+      <span class="chip">Static review · source 598b4aa6f64d</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">68</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A password is not a data sandbox</h3><p>Admitted SQL clients inherit the service account’s local-file authority. Shared authentication and scoped credential reads do not establish per-user table authorization.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Transport and recovery remain operator duties</h3><p>Client protocols are plaintext; mesh authentication protects the handshake, not subsequent frames. Iceberg commit uncertainty is handled explicitly, but backups, maintenance and restore drills remain external.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Benchmarks disclose unresolved answer differences</h3><p>The vendor reports differing normalized DuckDB result hashes in some TPC-H and ClickBench statements. Timings remain included; the benchmark release also differs from this reviewed revision.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Front end</td><td>Spark Connect gRPC, SQL and HTTP</td></tr><tr><td>Engine</td><td>DataFusion and Arrow forks; Tokio</td></tr><tr><td>Data</td><td>Iceberg, Parquet, Glue/REST/local catalogs</td></tr><tr><td>Operations</td><td>NVMe cache/spill, admission, memory governor</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>One engine, several topologies</h4><p>Local queries and coordinator/worker execution share the planning stack. Rendezvous-hashed file placement promotes cache locality. <a href="https://github.com/contrastdata/lakeserve/blob/598b4aa6f64d7a0a35b08901b87c02390057b1a3/docs/architecture.md">Architecture</a>.</p><h4>Scoped credentials</h4><p>Per-read stores avoid shared caches and reject unsupported write uses; this is useful credential isolation, not complete multi-tenant authorization. <a href="https://github.com/contrastdata/lakeserve/blob/598b4aa6f64d7a0a35b08901b87c02390057b1a3/crates/lakeserve-iceberg/src/scoped.rs">Implementation</a>.</p><h4>Benchmark caution</h4><p>The vendor’s reproduction guide names Lakeserve 0.1.10, not this 0.2.0-era revision. Different timing boundaries, tuned table layout, excluded failures and unresolved result hashes limit conclusions. No benchmark was run here.</p><p><a href="https://github.com/contrastdata/lakeserve-benchmarks/blob/43e224774aa8688e0928db59f94e5f297a1dfcf3/site/methodology.html">Pinned benchmark methodology</a>: 2/22 TPC-H SF1000 and 11/43 cold ClickBench hashes differ from DuckDB; returned-value review is pending.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Request to execution</h4><p>Spark relations or SQL become spec plans, DataFusion plans and local or distributed stages. Workers exchange partitions and cache remote Parquet data.</p><h4>Trust boundary</h4><p>Shared password authentication, Host/origin checks and PBKDF2 are present. Local file access follows server permissions; enabling HTTP URL reads expands network access. Mesh frames after authentication lack encryption and authentication. <a href="https://github.com/contrastdata/lakeserve/blob/598b4aa6f64d7a0a35b08901b87c02390057b1a3/docs/sql-data-sources.md">File authority</a> · <a href="https://github.com/contrastdata/lakeserve/blob/598b4aa6f64d7a0a35b08901b87c02390057b1a3/crates/lakeserve-mesh/src/connection.rs">Mesh implementation</a>.</p><h4>Persistence and recovery</h4><p>Iceberg files/catalogs are authoritative, not caches. Metadata writes distinguish conflicts from uncertain commits; clients must check before repeating an ambiguous write. Sessions do not migrate. Compaction and orphan cleanup require external maintenance. <a href="https://github.com/contrastdata/lakeserve/blob/598b4aa6f64d7a0a35b08901b87c02390057b1a3/docs/consistency.md">Consistency</a>.</p><h4>Evidence limits</h4><p>Source revision: 598b4aa6f64d7a0a35b08901b87c02390057b1a3. Public upstream check and analysis jobs were observed successful. This was static inspection only: no installs, source execution, tests, paid calls or live service probes. Apache-2.0 and NOTICE were inspected; benchmark assets have separate terms.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>Best fit</td><td>Tradeoff</td></tr><tr><td>DuckDB</td><td>Embedded/single-node analytics</td><td>Not a distributed Spark Connect server</td></tr><tr><td>Trino</td><td>Federation and shared access controls</td><td>Different protocol and operations</td></tr><tr><td>Spark + Iceberg</td><td>Broad compatibility and maintenance</td><td>Heavier runtime</td></tr><tr><td>ClickHouse</td><td>Native serving storage</td><td>Copying versus direct Iceberg access</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Use least-privilege filesystem/IAM access, TLS for clients and isolated mesh/metrics. Pin identical builds across nodes. Budget NVMe for cache/spill, RAM, object-store/catalog traffic and external maintenance; no TCO was measured. <a href="https://github.com/contrastdata/lakeserve/blob/598b4aa6f64d7a0a35b08901b87c02390057b1a3/docs/deploying.md">Deployment guidance</a>.</p><p>Preview software: configuration/on-disk state may change and older releases are not patched. Test result equivalence, failure recovery, restore and upgrades on disposable tables first. No runtime guarantees were verified here.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A credible serving preview for one trusted domain, not a turnkey multi-tenant database. Pilot behind strict filesystem and network boundaries; verify correctness and recovery before relying on vendor performance rankings.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/contrastdata/lakeserve">contrastdata/lakeserve</a> · Apache-2.0</span>
+    <span><a href="lakeserve.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
