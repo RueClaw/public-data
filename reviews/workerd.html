@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workerd — Review</title>
+<meta name="description" content="Self-hosted Workers and experimental distributed Durable Objects over an object-store bucket.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / workerd</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">cloudflare/workerd · reviewed 2026-12-04</div>
+    <h1>workerd</h1>
+    <p class="one-liner">Self-hosted Workers and experimental distributed Durable Objects over an object-store bucket.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">C++ · Rust · V8 · SQLite</span>
+      <span class="chip"><a href="https://github.com/cloudflare/workerd">cloudflare/workerd ↗</a></span>
+      <span class="chip"><a href="https://workerd.dev/">Canonical site</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">9,444</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">853</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>The real Cloudflare runtime</h3><p>Canonical docs and source agree: this is cloudflare/workerd, including bucket-backed distributed Durable Objects. Runtime compatibility is not complete managed-service parity.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Durability costs bucket round trips</h3><p>Conditional writes, leases and fencing epochs coordinate ownership. Acknowledgements wait for uploads and ownership checks; cluster mode remains experimental.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>One cluster, one trust domain</h3><p>Not a hardened hostile-code sandbox. Peer authentication is not encryption; bucket credentials can publish executable Worker code.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Runtime</td><td>C++ / Rust / V8 / Cap’n Proto</td></tr><tr><td>Storage</td><td>SQLite + conditional-write object storage</td></tr><tr><td>Build</td><td>Bazel; static review only</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The canonical site links to cloudflare/workerd, whose pinned README independently describes the same self-hosted distributed Durable Objects product. It runs JavaScript/WebAssembly Workers and named single-threaded objects with per-object SQLite state. Suitable domains include collaborative rooms, per-user state and agent memory/schedules—not a built-in AI model service. It is also the runtime underlying Wrangler local development. <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/README.md">README</a></p>
+<p>One instance persists locally. Several instances can share a bucket and forward calls to each object’s leader. Removing a separately operated consensus service does not remove coordination: correctness now depends on the bucket’s conditional writes, consistency and availability. A cluster is an application trust domain, not an account platform, multi-tenant scheduler or managed ingress. <a href="https://workerd.dev/docs/guarantees/">Guarantees</a> <a href="https://workerd.dev/docs/limitations/">Limitations</a></p><h4>Stateful actors</h4>
+<p>Each named object owns state and can handle HTTP/RPC, alarms and WebSockets with synchronous SQL/KV access. Idle objects can leave memory while data persists. Hibernation can retain sockets while an object sleeps, but migration between leaders closes them: clients reconnect. Single-threaded execution does not eliminate interleaving across awaits or make client retries exactly once. <a href="https://workerd.dev/docs/">Overview</a> <a href="https://workerd.dev/docs/cloudflare-compat/">Compatibility</a></p>
+<h4>Qualified Workers compatibility</h4>
+<p>Workers, Durable Objects and Facets are listed as supported. KV, Queues, D1, R2, Workflows, cron, assets, cache, secrets, rate limits and dynamic/Python Workers have experimental qualifications. At this revision the Wrangler cluster path rejects kv_namespaces and queues, with an explicit test. Lower-level cluster KV tests do not establish support for this deployment frontend. <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cli/wrangler.rs">Translator</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cli/wrangler-test.rs">Translator tests</a></p>
+<p>Workers AI, Vectorize, Browser Rendering and other managed services are absent. Secrets Store reads environment values at startup; rate-limit counters are per-instance memory, not global quotas. Unsupported Wrangler fields currently fail startup. The announced move toward worker.config.json is future work, not delivered functionality in these docs. Cap’n Proto exposes capabilities unavailable through the Wrangler frontend. <a href="https://workerd.dev/docs/cloudflare-compat/">Compatibility</a> <a href="https://workerd.dev/docs/limitations/">Limitations</a></p>
+<h4>Concrete distributed implementation</h4>
+<p>Rust modules separate bucket adapters, lease keeping, leadership, capture/log/snapshots, deployment and alarms. LeaderRecord tracks node, epoch and last opened epoch; interrupted recovery can resume from the last opened state. Each epoch writes a separate prefix. Acknowledgement requires upload and a fresh leader-record ownership check. <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cluster/leadership.rs">Leadership</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cluster/leader.rs">Leader persistence</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture, Persistence and Recovery</h4><p>1. Requests run locally or forward to the object’s leader.<br>2. Conditional create/compare-and-swap selects an owner. Instance leases default to roughly 20 seconds; documented clock skew against the bucket must remain within two seconds.<br>3. SQLite page frames upload to epoch-specific logs, compacted into snapshots. Output gates hold responses and externally visible effects until durability proof exists.<br>4. Takeover restores the last opened epoch from the bucket. Stale leaders write into old prefixes and must not acknowledge after losing ownership.<br>5. SIGTERM drains and hands off objects (eight-second default); SIGINT/crash waits for lease expiry. Supervision must restart self-fenced processes. Alarms move with durable state, with bucket hints for discovery. <a href="https://workerd.dev/docs/guarantees/">Guarantees</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cluster/cluster.rs">Cluster code</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cluster/leader.rs">Leader persistence</a></p>
+<p>These are documented guarantees supported by implementation, <strong>not independently established fault-tolerance results</strong>. Required storage semantics include conditional create/overwrite and read/list-after-write consistency. Startup tests conditional behavior and refuses unsuitable stores. S3/R2 use conditional headers; GCS requires the gs:// adapter and generation preconditions. “S3-compatible” alone is insufficient. <a href="https://workerd.dev/docs/guarantees/">Guarantees</a></p>
+<p>A bucket outage affects both durability and coordination; adding runtime replicas does not repair it. New instances do not rebalance existing hot objects, and one object remains a serial bottleneck. Standalone local state is not automatically imported into cluster mode. Recovery is not a backup policy: separately protect against deletion/corruption and test restoration. The Kubernetes sample warns its single RustFS demo bucket has no redundancy and losing its volume loses cluster state. <a href="https://workerd.dev/docs/limitations/">Limitations</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/samples/kubernetes/README.md">Kubernetes</a></p>
+<p>Requests that might have executed are not blindly replayed after leader failure. Known-safe/moved calls can be retried; streamed bodies cannot simply be resent. Use stable operation IDs and application deduplication for retryable mutations. <a href="https://workerd.dev/docs/guarantees/">Guarantees</a> <a href="https://workerd.dev/docs/cloudflare-compat/">Compatibility</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/tests/cluster/cluster-test.mjs">Integration tests</a></p><h4>Deployment, Authentication and Trust</h4><p>- <strong>Not a hostile-tenant sandbox.</strong> Bindings restrict normal access, but the project explicitly disclaims hardened isolation. Put malicious/untrusted code in a VM or another secure outer sandbox; do not mix mutually distrustful tenants in one cluster. <a href="https://workerd.dev/docs/security/">Security</a><br>- <strong>Separate ingress and peer RPC.</strong> Wrangler HTTP is plaintext; terminate TLS and implement user authentication/authorization in a proxy or Worker. There is no supplied user-account system. Unauthenticated /ready lives on the cluster port, not the Worker listener. <a href="https://workerd.dev/docs/security/">Security</a><br>- <strong>Authentication is not encryption.</strong> A shared-key MAC covers destination instance/address, timestamp and nonce with replay checks. It authenticates connection setup, not subsequent messages’ confidentiality/integrity. Key holders have cluster-wide authority. Use a protected private network or encrypted overlay and firewall the port. Rejection of literal public IPs does not protect wildcard listeners or arbitrary hostname routing. Key rotation requires stopping all instances. <a href="https://workerd.dev/docs/security/">Security</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/server/cluster.rs">RPC implementation</a><br>- <strong>Bucket credentials are code-execution authority.</strong> They can read/change state and publish Worker code used on startup. Scope credentials to one cluster bucket/prefix and deliberately configure supported short-lived credentials and rotation. <a href="https://workerd.dev/docs/security/">Security</a><br>- <strong>Application checks remain necessary.</strong> Never use client-controlled Host as unchecked authorization identity. Trust forwarded-protocol headers only behind a replacing proxy. Wrangler outbound fetch/TCP defaults to public addresses, but Cap’n Proto network bindings can expand that boundary. No blanket CORS policy or comprehensive application-validation audit was established. <a href="https://workerd.dev/docs/security/">Security</a> <a href="https://workerd.dev/docs/cloudflare-compat/">Compatibility</a></p><h4>Privacy and Cost</h4><p>Self-hosting controls runtime/state placement, but bucket providers, collectors and outbound services remain data recipients. Telemetry can contain URLs, object IDs, console payloads and exception stacks. Opt-in NDJSON export writes local/bucket files; OTLP sends to a configured collector. Restrict destinations and retention; files are not automatically deleted. Trace sampling does not suppress untraced invocation logs. Overflow/failure drops telemetry without retries, and shutdown does not flush it, so it is not a lossless audit trail. <a href="https://workerd.dev/docs/telemetry/">Telemetry</a></p>
+<p>Apache-2.0 is not a hosted-service fee schedule. Budget compute, storage/operations, networking, load balancing, backups, observability and operations. Acknowledged mutations require bucket interaction; idle agents save runtime memory, not all infrastructure expense. The overview’s roughly half-second write observation from Los Angeles VMs and telemetry throughput-loss examples are author measurements with limited workload detail—not reproducible performance or price guarantees. No live cost estimate was obtained. <a href="https://workerd.dev/docs/">Overview</a> <a href="https://workerd.dev/docs/telemetry/">Telemetry</a></p><h4>Maturity and Verification</h4><p>Anonymous GitHub metadata reported 9,444 stars, 853 forks and 571 open issues/PRs combined; activity is not a quality score. Latest release v1.20261202.1 was published 2026-12-03 and its public tag resolves to the reviewed SHA. Commit date: 2026-12-02. <a href="https://api.github.com/repos/cloudflare/workerd">Metadata</a> <a href="https://github.com/cloudflare/workerd/releases/tag/v1.20261202.1">Release</a></p>
+<p>The repository has cross-platform Bazel CI with debug/ASAN configurations and separate WPT, coverage and scanning workflows. Static inspection found 23 test-named files under the cluster directory, not 23 executed tests. Sampled tests handle unknown conditional-write outcomes; the integration harness uses fake S3 and multiple processes for forwarding, takeover, rollout and recovery. It explicitly distinguishes cases covered only by simulation from real binary/SQLite cases. This is useful coverage evidence, not proof against real provider faults. <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/.github/workflows/test.yml">CI</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/cluster/bucket-test.rs">Bucket tests</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/src/workerd/server/tests/cluster/cluster-test.mjs">Integration tests</a></p>
+<p>No CI result for this SHA was independently verified. No suite, benchmark, vulnerability audit, image signature verification or recovery drill was run. Mature Workers runtime lineage must not erase the explicit experimental status of self-hosted clustering/services. Documentation guarantees exceed what this static review can independently validate.</p><h4>Source Provenance</h4><p>Anonymous HTTPS succeeded for the site, docs, repository/metadata and release. The landing page is a JavaScript shell; its bundle was read as text, not executed. Its canonical URL is https://workerd.dev/ and bundle/docs identify cloudflare/workerd. No publication/update date was displayed in sampled site pages; retrieval date is 2026-12-04 UTC. Public reviews and repository index contained no prior canonical-source review.</p>
+<p>SHA-256 of raw retrieved bytes:</p>
+<table><tbody><tr><td>Document</td><td>SHA-256</td></tr><tr><td>https://workerd.dev/</td><td>de959663c6a2efb402b714db95fabcc6e8dd4369724426ebc853b747f68b037b</td></tr><tr><td>https://workerd.dev/assets/landing-BdWOdlRK.js</td><td>c85da0b74b503cdd41547aebf29a0d370c2674a6222d1cac8b22c34717da6674</td></tr><tr><td>Security</td><td>788edaa3fb0655a3215cf04daa3ba8a766785303ace5bf348ed67ee164476c2d</td></tr><tr><td>Guarantees</td><td>bdf2ba964003597114e686b47f765cebb400183cac0eb7aff05b7b1e58c22a20</td></tr><tr><td>Limitations</td><td>a5efcb4dfce76d470b22ec826fed9d55875e98723661520f943be7a2624ae507</td></tr><tr><td>Cluster guide</td><td>b5c2c42690caad4893acc018d1fca7e4b9fdb6f01ec9ad145d8d8b0100f42b41</td></tr><tr><td>Compatibility</td><td>06454be1a91471bbe0f1e093d6c4904708f4b2b70046e15d9dc7f578d7f72033</td></tr><tr><td>Telemetry</td><td>ef991302d311b04005307d233cde3af83b9d80daa15e81fce4b20f0add343354</td></tr></tbody></table>
+<p><strong>Attribution:</strong> Cloudflare and workerd contributors, cloudflare/workerd, Apache-2.0. Independent analysis, not a runtime reproduction or Cloudflare endorsement.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Managed Durable Objects</td><td>Less operational burden</td><td>Provider dependency and managed pricing</td></tr><tr><td>Open Orange</td><td>Node/Rivet compatibility approach</td><td>Different runtime and isolation boundaries</td></tr><tr><td>Single-instance workerd</td><td>Simpler trusted deployments</td><td>No distributed failover</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Pin release/image versions. Docker is non-root and distroless without shell/package manager or esbuild: prebundle and set no_bundle true. Persist the data directory explicitly; naming /data alone is not a host-volume mount. Apply resource limits and outer isolation independently of capability bindings. <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/docker/README.md">Docker</a></p>
+<p>A pilot needs a consistent bucket, protected peer network, scoped credentials, TLS/auth ingress, restart supervision, health checks, graceful termination and compatible configurations. Test bucket outage, clock skew, failed uploads, leader death, duplicate retries, reconnects and backup restore before production acceptance. Do not treat the sample’s single-volume storage as HA. These are recommendations, not performed actions. <a href="https://workerd.dev/docs/cluster/">Cluster guide</a> <a href="https://github.com/cloudflare/workerd/blob/2358d16361402f5f378d05940fdda4a46e5e8df7/samples/kubernetes/README.md">Kubernetes</a></p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>⚠️ <strong>Interesting: credible self-hosted Durable Objects, not a turnkey private Cloudflare.</strong> This is the actual Cloudflare workerd repository, not an unrelated product inferred from its name. Distributed mode has concrete bucket-backed leadership, persistence and recovery code, but is explicitly experimental, shares one trust domain, and puts object-store latency on the write path. Pilot trusted applications; do not treat the runtime alone as a hostile-code sandbox or assume every Workers service migrates unchanged.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/cloudflare/workerd">cloudflare/workerd</a> · Apache-2.0</span>
+    <span><a href="workerd.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
