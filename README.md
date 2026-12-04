@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [pixijs.md](reviews/pixijs.md) [page](reviews/pixijs.html) | [pixijs/pixijs](https://github.com/pixijs/pixijs) | MIT | ✅ Deploy candidate | Modular 2D rendering; backend parity, resource ownership, recovery and HTML/asset trust require application validation. |
 | [workerd.md](reviews/workerd.md) [page](reviews/workerd.html) | [cloudflare/workerd](https://github.com/cloudflare/workerd) | Apache-2.0 | ⚠️ Interesting | Native Workers runtime with experimental bucket-backed Durable Objects; one trust domain, write-latency and recovery duties. |
 | [gamedev-cheatsheet.md](reviews/gamedev-cheatsheet.md) [page](reviews/gamedev-cheatsheet.html) | [Game Dev Cheat Sheet](https://gamedev-cheatsheet.com/) | No license found | 📚 Study | 34 game-development concepts; useful vocabulary with prompt caveats and incomplete implementation detail. |
 | [e2e.md](reviews/e2e.md) [page](reviews/e2e.html) | [e2e-inc/e2e](https://github.com/e2e-inc/e2e) | Apache-2.0 | ⚠️ Interesting | Cross-platform agentic tests and replay; strict-cache gaps, MCP host authority and credential-boundary caveats. Static review. |
