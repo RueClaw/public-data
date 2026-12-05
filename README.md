@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [xnu-metal-unkernel.md](reviews/xnu-metal-unkernel.md) [page](reviews/xnu-metal-unkernel.html) | [lucasgelfond/xnu-metal-unkernel](https://github.com/lucasgelfond/xnu-metal-unkernel) | MIT + APSL/GPL/AGPL | 📚 Study | XNU/Wasm and Metal/WebGPU research; weakened guest policies, exposed dev relay and unverified desktop compatibility. |
 | [uphill.md](reviews/uphill.md) [page](reviews/uphill.html) | [wevm/uphill](https://github.com/wevm/uphill) | MIT | ⚠️ Interesting | Target-scored metrics and paired comparisons; execution trust, cache integrity and missing-sample caveats. Static review. |
 | [hermes-steel.md](reviews/hermes-steel.md) [page](reviews/hermes-steel.html) | [marcho78/hermes-steel](https://github.com/marcho78/hermes-steel) | MIT | ⚠️ Interesting | Local Hermes browser proxy routing; narrow egress enforcement, shared cookies and recovery limits. Static review. |
 | [intelligence-as-a-resource.md](reviews/intelligence-as-a-resource.md) [page](reviews/intelligence-as-a-resource.html) | [Intelligence as a Resource](https://github.com/sebkrier/intelligence-as-a-resource/blob/main/Krier_2026_Intelligence_as_a_Resource.pdf) | N/A | 📚 Study | Modular-control framework; conceptual synthesis, not proof of durable safety or market plurality. |
