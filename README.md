@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [seearms-keystone.md](reviews/seearms-keystone.md) [page](reviews/seearms-keystone.html) | [seeARMS/keystone](https://github.com/seeARMS/keystone) | Apache-2.0; model terms vary | ⚠️ Interesting | Virtual UniFi Protect AI Key/Port; local inference, explicit trust boundaries and model-license caveats. Static review. |
 | [xnu-metal-unkernel.md](reviews/xnu-metal-unkernel.md) [page](reviews/xnu-metal-unkernel.html) | [lucasgelfond/xnu-metal-unkernel](https://github.com/lucasgelfond/xnu-metal-unkernel) | MIT + APSL/GPL/AGPL | 📚 Study | XNU/Wasm and Metal/WebGPU research; weakened guest policies, exposed dev relay and unverified desktop compatibility. |
 | [finiteloop.md](reviews/finiteloop.md) [page](reviews/finiteloop.html) | [wrong-nebula/finiteloop](https://github.com/wrong-nebula/finiteloop) | No license specified | 📚 Study | ARM64 proof-guided object repair; bounded guarantees, cache trust and Code Mode confidentiality limits. Static review. |
 | [uphill.md](reviews/uphill.md) [page](reviews/uphill.html) | [wevm/uphill](https://github.com/wevm/uphill) | MIT | ⚠️ Interesting | Target-scored metrics and paired comparisons; execution trust, cache integrity and missing-sample caveats. Static review. |
