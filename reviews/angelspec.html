@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AngelSpec — Review</title>
+<meta name="description" content="Distributed training for MTP and block-parallel speculative-decoding drafters.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / angelspec</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Tencent/AngelSpec · reviewed 2026-12-06</div>
+    <h1>AngelSpec</h1>
+    <p class="one-liner">Distributed training for MTP and block-parallel speculative-decoding drafters.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0 + third-party/model terms</span>
+      <span class="chip">Python · PyTorch · Ray · Mooncake · vLLM</span>
+      <span class="chip"><a href="https://github.com/Tencent/AngelSpec">Tencent/AngelSpec ↗</a></span>
+      <span class="chip"><a href="https://github.com/Tencent/AngelSpec/tree/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee">reviewed SHA 9f11dd0</a></span><span class="chip"><a href="https://arxiv.org/html/2611.34776v1#S5">paper methodology</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">491</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">44</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A training framework, not a serving product</h3><p>Separate target-inference and training workers exchange tensors through Mooncake. DFly2 reuses sparse-target KV and index selections; bounded draft attention does not mean constant total system cost.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Published recipes need reconciliation</h3><p>The pinned GLM config has five layers while the released model card describes three. Serving for DeepSeek/GLM is documented as coming soon; open compatibility proposals are not shipped support.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Useful tests, limited assurance</h3><p>Mask-gradient, checkpoint and sparse-kernel tests are present, but checked-in CI runs lint rather than GPU integration. Remote-code helpers, pickle-capable loads and cluster services require trusted inputs and network isolation.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Training</td><td>PyTorch FSDP2/DCP, configurable losses and optimizers, Ulysses sequence parallelism</td></tr>
+<tr><td>Orchestration</td><td>Ray actors, inference manager, separate inference/training GPU groups</td></tr>
+<tr><td>Transfer</td><td>Mooncake tensor store over TCP or RDMA</td></tr>
+<tr><td>Target engines</td><td>vLLM first-class; SGLang and Hugging Face documented as community tiers</td></tr>
+<tr><td>Kernels</td><td>FlexAttention/SDPA and optional TileLang sparse-attention kernels</td></tr>
+<tr><td>State / observability</td><td>Filesystem checkpoints, caches/dumps, optional W&amp;B and SwanLab</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Product and correctness</h4><p>Revision: 9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee. Supplemental model card and PR evidence retrieved 2026-12-06 UTC: <a href="https://huggingface.co/AngelSlim/GLM-5.3-Flash-DFly2-B6">GLM model card</a> · <a href="https://github.com/Tencent/AngelSpec/pull/24">compatibility PR #24 (not merged at review)</a>.</p><p>AngelSpec trains seven named draft families, including autoregressive MTP/Eagle3 and block-parallel DFlash/DFly/DFly2. A frozen target supplies hidden states and attention information while separate GPU workers optimize a smaller drafter. Draft quality improves the chance of accepting a token prefix; final output correctness still depends on the serving engine's verifier. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/README.md">[1]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/concepts/disaggregated_architecture.md">[2]</a></p>
+<p>DFly2's distinctive proposal is to reuse both a sparse target's existing KV latents and its selected context indices rather than maintain and scan a separate draft cache. The advertised constant cost concerns bounded <strong>draft context attention</strong>; it does not make target verification, prefill, training, total memory, or wall-clock latency constant. “Zero extra KV” is not zero draft weights, activations, temporary buffers or infrastructure. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/README.md">[1]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/concepts/dfly2.md">[3]</a></p><h4>Sparse target reuse, not seven independent engines</h4>
+<p>The DFly2 class is a thin DSpark subclass with changed defaults; capabilities live in shared draft attention, target adapters, configuration and trainers. This is useful reuse, not evidence that every advertised model has an equally complete serving path. The GLM recipe at this SHA is five layers, while the released model card describes three. An open PR reports the released MoE/mHC checkpoint cannot be loaded correctly without additional changes; its claimed fixes are not part of this review's SHA. The mismatch is independently visible; the full loading failure remains an upstream report, not a reproduced result. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/concepts/dfly2.md">[3]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/models/draft/dfly2.py">[4]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/config/dfly2_glm53_flash_draft_config.json">[5]</a></p>
+<h4>Correctness-oriented masking and objectives</h4>
+<p>The MTP mask combines causality, key validity and document identity; sparse-index range construction rejects holes in a supposedly contiguous valid document span. Tests check forbidden-input gradients, packed-document parity, padding and backend agreement—better evidence of intent than shape tests alone. None were executed here. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/tests/test_attention_mask_correctness.py">[6]</a></p>
+<p>Acceptance-oriented training is still a surrogate. The greedy OPD loss uses student probability at the teacher argmax and prefix products, alongside separate hard argmax-hit metrics. That is not itself stochastic rejection sampling or a proof of output-distribution equivalence. Inference evaluation obtains vLLM counters and computes mean accepted length as <strong>1 + accepted tokens / draft rounds</strong>, including the bonus token. Per-dataset means are averaged equally, and evaluation can return an empty result on failure; missing metrics must not be read as success. Lossless serving requires correct proposal probabilities, rejection/residual sampling, cache rollback, positions and masks in the actual engine. This static review does not certify those invariants end to end. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/inference/engine/eval_engine.py">[7]</a></p>
+<h4>Recoverable training, with explicit limits</h4>
+<p>Checkpointing saves model, optimizer and LR scheduler separately through DCP, then rank-zero Torch/CUDA RNG state and metadata; the latest-step pointer and metadata use temporary-file replacement. Frozen target embeddings are deliberately omitted and reloaded from the current target. This makes exact target pinning part of reproducible recovery. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/training/checkpoint.py">[8]</a></p>
+<p>There are useful optimizer-remapping and resume tests, but recovery is not a fully transactional snapshot of a distributed job. Files are written into the final iteration directory, “complete” enumeration checks for a model directory rather than a validated manifest, and missing/incompatible optimizer state can fall back to fresh optimizer state with warnings. A missing root tracker starts from scratch; an explicitly selected iteration without model data raises. The shown save path records rank-zero RNG rather than a per-rank Python/NumPy/Torch state bundle. Do not infer bitwise replay or power-loss durability from the atomic pointer alone. The inference manager also quarantines/requeues failed work, but no fault injection was performed. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/training/checkpoint.py">[8]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/controller/inference_manager.py">[9]</a></p><h4>Benchmarks: author claims, not reproduced results</h4><p>The README reports both acceptance and speedup, which should not be conflated. For Hy4 flash's long-context average, it claims <strong>3.06× decoding but 2.12× end-to-end</strong>; GLM MemAgent is <strong>2.20× decoding but 0.98× end-to-end</strong>. Thus even the authors' results do not support universal application speedup. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/README.md">[1]</a></p>
+<p>The DFly2 paper's §5.1 improves the methodological picture: NVIDIA <strong>H20</strong> GPUs unless noted, matched three-layer MoE baselines within 2% of model size, the same data/steps and three-epoch, batch-256, 32K-sequence training recipe. All methods draft five tokens; accepted length is measured on TP8 and averaged over the last three runs. Speedups use concurrency one, separate TP8 prefill/decode instances for DeepSeek/GLM and one TP8 instance for Hy4 flash. The higher-concurrency DeepSeek sweep is a different DP8×TP1/EP8 setup; its 64K workloads use eight prefill instances per decode instance. Those are material resources, not a single-device benchmark. <a href="https://arxiv.org/html/2611.34776v1#S5">[12]</a></p>
+<p>Strengths: matched retraining, a windowed DFlash control, two temperatures, long/agentic workloads and explicit separation of decoding from end-to-end speed. Limits: author-run results, hardware/engine sensitivity, no independently reproduced runs here, and no confidence intervals or complete immutable environment/raw-run bundle established by this review. The public source's GLM config/released-weight mismatch further complicates reproducing the paper directly from main. Treat acceptance as workload-specific, not throughput or quality assurance. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/README.md">[1]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/config/dfly2_glm53_flash_draft_config.json">[5]</a><a href="https://arxiv.org/html/2611.34776v1#S5">[12]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The entry/config layer selects trainers and engines; Ray coordinates frozen-target inference and FSDP training actors. Captured tensors pass through Mooncake rather than repeatedly serializing all features through the controller. Model wrappers implement training objectives, shared draft modules implement architectures, target adapters recover model-specific attention state, and exporters turn sharded checkpoints into serving formats. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/concepts/disaggregated_architecture.md">[2]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/basic_usage/checkpoint_conversion.md">[10]</a></p>
+<p>This buys scaling independence at the cost of more failure domains: CUDA/driver compatibility, engine internals, Ray placement, network buffers, target tensor layouts and export naming. The package registers a vLLM runtime-patch plugin, so installing it affects engine startup behavior; it is not merely a passive weight file. Many dependencies are unpinned, and the declared vLLM lower bound is much broader than the recent sparse-model recipes actually require. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/pyproject.toml">[11]</a></p><h4>Security and privacy</h4><p><strong>Use only trusted model code and checkpoints.</strong> Although configuration includes false defaults for remote-code trust, config/tokenizer helper paths explicitly pass trust_remote_code=True. A global “false means no third-party Python” assumption is unsafe. Trainer/cache/debug paths also use torch.load(weights_only=False), so malicious pickle-capable artifacts are an execution risk. No exploit was attempted. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/config/utils.py">[15]</a></p>
+<p><strong>Treat the cluster as privileged infrastructure.</strong> Mooncake helper defaults bind its HTTP service on all interfaces, and Ray launches executable workers. The inspected application paths do not establish an authenticated, encrypted multi-tenant boundary. Keep control/store ports on a restricted network, apply host/network access controls and avoid presenting the training stack as a public inference API. This is a deployment-boundary assessment, not a claim that every dependency lacks security features. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/transfer/mooncake/utils.py">[16]</a></p>
+<p><strong>Local inference is not automatically private.</strong> Hidden states, token IDs, datasets, training dumps and caches can contain sensitive information. Optional W&amp;B/SwanLab integrations send configuration/metrics when enabled; inspect logging options, model/data fetches, retention and egress before using confidential training material. No outbound telemetry or data leakage was observed because the source was not run. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/utils/wandb.py">[17]</a></p><h4>Maturity and verification</h4><p>At retrieval the anonymous GitHub API reported 491 stars, 44 forks, 10 open issues/PRs combined, and last push 2026-11-27. The releases endpoint returned no GitHub releases despite README/package v0.2.0 naming. Popularity is not a quality gate. <a href="https://api.github.com/repos/Tencent/AngelSpec">[19]</a></p>
+<p>The repository contains a substantial targeted test suite: masks/gradient parity, checkpoint resume, exports, sequence packing, sparse kernels and inference fault handling. GPU parity tests have environment-dependent skips. The only checked-in GitHub Actions workflow is pre-commit lint/format/static checks, not pytest or distributed GPU integration. Test presence is positive; passing CI is not evidence that these algorithms or released weights work end to end. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/.github/workflows/lint.yml">[20]</a></p>
+<p>Review verification was limited to public acquisition, revision pinning, static source/doc/manifest inspection, public paper/model-card comparison and artifact checks. No package install, import, source test, training, serving, model/dataset download or benchmark execution occurred. The technical paper and public issue/model pages are supplemental retrieval-date evidence, not part of the pinned repository revision.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>AngelSpec</td><td>Multi-family draft training and sparse-target reuse; substantial integration work.</td></tr><tr><td>TorchSpec / SpecForge</td><td>Compare narrower training foundations and supported model matrices.</td></tr><tr><td>vLLM / SGLang</td><td>Prefer supported existing drafters when the goal is serving rather than training.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <ul><li>Documented host target: Linux, CUDA 12.4+, NVIDIA GPUs; the quickstart uses eight GPUs (four inference/four training). TCP is available on a single node, RDMA is expected for the multi-node examples. This is not documented as a CPU, Apple Metal or ROCm deployment path. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/get_started/installation.md">[13]</a></li><li>Configs cover Qwen3/3.5 and additional Qwen variants, Hy3/Hy4, DeepSeek-V4.1-Flash and GLM-5.3-Flash. Presence of a recipe is not independent validation of every architecture/backend combination. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/README.md">[1]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/concepts/dfly2.md">[3]</a></li><li>Sparse recipes need TileLang and recent model-capable vLLM. Documentation names vLLM 0.34.0 for several targets and a later build for Hy4 flash, with tested commit prefix 5790aa815; pyproject merely says vllm&gt;=0.18.0. Match CUDA wheels, driver, compiler and engine deliberately. Installation docs recommend a SGLang extra that is absent from this pyproject's extras—a documentation/package mismatch. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/pyproject.toml">[11]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/get_started/installation.md">[13]</a></li><li>Docs describe Hy4 target-checkpoint packing and explicitly call DeepSeek/GLM DFly2 serving “coming soon.” Public PR #25 proposes a separate Hy4 MoE vLLM plugin and says end-to-end serving is unverified; that proposal is not included support. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/docs/concepts/dfly2.md">[3]</a><a href="https://github.com/Tencent/AngelSpec/pull/25">[14]</a></li></ul><h4>Operational qualification</h4><p>Before spending GPU time, pin source, target/draft revisions, drivers and the exact serving-engine build; reconcile recipe/weight architectures and export keys. Use an isolated environment with no unrelated credentials, restrict cluster ingress, disable unneeded trackers and define cache/checkpoint retention. Qualify the smallest supported training/export/serve path, then compare output parity, accepted length, time-to-first-token, inter-token latency, end-to-end throughput and memory under the intended concurrency. Exercise interruption/resume and inspect fallback warnings before trusting long jobs. None of those operational checks was performed for this static review.</p><h4>Licensing</h4><p>The actual LICENSE grants Apache-2.0 to AngelSpec with third-party exceptions: EAGLE/Transformers are listed under Apache-2.0 and SpecForge/DeepSpec/TorchSpec under MIT; TorchSpec points to further third-party notices. Preserve licenses, attribution, notices and change notices where required. GitHub labels this combined file “Other,” which is not proof of a proprietary core license. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/LICENSE">[18]</a></p>
+<p>The inspected GLM DFly2 model card declares Apache-2.0 but requires the GLM target. That card does not establish blanket permission for all Tencent/DeepSeek/GLM/Qwen targets, other checkpoints, bundled evaluation prompts or external training datasets. Audit the exact model revisions and dataset provenance separately; no complete transitive dependency/model/data license audit was performed. No source code or model assets were extracted into this review. <a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/angelspec/config/dfly2_glm53_flash_draft_config.json">[5]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/pyproject.toml">[11]</a><a href="https://github.com/Tencent/AngelSpec/blob/9f11dd0450c44ec5a0a7c18eb35f8a8565fb52ee/LICENSE">[18]</a></p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Compelling sparse-target KV/index reuse, but not a drop-in speedup guarantee. Model/config mismatches, unfinished serving paths, execution trust and lint-only CI require isolated qualification. Static review only; no source tests or GPU benchmarks run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/Tencent/AngelSpec">Tencent/AngelSpec</a> · Apache-2.0 + third-party/model terms</span>
+    <span><a href="angelspec.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
