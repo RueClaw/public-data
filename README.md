@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [tailmux.md](reviews/tailmux.md) [page](reviews/tailmux.html) | [GrowlyX/tailmux](https://github.com/GrowlyX/tailmux) | BSD-3-Clause | ⚠️ Interesting | Multi-tailnet network multiplexer; useful routing/recovery, unauthenticated local control and privileged-update boundaries. Static review. |
 | [vercel-tui.md](reviews/vercel-tui.md) [page](reviews/vercel-tui.html) | [vercel-labs/tui](https://github.com/vercel-labs/tui) | Apache-2.0 | ⚠️ Interesting | TypeScript/native terminal UI; defensive rendering, agent screen-redaction and socket-lifecycle gaps. Static review. |
 | [seearms-keystone.md](reviews/seearms-keystone.md) [page](reviews/seearms-keystone.html) | [seeARMS/keystone](https://github.com/seeARMS/keystone) | Apache-2.0; model terms vary | ⚠️ Interesting | Virtual UniFi Protect AI Key/Port; local inference, explicit trust boundaries and model-license caveats. Static review. |
 | [xnu-metal-unkernel.md](reviews/xnu-metal-unkernel.md) [page](reviews/xnu-metal-unkernel.html) | [lucasgelfond/xnu-metal-unkernel](https://github.com/lucasgelfond/xnu-metal-unkernel) | MIT + APSL/GPL/AGPL | 📚 Study | XNU/Wasm and Metal/WebGPU research; weakened guest policies, exposed dev relay and unverified desktop compatibility. |
