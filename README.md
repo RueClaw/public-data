@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [glamp.md](reviews/glamp.md) [page](reviews/glamp.html) | [noemit/glamp](https://github.com/noemit/glamp) | MIT | ⚠️ Interesting | Single-owner agent handoff inbox; defensive credentials, workspace-wide agent access and polling/recovery limits. Static review. |
 | [tailmux.md](reviews/tailmux.md) [page](reviews/tailmux.html) | [GrowlyX/tailmux](https://github.com/GrowlyX/tailmux) | BSD-3-Clause | ⚠️ Interesting | Multi-tailnet network multiplexer; useful routing/recovery, unauthenticated local control and privileged-update boundaries. Static review. |
 | [angelspec.md](reviews/angelspec.md) [page](reviews/angelspec.html) | [Tencent/AngelSpec](https://github.com/Tencent/AngelSpec) | Apache-2.0 + third-party/model terms | ⚠️ Interesting | Speculative-drafter training; sparse KV/index reuse, serving/config gaps and execution-trust limits. Static review. |
 | [vercel-tui.md](reviews/vercel-tui.md) [page](reviews/vercel-tui.html) | [vercel-labs/tui](https://github.com/vercel-labs/tui) | Apache-2.0 | ⚠️ Interesting | TypeScript/native terminal UI; defensive rendering, agent screen-redaction and socket-lifecycle gaps. Static review. |
