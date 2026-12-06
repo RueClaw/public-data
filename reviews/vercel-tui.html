@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tui — Review</title>
+<meta name="description" content="TypeScript terminal apps with native compilation and optional semantic agent control.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / vercel-tui</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">vercel-labs/tui · reviewed 2026-12-06</div>
+    <h1>tui</h1>
+    <p class="one-liner">TypeScript terminal apps with native compilation and optional semantic agent control.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">TypeScript · Node ≥24 · scriptc</span>
+      <span class="chip"><a href="https://github.com/vercel-labs/tui">vercel-labs/tui ↗</a></span>
+      <a class="chip" href="https://github.com/vercel-labs/tui/tree/809573f2d12855a9dd46a796ab5dbc9410018287">Pinned source</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">365</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">18</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A coherent immediate-mode terminal stack</h3><p>Typed cells, interned styles and differential output underpin full-screen and inline UIs. Cell APIs replace control codes and hyperlink styles strip controls; URL trust remains the application’s job.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Agent flags are not a confidentiality boundary</h3><p>Secret component state is redacted, but snapshot screen text is not. Hidden components are not isolated from generic keyboard input; authorize real operations, not just component names.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Recovery exists, but integration is unfinished</h3><p>Signals and suspend/resume have restoration code and PTY tests. Agent socket disposal is not wired into app stop. CI checks passed, but the separate security review stopped before completion.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Runtime</td><td>Node.js ≥24; optional scriptc 0.5.0 and clang/linker</td></tr><tr><td>Rendering</td><td>Typed cell grid, Unicode 17, ANSI screen diffing</td></tr><tr><td>Automation</td><td>Headless testing; opt-in stdio MCP and local socket</td></tr><tr><td>Revision</td><td>809573f2d12855a9dd46a796ab5dbc9410018287; package 0.2.1</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Efficient rendering without a React runtime</h4>
+<p>The view redraws a cell grid; dirty scheduling and a previous-screen comparison reduce terminal output. Character/style/width arrays distinguish wide-character continuation cells and multi-code-point clusters. Styles are interned; the renderer reuses a byte buffer and supports color-depth negotiation. This is a clear architecture, not proof of the advertised performance ratios. [S2, S3]</p>
+<h4>Components share behavior with tests and agents</h4>
+<p>Inputs, tables, listboxes, dialogs and scroll areas compose through primitive state, focus and change callbacks. Tab/Shift+Tab and dialog focus scoping are implemented. createTestApp drives the same app loop without a terminal, while agent changes carry a source marker and can pass through an allow callback. [S2, S6]</p>
+<h4>Defensive terminal text handling</h4>
+<p>Normal cell writes map C0/DEL/C1 controls to visible replacements; setCell and setCluster also defend against control bytes. Hyperlink styles remove control characters before OSC 8 output, and tests cover malicious control-containing text and links. Markdown recursion is capped at 16 levels. These are meaningful defenses against terminal escape injection through supported drawing APIs. [S3, S4, S9]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Input and output are not a universal sanitizer</h4>
+<p>The incremental key reader separates bracketed paste from keystrokes and handles split paste terminators. Input submission requires an isolated Enter rather than treating pasted newlines as confirmation. Unknown CSI sequences are skipped, and several incomplete escape/reply buffers have limits; accumulated paste content itself is not capped. Treat huge or adversarial input as an application resource-budget concern. [S4]</p>
+<p>OSC 8 URL cleaning strips controls but does not enforce an HTTP(S) scheme or trusted destination. Applications must validate link targets from untrusted Markdown; escape safety does not make a link safe to open. Explicit copy uses OSC 52 to write the terminal clipboard, including over SSH. Low-level terminal.write accepts raw bytes by design; bypassing the cell APIs bypasses their protections. No claim is made that all possible terminal attacks are prevented. [S3, S5]</p>
+<h4>Agent confidentiality is narrower than the label suggests</h4>
+<p><strong>Static finding:</strong> agent: &quot;secret&quot; redacts component state/items and recorded changes, but snapshot() independently returns app.screen() unchanged. Input.Field draws its value directly. A visibly rendered secret therefore remains observable in the screen portion of an agent snapshot; &quot;hidden&quot; suppresses registration, not screen text. The existing secret test checks component state, not comprehensive screen confidentiality. Do not treat these flags as a data-loss prevention boundary. Mask sensitive values at rendering time or omit the bridge entirely. [S6]</p>
+<p><strong>Authority caveat:</strong> createAgent defaults to allowing actions unless supplied a policy. agentServer requires an allow callback, but generic no-ref press/type requests reach it with empty component/ref fields. A component-only deny rule can fail to represent the effects of global keys or focused controls. Hidden registration likewise does not establish keyboard isolation. Authorize actual business operations in their callbacks, deny ambiguous generic actions where appropriate, and remember multi-step act is sequential, not transactional: earlier actions remain applied if a later step is refused. [S6]</p>
+<p>The inspected transport uses a per-UID temporary directory with mode 0700 and socket mode 0600, not TCP or account authentication. It trusts the same OS user, and clients select the newest instance by socket mtime. No per-request token, length limit or response timeout appears in that transport. A connected same-user process can request snapshots; the action policy is not a read-consent gate. Snapshots sent onward by an MCP client inherit that client's privacy and model-provider risks. This is not a sandbox for application callbacks or a network-facing service. [S7]</p>
+<h4>Lifecycle is strong for terminals, incomplete for the bridge</h4>
+<p>Terminal restoration covers exit, common termination signals and uncaught exceptions; it disables modes, shows the cursor and leaves the alternate screen. Suspend/resume reinstalls modes, replays size changes and invalidates the renderer. runApp clears animation timers and offers stop(), exit() and done(); an awaited done() lets unhandled Ctrl+C return control instead of immediately exiting. PTY-based signal tests are present. Hard kill and power loss cannot run cleanup. Host applications should also note that terminal signal/crash handling is process-global. [S2, S5, S9]</p>
+<p><strong>Static finding:</strong> listenForAgents returns a stop function, but agentServer.listen discards it, AppAgent.listen returns void, and runApp.release does not close the listener. Thus stopping an agent-enabled UI without exiting its process does not explicitly dispose of its socket server; it can remain listening and keep the process alive until exit. Review cleanup ownership before embedding repeated or long-lived app sessions. This follows the call graph; it was not reproduced at runtime. [S2, S7]</p><h4>Accessibility and compatibility</h4><p>Keyboard focus, non-color text, Unicode 17 widths, NO_COLOR handling and plain output for non-TTY/TERM=dumb environments are positive foundations. Full-screen plain output emits the final frame rather than a continuous accessibility event stream; agent component metadata is not a screen-reader integration. No dedicated screen-reader conformance evidence was found in the inspected docs/tests. Test real assistive technology, Unicode/font behavior and keyboard-only workflows rather than equating terminal support with accessibility. [S2, S3, S5]</p>
+<p>Images use kitty/Ghostty graphics capability checks, disabled inside tmux/screen; keyboard release tracking has a timed fallback where terminal protocols lack releases. CI runs JS checks on Ubuntu and native shards on macOS. This is not evidence of Windows parity, universal terminal compatibility, native Linux runtime validation or every terminal-multiplexer combination. POSIX signals and socket paths make the agent/job-control paths especially important to validate on target systems. [S2, S5, S7, S8]</p><h4>Verification and maturity</h4><p>Anonymous GitHub metadata retrieved 2026-12-06 showed 365 stars, 18 forks, zero open issues/PRs combined, and last push 2026-12-05T15:42:35Z. These are a time-specific snapshot, not reliability metrics. v0.2.0 and v0.2.1 were both published on December 5. [S10]</p>
+<p>The repository contains cell/renderer/control-byte tests, split-input parsing tests, agent tests, headless app/component tests and real-PTY signal/recovery tests. CI declares typecheck, lint, formatting, unit tests, documentation checks/build and macOS native coverage/build shards. Public check-run metadata for the reviewed SHA reported check, docs and native successful. However, <strong>Vercel Security Review failed because &quot;Review did not complete&quot; / &quot;The security review stopped before it finished.&quot;</strong> That is an incomplete review, not evidence of a discovered vulnerability or a security pass. Socket Security's project report was successful; neither replaces an audit. [S8–S10]</p>
+<p>Upstream claims roughly 2 ms native startup, up to 80× faster first frame, 2.2 MB stripped binaries and much lower memory than Node. Benchmarks exist, but this review did not reproduce them, inspect every benchmark assumption, audit scriptc or verify published npm/native artifacts against source. No dependency-vulnerability or exploit-testing conclusion is offered. [S1]</p><h4>Source evidence</h4><p>All source links below are pinned to the reviewed commit; GitHub API/check metadata is time-varying.</p>
+<p>- <strong>S1:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/README.md">README</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/package.json">package manifest</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/CHANGELOG.md">changelog</a>.
+- <strong>S2:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/app/app.ts">app loop, focus, scheduling and release</a>.
+- <strong>S3:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/cells/cells.ts">cells</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/cells/style.ts">styles and hyperlink cleaning</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/cells/renderer.ts">renderer</a>.
+- <strong>S4:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/terminal/keys.ts">key reader</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/components/input.ts">Input drawing/submission</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/markdown/markdown.ts">Markdown parser</a>.
+- <strong>S5:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/terminal/terminal.ts">terminal binding, signals, plain mode and clipboard</a>.
+- <strong>S6:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/agent/agent.ts">agent snapshots/actions</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/primitive/primitive.ts">primitive registration</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/test/agent.test.ts">agent tests</a>.
+- <strong>S7:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/src/agent/serve.ts">socket and MCP bridge</a>.
+- <strong>S8:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/.github/workflows/ci.yml">CI workflow</a>.
+- <strong>S9:</strong> <a href="https://github.com/vercel-labs/tui/tree/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/test">test directory</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/packages/tui/test/signals.test.ts">PTY signal tests</a>.
+- <strong>S10:</strong> <a href="https://api.github.com/repos/vercel-labs/tui">public repository metadata</a>, <a href="https://github.com/vercel-labs/tui/releases">releases</a>, <a href="https://api.github.com/repos/vercel-labs/tui/commits/809573f2d12855a9dd46a796ab5dbc9410018287/check-runs">commit checks</a>, <a href="https://github.com/vercel-labs/tui/runs/145728947285">incomplete security review</a>.
+- <strong>S11:</strong> <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/LICENSE">LICENSE</a>, <a href="https://github.com/vercel-labs/tui/blob/809573f2d12855a9dd46a796ab5dbc9410018287/THIRD_PARTY_NOTICES.md">third-party notices</a>.</p>
+<p>---</p>
+<p><strong>Attribution:</strong> Vercel Labs / vercel-labs/tui; Apache-2.0 with the third-party notices above. Independent static analysis, not an upstream endorsement or completed security audit.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Ink</td><td>React/Node composition instead of scriptc-first immediate mode.</td></tr><tr><td>Bubble Tea</td><td>Go update/view architecture and binaries.</td></tr><tr><td>Ratatui</td><td>Rust terminal widgets and explicit app integration.</td></tr><tr><td>tui</td><td>TypeScript, native compilation and agent/testing hooks; early API tradeoffs. Alternatives not audited or benchmarked here.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is an embedded library, not a server deployment. Start with a pinned version, a normal non-privileged process and the agent bridge disabled. Native packaging requires the compiler toolchain, whose support and supply chain need separate review. Validate interrupt/resize/suspend recovery and output fallbacks on actual supported terminals. Bound paste/document sizes and validate external links. Before enabling agents, fix disposal ownership, explicitly mask secrets in screen text, test policy against generic keys and enforce destructive-operation authorization in application code.</p><h4>License and reuse</h4><p>Apache-2.0 permits commercial reuse subject to its license, change-marking and attribution obligations, includes a patent grant with conditions, and grants no trademark license. THIRD_PARTY_NOTICES identifies Unicode 17 data under Unicode License v3 and documentation Geist fonts under SIL OFL 1.1. Package metadata agrees with Apache-2.0; published-package inclusion of all required notices was not verified. No source components were extracted in this review. [S11]</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Strong rendering, defensive cell writes and a testable component model warrant a prototype. Gate sensitive agent use: screen snapshots bypass component redaction, generic keys need careful authorization, and app stop does not dispose of the bridge. Static review only; performance and compatibility claims were not reproduced.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/vercel-labs/tui">vercel-labs/tui</a> · Apache-2.0</span>
+    <span><a href="vercel-tui.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
