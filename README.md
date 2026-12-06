@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [micromdm-ecosystem.md](reviews/micromdm-ecosystem.md) [page](reviews/micromdm-ecosystem.html) | [micromdm ecosystem](https://github.com/micromdm) | MIT (selected components); mixed/unknown elsewhere | ⚠️ Interesting | Nano-suite building blocks; v1 retirement, PKI and operational boundaries |
 | [nsh.md](reviews/nsh.md) [page](reviews/nsh.html) | [longbridge/nsh](https://github.com/longbridge/nsh) | Apache-2.0 | ⚠️ Interesting | Rust/TSX native UI; capability/subprocess trust boundaries, signed-package recovery and unverified platform parity. Static review. |
 | [glamp.md](reviews/glamp.md) [page](reviews/glamp.html) | [noemit/glamp](https://github.com/noemit/glamp) | MIT | ⚠️ Interesting | Single-owner agent handoff inbox; defensive credentials, workspace-wide agent access and polling/recovery limits. Static review. |
 | [tailmux.md](reviews/tailmux.md) [page](reviews/tailmux.html) | [GrowlyX/tailmux](https://github.com/GrowlyX/tailmux) | BSD-3-Clause | ⚠️ Interesting | Multi-tailnet network multiplexer; useful routing/recovery, unauthenticated local control and privileged-update boundaries. Static review. |
