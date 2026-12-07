@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execute — Review</title>
+<meta name="description" content="Windows executables in the browser through Wine, kwemu and WebAssembly—not a hostile-code sandbox.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / execute</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">disjukr/execute · reviewed 2026-12-07</div>
+    <h1>Execute</h1>
+    <p class="one-liner">Windows executables in the browser through Wine, kwemu and WebAssembly—not a hostile-code sandbox.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT originals · GPL/LGPL runtime</span>
+      <span class="chip">Solid 2 · Wine · kwemu · Wasm</span>
+      <span class="chip"><a href="https://github.com/disjukr/execute">disjukr/execute ↗</a></span>
+      <a class="chip" href="https://github.com/disjukr/execute/tree/8f4144cf38e4528dd86b1f77fc8b879026e2a429">Reviewed revision: 8f4144c</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">39</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real Windows code, selected Windows APIs</h3><p>Direct PE loading combines x86/x64 emulation with Wine components compiled to Wasm. This is neither an AI execution server nor a full Windows VM; compatibility remains application-specific.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Folder permission is guest write authority</h3><p>The app requests read/write directory access and shares its filesystem adapter across launches. Handle ownership checks do not provide per-application path isolation; expose copies or narrow read-only adapters.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Persistence is not execution recovery</h3><p>IndexedDB migrations and reconnect handling are useful, but reload loses running processes. The 16 GiB declared memory ceiling is not an aggregate quota, and the runtime has no identified configurable total CPU budget.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Frontend</td><td>Solid 2.0.4, TypeScript, Vite 8.4.1</td></tr><tr><td>Runtime</td><td>Wine 11.23, C, Zig/kwemu, shared memory64 Wasm</td></tr><tr><td>Storage</td><td>Local folder handles, IndexedDB, legacy OPFS, custom adapters</td></tr><tr><td>Verification</td><td>Static only; source SHA 8f4144cf38e4528dd86b1f77fc8b879026e2a429</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Direct PE loading and shared translation</h4>
+<p>The launcher reads an EXE from the adapter, selects extra i386 DLLs when appropriate, fetches runtime assets and compiles process.wasm. The broker manages process/thread endpoints, compiles hot-block Wasm once and broadcasts modules to that process’s workers. Wine server maintains guest handles and waits. This is a more targeted architecture than booting a complete PC OS, but the selected DLL/API surface still determines which applications work. <a href="execute.md#evidence">[5]</a><a href="execute.md#evidence">[6]</a></p>
+<h4>Windows-style files, not just read-only uploads</h4>
+<p>The host mediator implements creation modes, access flags, sharing violations, append and truncate. It checks handle ownership by PID and serializes operations by case-insensitive path across launches using the same adapter in one page. Failed adapter writes become Windows errors. These are meaningful correctness features, not an authorization policy assigning each EXE its own directory. <a href="execute.md#evidence">[7]</a></p>
+<h4>Desktop integration</h4>
+<p>The browser bridge handles windows, menus, keyboard/pointer input, canvas frames, audio and MIDI; guest titles/menu labels use textContent rather than HTML injection. Locale options cover Japanese, Korean, simplified and traditional Chinese; the library defaults to Japanese, while the top-level app defaults to Korean. This is a specific application surface, not evidence of universal browser or Windows API compatibility. <a href="execute.md#evidence">[2]</a><a href="execute.md#evidence">[3]</a><a href="execute.md#evidence">[8]</a></p><h4>Tests, CI and licensing</h4><p>Anonymous GitHub metadata on 2026-12-07 showed 39 stars and 3 forks; last push was 2026-12-06T16:51:26Z. The releases endpoint listed lib-v0.1.1, published 2026-12-06T16:46:37Z, while the checked source manifest still declares 0.1.0; release automation sets the package version from its tag. The issue listing included open issue #1, an opt-in shortcut auto-launch request. These are activity snapshots, not quality or support guarantees. <a href="execute.md#evidence">[4]</a><a href="execute.md#evidence">[15]</a></p>
+<p>There is real test code: loader failures, malformed sections, dependency attach order, memory pressure, guest access violations, window queues and input; separate file tests cover rejection, append, sharing and truncation. The desktop harness launches headless Chrome and exercises the compiled fixtures. Vendored kwemu has its own test sources. <strong>None was run here.</strong> <a href="execute.md#evidence">[16]</a></p>
+<p>The two checked workflows build/deploy the website and package/publish the library. Actions are SHA-pinned, checkout avoids persistent credentials, installs use the frozen lockfile, and npm publication requests OIDC. Neither workflow explicitly runs the runtime test suite or desktop test harness. Website build includes root TypeScript checking and an asset-existence check, which is weaker than runtime compatibility/security testing. No passing CI-run claim, dependency vulnerability audit, fuzzing result, performance measurement or compiled-package reproducibility claim is made. <a href="execute.md#evidence">[17]</a></p><p>Do not label the delivered runtime simply MIT. LICENSE explicitly distinguishes original MIT code, GPL-2.0-or-later kwemu, Wine LGPL-2.1-or-later (subject to file notices), and Apache-2.0 TinySynth. The combined process.wasm is declared GPL-3.0-only, process-server.wasm LGPL-2.1-or-later. Build code copies component license texts into the distribution. Browser delivery of binaries still requires attention to applicable redistribution/source and notice obligations; consult the actual terms for the planned distribution, not GitHub’s generic license badge. This review copies no implementation code. <a href="execute.md#evidence">[18]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The flow is: desktop → launcher → server worker → process/thread workers → process.wasm (Wine plus kwemu) → mediated filesystem and browser UI. Threads within a process share Wasm memory and translated code. Guest address translation/protection and host JavaScript imports sit between emulated instructions and browser capabilities. The memory-mapping coordinator uses atomics and reader/writer exclusion. <a href="execute.md#evidence">[5]</a><a href="execute.md#evidence">[6]</a><a href="execute.md#evidence">[9]</a></p>
+<h4>Execution and permission boundaries</h4>
+<p><strong>A linked folder is real write authority.</strong> Open folder requests <code>readwrite</code>; host writes use createWritable and replace contents. There is no separate approval prompt for each guest write in this path. Browser permission to a directory therefore becomes permission for emulated applications to change reachable files there. Use copies, not valuable originals. <a href="execute.md#evidence">[3]</a><a href="execute.md#evidence">[10]</a></p>
+<p><strong>Process-group isolation is not filesystem isolation.</strong> All desktop launches receive the same library.fileSystem. Its dispatcher selects a package by the numeric Import-N path, without receiving the originating EXE’s identity. The guest mediator restricts handle ownership and sharing but does not restrict opening paths to the launching package. Consequently another mounted package is not an application security boundary: a guest able to name its path can request access through the common adapter. This is a static trust-boundary finding, not a demonstrated exploit or browser sandbox escape. A custom embedder should expose only a narrow per-application adapter, preferably read-only. <a href="execute.md#evidence">[3]</a><a href="execute.md#evidence">[7]</a><a href="execute.md#evidence">[11]</a></p>
+<p>Path handling is reasonably deliberate: guest paths normalize dot segments and reject UNC/NUL inputs; folder/import validation rejects invalid Windows components, traversal-like trailing dots, case collisions, and ZIP links/encryption. Those measures protect path interpretation, not confidentiality between apps sharing the adapter. <a href="execute.md#evidence">[10]</a><a href="execute.md#evidence">[12]</a></p>
+<p><strong>Browser containment remains valuable but limited.</strong> Wasm imports mediate file/UI/process operations; this is not a native host shell. However the page, its workers, runtime assets and dependencies remain trusted, including the locally loaded MIDI script. COOP/COEP enable shared memory; they do not certify malicious-binary safety. No upload/telemetry endpoint was identified in the inspected execution/storage paths; asset fetching is explicit. This is not a network audit, and a custom filesystem adapter can itself perform network I/O. There is no account/authentication layer to evaluate as a server service. <a href="execute.md#evidence">[5]</a><a href="execute.md#evidence">[7]</a><a href="execute.md#evidence">[8]</a></p>
+<h4>Resources and responsiveness</h4>
+<p>Each process memory declaration starts at 256 Wasm pages (16 MiB), with a declared maximum of 262,144 pages (16 GiB). This is a ceiling, <strong>not</strong> an upfront allocation or a promise the browser can provide that memory. Guest threads add workers; files, canvases, audio, translated code and JavaScript allocations consume additional memory outside that linear-memory ceiling. <a href="execute.md#evidence">[13]</a></p>
+<p>The worker loop checks approximately four-millisecond slice deadlines and services translation notifications; that is scheduling machinery, not a total CPU budget. No configurable overall wall-clock, aggregate memory or worker-count quota was identified in the reviewed host orchestration. Normal close requests are guest window messages; cancellation/reload and worker termination are stronger lifecycle controls. A guest can still monopolize resources or make the tab unusable without escaping the browser. <a href="execute.md#evidence">[6]</a><a href="execute.md#evidence">[8]</a><a href="execute.md#evidence">[13]</a></p>
+<p>The legacy unpacker checks 256 MiB input and declared aggregate uncompressed size, rejects collisions and requests ZIP signature checks. This limit does not apply to live linked-directory reads or runtime writes. Writes in guest-files construct complete replacement byte arrays, and the folder adapter copies again before writing: repeated small appends to large files can incur substantial copying and write amplification. No decompression-bomb resistance or peak-memory benchmark was performed. <a href="execute.md#evidence">[7]</a><a href="execute.md#evidence">[10]</a><a href="execute.md#evidence">[12]</a></p>
+<h4>Persistence and recovery</h4>
+<p>IndexedDB stores package metadata, retained directory handles and imported contents. On reload, denied handles appear as reconnect actions; permission must be requested again when needed. Legacy archive restoration commits converted contents and archive removal in one IndexedDB transaction. An origin-wide Web Lock coordinates orphan OPFS cleanup with folder registration, and version-change handling closes old database connections. These are thoughtful recovery details. <a href="execute.md#evidence">[11]</a></p>
+<p>They do not provide process checkpoints or crash-resumable execution: Restart reloads the page. The default memoryFileSystem survives launches only while its object survives, not reloads. Linked-folder writes persist to the real folder; imported contents depend on browser storage retention. Per-path serialization is a module-local WeakMap, not a cross-tab write lock, so the BroadcastChannel refresh mechanism is not cross-tab data-write serialization. No backup/export or multi-file atomic guest transaction guarantee was identified. Removing the last shortcut deletes stored imported contents/legacy OPFS copies, while linked external folder contents are not recursively deleted by that path. <a href="execute.md#evidence">[2]</a><a href="execute.md#evidence">[3]</a><a href="execute.md#evidence">[7]</a><a href="execute.md#evidence">[11]</a><a href="execute.md#evidence">[14]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Execute</td><td>Direct PE loading and selected Wine APIs; no full OS boot.</td></tr><tr><td>v86</td><td>PC emulation and an OS image.</td></tr><tr><td>Boxedwine</td><td>32-bit Linux Wine through emulation.</td></tr><tr><td>98.js</td><td>Desktop recreation with web apps rather than original binaries.</td></tr><tr><td>Native Wine / Windows VM</td><td>More conventional application deployment; native Wine is not itself a sandbox. Alternatives were not tested.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is primarily static asset hosting plus client-side execution, not a remote execution backend. Serve page and workers in a secure browser context with COOP <code>same-origin</code>, COEP <code>require-corp</code>, Wasm MIME type and same-origin runtime assets. Memory64/shared-memory support and directory-picker support materially narrow browser eligibility; the library’s supplied-file adapter is distinct from the app’s local-folder UI. The checked Vite and Vercel configurations set the isolation headers. <a href="execute.md#evidence">[2]</a><a href="execute.md#evidence">[3]</a><a href="execute.md#evidence">[19]</a></p>
+<p>A source build requires the pinned Wine submodule and declared native/Wasm toolchain, not only a JavaScript bundler. The review verified Wine’s VERSION and license at its exact public gitlink but did not recursively acquire or audit the entire Wine tree. For a pilot, host on a dedicated origin, use a read-only or isolated disposable adapter, back up data, limit concurrent launches externally, and test a named application/browser matrix before broader use. There is no evidence here that an arbitrary EXE will run safely or correctly.</p><p>Attribution: disjukr/execute contributors. See the full Markdown review for 20 source evidence groups, exact-SHA links and license details.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A substantial compatibility experiment with a thoughtful shared-JIT design. Use disposable files and application-specific testing: linked folders grant real write authority, shared adapters are not per-app isolation, and resource use is not globally budgeted. Static review only; no tests or builds run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/disjukr/execute">disjukr/execute</a> · MIT originals · GPL/LGPL runtime</span>
+    <span><a href="execute.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
