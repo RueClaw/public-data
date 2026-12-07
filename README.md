@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [edge-search.md](reviews/edge-search.md) [page](reviews/edge-search.html) | [renruyi/edge-search](https://github.com/renruyi/edge-search) | MIT | ⚠️ Interesting | Multi-backend edge search; promising R2 design, qualified benchmarks and CDN/auth/GC/cache boundaries. Static review. |
 | [ohmygo.md](reviews/ohmygo.md) [page](reviews/ohmygo.html) | [boracomet/ohmyGO](https://github.com/boracomet/ohmyGO) | MIT | ⚠️ Interesting | Go agent skill and CLI; heuristic audit, degraded-gate exits, workspace mismatch and incomplete resource bounds. Static review. |
 | [leaf.md](reviews/leaf.md) [page](reviews/leaf.html) | [DeepanshuMishraa/leaf](https://github.com/DeepanshuMishraa/leaf) | MIT; MuPDF AGPL-3.0 caveat | ⚠️ Interesting | Terminal reader and agent-review workbench; native/platform breadth, online authority and license caveats. Static review. |
 | [wsm.md](reviews/wsm.md) [page](reviews/wsm.html) | [mxhm11cr/WSM](https://github.com/mxhm11cr/WSM) | Apache-2.0 + third-party terms | ⚠️ Interesting | macOS VM app integration for Windows; broad local authority and unverified performance limit production fit |

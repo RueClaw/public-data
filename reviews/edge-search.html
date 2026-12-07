@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Search — Review</title>
+<meta name="description" content="Storage-aware full-text search across Workers, SQLite, R2 and public browser CDN indexes.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / edge-search</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">renruyi/edge-search · reviewed 2026-12-07</div>
+    <h1>Edge Search</h1>
+    <p class="one-liner">Storage-aware full-text search across Workers, SQLite, R2 and public browser CDN indexes.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT + third-party notices</span>
+      <span class="chip">TypeScript · SQLite FTS5 · R2 · Workers</span>
+      <span class="chip"><a href="https://github.com/renruyi/edge-search">renruyi/edge-search ↗</a></span>
+      <span class="chip">SHA 43f4ab8143b6 · static review</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">115</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">6</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A real multi-backend search engine</h3><p>Immutable v2 segments, typed-array kernels and batched range reads target read-heavy catalogs. Exactness and ranking differ across backends; inspect response flags.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Public CDN means a public index</h3><p>Clients can download indexed tokens, columns and stored documents. Worker keys do not guard CDN objects, and index-scoped keys are not row-level tenant authorization.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Evidence and lifecycle limits matter</h3><p>Oracle agreement is not human relevance; simulated cache economics are not a production bill. Zero-grace GC and parsed-segment cache retention deserve churn and concurrency tests.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Core</td><td>TypeScript schema, BM25, filters and cursors</td></tr><tr><td>Backends</td><td>Memory, SQLite FTS5, shards, R2 v1/v2</td></tr><tr><td>Service</td><td>Worker HTTP/RPC, Queues and cron</td></tr><tr><td>Hybrid</td><td>Optional Vectorize / Workers AI</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>One contract, deliberately different semantics</h4><p>Weighted lexical ranking, typo expansion, prefix completion, filters, facets, geo, boosts and cursors are implemented, but backend interchangeability is not identical ranking or exactness. SQLite can extrapolate counts/facets and bound sorted candidate scans; sharded scores normally use per-shard statistics. Sharded failures may return <code>partial: true</code> by default. Callers must inspect exactness/partial flags rather than treating totals as authoritative. [S2, S4, S5]</p>
+<h4>Format v2 is substantive engineering</h4><p>The implementation combines compressed postings/columns, precomputed sort orders, hot headers, batched range reads, page caching and an inline CURRENT manifest. Small writes create immutable deltas, tombstone superseded IDs and conditionally publish a manifest. This is a plausible fit for read-heavy public catalogs with batched updates, not merely an R2 wrapper. [S3, S6, S7]</p>
+<h4>Hybrid search is optional, not local-only</h4><p>The hybrid layer combines keyword/vector candidates and rechecks fetched documents against filters and the configured tenant. Workers AI receives query/document text; Vectorize stores vectors and selected metadata. Supplied embeddings avoid that particular AI call, not the configured vector-store boundary. Keyword and vector writes are not atomic: keyword data is authoritative, vector mutations propagate asynchronously, and retry/reconciliation is necessary after partial failure. [S8, S9]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p><code>core → backend → optional hybrid → Worker HTTP/RPC</code> is the main layering. <code>openConfigured</code> selects bindings and backend settings; clients can also embed libraries directly. Memory snapshots recover by rebuilding from the supplied source when missing/unusable. SQLite delegates durability to its backing service. Shards route IDs deterministically and merge results. Format v2 loads CURRENT, reads immutable segment ranges, executes a typed-array kernel, then hydrates document payloads. CDN mode wraps this same engine in a read-only HTTP store. [S2–S7, S10]</p>
+<h4>Search quality: accuracy against an oracle is not human relevance</h4><p>The older hand-judged evaluation is explicitly small: 60 job documents, 24 main queries and six first-letter-typo queries. Reported main NDCG@10 is 0.918–0.933 for memory/SQLite/sharded; Porter stemming lowers several scores. This is useful regression evidence, not multilingual or domain-general validation. Tokenization loses symbols in C++, C# and .NET; single-word synonyms and phrase/candidate limitations deserve corpus-specific evaluation. [S4, S11]</p>
+<p>The v2 report claims 0.993 oracle NDCG@10, zero total/facet MAPE and exact sorts on a 198,646-job workload. The oracle is a programmed full-corpus ranking/reference evaluator: agreement measures implementation fidelity to that reference, not independent user satisfaction. The harness includes held-out and generated unseen queries, hashes and raw reports, which is better than latency-only marketing. However, the real corpus is gitignored and extraction requires an external source dataset; the checked-in suite alone does not reproduce those results. [S12–S14]</p>
+<p>“Exact results” is not unconditional. V2 divides default 50,000 count/facet budgets across segments (minimum 1,000 each), can mark totals/facets approximate, and phrase verification filters a candidate list rather than proving exhaustive phrase recall. Read response flags and test broad queries, selective filters, adversarial phrases and deep pagination. [S3, S6]</p>
+<h4>Performance: separate measured, calibrated and simulated</h4><p>The source reports 2.36/7.15 ms local Zipf p50/p95 versus 5.49/53.24 ms Cloudflare-calibrated values, and roughly 232 ms calibrated strict-cold p50. These are not interchangeable with the 0.21–0.47 ms warm microbenchmarks. The browser CDN hit rate comes from a multi-user cache simulation; the very low per-million-query prices model traffic, fills, compaction and Cloudflare prices, not an independently observed production invoice. The 198k v2 real-corpus report does not demonstrate 100M-document v2 production service. [S1, S12–S14]</p>
+<p>The reported Node memory test caps old-space at 96 MB and sums measured heap/ArrayBuffers. That is useful evidence for one workload, not equivalent to proving a Workers 128 MB isolate under concurrent requests, churn and all runtime overhead. No latency, cost or memory result was reproduced in this review. [S12–S14]</p>
+<h4>Privacy, Auth and Authority</h4>
+<p>- <strong>CDN mode is public-data publication.</strong> Tokens, dictionary terms, filter/sort/geo columns and stored document fields can be downloaded. Removing fields only from returned search cards is insufficient. There is no Worker API-key gate on those object downloads. Private data needs private storage plus an authenticated server-side path. The README states this clearly. [S1, S3]<br>- <strong>HTTP permissions are index/operation scopes, not row-level authorization.</strong> SHA-256 key digests, scope checks and optional rate-limit bindings are present; no configured limiter means no rate limit. CORS is allowlist-configurable and is not authentication. Hybrid requiring one tenant value prevents a missing filter, but does not prove that a bearer-key holder owns the caller-selected value. Applications must derive tenant filters from trusted identity, not trust client JSON. [S8, S15, S16]<br>- <strong>Service bindings are privileged capabilities.</strong> RPC trusts the bound caller without API keys and exposes reads, writes, deletes, vector work and shard movement. Grant only to trusted Workers, not a generic untrusted plugin host. [S17]<br>- <strong>Ingest has broader storage authority than the index scope suggests.</strong> A write-authorized <code>/ingest</code> request supplies keys/prefix into the globally configured ingestion bucket; <code>listObjects</code> accepts supplied keys or lists an arbitrary prefix without an index-to-prefix policy. A scoped writer can import readable NDJSON from other staging prefixes into its own index. Separate buckets/services or enforce prefix policy before delegating keys. This is a static authority finding, not a tested exploit. [S16, S18]<br>- <strong>Do not cache confidential HTTP searches as public.</strong> With <code>cacheTtl &gt; 0</code>, GET search uses a URL-only Cache API key and emits <code>Cache-Control: public</code>; authorization is checked before internal cache access, so this is not evidence of an unauthenticated internal-cache bypass. Nevertheless, private indexes should disable it or use an explicitly private, identity-aware cache policy. GET queries and request/object metadata also cross ordinary provider logging boundaries. [S16]</p>
+<h4>Resource Bounds, Persistence and Recovery</h4>
+<p>Good local bounds include 10 MiB HTTP bodies counted from streamed bytes, paging limit 1,000, batched ingestion, a default 32 MiB shared page LRU, bounded dictionary cache and eight default manifest CAS attempts. These do not establish a global memory/CPU/request budget. V2 <code>upsert</code> materializes its iterable; concurrent index instances/calls multiply working sets; large facet cardinality and shard fan-out cost more. [S3, S6, S7, S15–S18]</p>
+<p>Two v2 lifecycle details warrant attention:</p>
+<p>1. <strong>Parsed-segment cache is not visibly size/age-evicted.</strong> <code>EngineCacheV2.segments</code> is a Map populated by segment ID; the inspected engine has explicit clear but no removal of superseded segments. Long-lived isolates observing repeated delta/compaction generations can retain parsed headers beyond the page-LRU budget. Size/evict it and test churn before relying on the bounded-memory headline. [S6]<br>2. <strong>GC defaults to no retention grace.</strong> <code>gcV2</code> snapshots one CURRENT manifest, lists unreferenced objects and deletes them with default <code>minAgeMs = 0</code>. Writers upload immutable objects before publishing CURRENT; readers may retain old manifests (default 2 seconds server-side, 60 seconds CDN client, plus external cache policy). Running GC concurrently can remove unpublished writer objects or objects still needed by old readers. Serialize lifecycle work and use a conservative grace/retention scheme; test race recovery. CAS protects manifest publication, not every lifecycle race. [S3, S7]</p>
+<p>Keep the original ingest source and retained snapshots/generations. Stored-document export is useful but cannot recreate omitted indexed fields; compaction/migration likewise depends on retained source information. Queue retries converge for idempotent IDs but are not a global transaction or guaranteed point-in-time backup. Hybrid derived vectors require separate reconciliation. Neither restoration nor crash/race behavior was exercised. [S4, S9, S10, S18]</p>
+<h4>License, Dependencies, Tests and Maturity</h4>
+<p>MIT permits commercial reuse/modification with notices and warranty disclaimer retained. THIRD_PARTY_NOTICES includes MiniSearch adaptation, SymSpell algorithm attribution, cyrb53 and ISC tinyqueue; inspect those notices when extracting code. No source code is copied into this review. [S19]</p>
+<p>The “zero required runtime dependencies” phrasing is loose: <code>core/package.json</code> declares <code>stemmer</code> as a normal dependency and <code>text.ts</code> imports it statically, although choosing Porter analysis is optional. Workspace packages depend on core. A pnpm lockfile and release pack smoke tests are positives; this review is not a transitive vulnerability or registry provenance audit. [S20]</p>
+<p>The checkout has 42 <code>*.test.ts</code> files across packages and bench, including contracts, v2 codecs/builders/store/relevance, sharded deadlines and Worker tests. CI describes Node 22/24 typecheck, lint, formatting, tests, Workers tests, build, relevance and tarball smoke checks. Its push branch filter is <code>main</code> while the public default branch is <code>master</code>, so default-branch pushes are not covered by that trigger; PR events still are. The separate tag release workflow runs checks, Workers tests and build. Anonymous Actions metadata reports a successful v0.4.0 Release run at the reviewed SHA; this is observed upstream status, not locally run verification or proof that every possible CI job ran. [S21, M3]</p><h4>Pinned evidence</h4>
+<p><br>All S citations are pinned to the reviewed revision; metadata is a retrieval-time observation.</p>
+<p>- <strong>S1:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/README.md">README.md</a><br>- <strong>S2:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/core/src/types.ts">packages/core/src/types.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/worker/src/open.ts">packages/worker/src/open.ts</a><br>- <strong>S3:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-segments/src/v2/index.ts">packages/backend-segments/src/v2/index.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-segments/src/v2/client.ts">packages/backend-segments/src/v2/client.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-segments/src/v2/store.ts">packages/backend-segments/src/v2/store.ts</a><br>- <strong>S4:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/docs/limitations.md">docs/limitations.md</a><br>- <strong>S5:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-sharded/src/sharded.ts">packages/backend-sharded/src/sharded.ts</a><br>- <strong>S6:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-segments/src/v2/engine.ts">packages/backend-segments/src/v2/engine.ts</a><br>- <strong>S7:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-segments/src/v2/builder.ts">packages/backend-segments/src/v2/builder.ts</a><br>- <strong>S8:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/hybrid/src/hybrid.ts">packages/hybrid/src/hybrid.ts</a><br>- <strong>S9:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/hybrid/src/embedder.ts">packages/hybrid/src/embedder.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/docs/hybrid.md">docs/hybrid.md</a><br>- <strong>S10:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-memory/src/open.ts">packages/backend-memory/src/open.ts</a><br>- <strong>S11:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/docs/relevance.md">docs/relevance.md</a><br>- <strong>S12:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/bench/visajobs/README.md">bench/visajobs/README.md</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/bench/visajobs/oracle.ts">bench/visajobs/oracle.ts</a><br>- <strong>S13:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/bench/visajobs/run-v2.ts">bench/visajobs/run-v2.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/bench/visajobs/verify-memory.ts">bench/visajobs/verify-memory.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/bench/visajobs/cost-model.ts">bench/visajobs/cost-model.ts</a><br>- <strong>S14:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/bench/visajobs/results/v2-wave2-comparison.json">bench/visajobs/results/v2-wave2-comparison.json</a><br>- <strong>S15:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/worker/src/auth.ts">packages/worker/src/auth.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/core/src/request.ts">packages/core/src/request.ts</a><br>- <strong>S16:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/worker/src/http.ts">packages/worker/src/http.ts</a><br>- <strong>S17:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/worker/src/index.ts">packages/worker/src/index.ts</a><br>- <strong>S18:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/worker/src/ingest.ts">packages/worker/src/ingest.ts</a><br>- <strong>S19:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/LICENSE">LICENSE</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a><br>- <strong>S20:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/core/package.json">packages/core/package.json</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/core/src/text.ts">packages/core/src/text.ts</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/pnpm-lock.yaml">pnpm-lock.yaml</a><br>- <strong>S21:</strong> <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/.github/workflows/ci.yml">.github/workflows/ci.yml</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/.github/workflows/release.yml">.github/workflows/release.yml</a>; <a href="https://github.com/renruyi/edge-search/blob/43f4ab8143b676da31bb87051f0246893f668bea/packages/backend-segments/test/v2-builder.test.ts">packages/backend-segments/test/v2-builder.test.ts</a><br>- <strong>M1:</strong> <a href="https://api.github.com/repos/renruyi/edge-search">Repository metadata</a>.<br>- <strong>M2:</strong> <a href="https://github.com/renruyi/edge-search/releases">Releases</a>.<br>- <strong>M3:</strong> <a href="https://github.com/renruyi/edge-search/actions/runs/47651198019">v0.4.0 Release run</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>MiniSearch</td><td>Simpler small in-memory catalogs</td></tr><tr><td>SQLite FTS5 directly</td><td>Less abstraction; application owns search features</td></tr><tr><td>Meilisearch / Typesense</td><td>Dedicated service model and server operations</td></tr><tr><td>Pagefind</td><td>Static-site publishing rather than mutable catalogs</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>For a pilot, choose one backend explicitly and label results with exactness/partial flags. Public catalogs can evaluate CDN mode after field-level publication review; confidential catalogs should keep R2 private and wrap queries in trusted tenant authorization. Configure separate ingest storage boundaries, rate limits, cache policy and operation-specific keys; restrict service bindings. Start with bounded batch sizes and conservative GC retention, then exercise broad-query load, sustained churn, stale-client reads, concurrent writers and recovery. Judge relevance on your own corpus and measure cold/warm tail latency plus total provider costs. Do not select it solely from the “100M+” or “10,000× cheaper” headlines.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Strong immutable-index engineering, but not a blanket production endorsement. Benchmark claims mix local measurements, calibration and simulation; authorization, cache lifetime and garbage collection need deployment-specific controls. Static review only; source tests and benchmarks were not run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/renruyi/edge-search">renruyi/edge-search</a> · MIT + third-party notices</span>
+    <span><a href="edge-search.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
