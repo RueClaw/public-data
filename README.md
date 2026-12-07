@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [leaf.md](reviews/leaf.md) [page](reviews/leaf.html) | [DeepanshuMishraa/leaf](https://github.com/DeepanshuMishraa/leaf) | MIT; MuPDF AGPL-3.0 caveat | ⚠️ Interesting | Terminal reader and agent-review workbench; native/platform breadth, online authority and license caveats. Static review. |
 | [jxmorris-vector-databases.md](reviews/jxmorris-vector-databases.md) [page](reviews/jxmorris-vector-databases.html) | [LLMs can natively read and write entire vector databases](https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8) | No license specified | ⚠️ Interesting | Classical retrieval recipes; exact-passage lookup and adaptive evaluation limit generalization. Static document review. |
 | [execute.md](reviews/execute.md) [page](reviews/execute.html) | [disjukr/execute](https://github.com/disjukr/execute) | MIT + GPL/LGPL runtime | ⚠️ Interesting | Browser Wine/kwemu runtime; real folder-write authority, shared-adapter isolation limits and unbounded aggregate resources. Static review. |
 | [go-magnetar.md](reviews/go-magnetar.md) [page](reviews/go-magnetar.html) | [wmentor/go-magnetar](https://github.com/wmentor/go-magnetar) | MIT | 📚 Study | Go AI shell and RAG/MCP harness; disabled TLS verification, overstated privacy and ingestion correctness gaps. Static review. |

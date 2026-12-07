@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaf — Review</title>
+<meta name="description" content="A terminal document reader and developer review workbench with real integration tradeoffs.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / leaf</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">DeepanshuMishraa/leaf · reviewed 2026-12-07</div>
+    <h1>Leaf</h1>
+    <p class="one-liner">A terminal document reader and developer review workbench with real integration tradeoffs.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT; MuPDF AGPL-3.0 caveat</span>
+      <span class="chip">Rust · Ratatui · MuPDF · SQLite</span>
+      <span class="chip"><a href="https://github.com/DeepanshuMishraa/leaf">DeepanshuMishraa/leaf ↗</a></span>
+      <span class="chip">Static review · v0.20.5</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">804</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">48</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>More than a document pager</h3><p>PDF reflow, saved annotations, database grids and Margin plan reviews are implemented. Browser and simulator helpers are platform-specific, not Linux/macOS parity.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local is not always offline or read-only</h3><p>Speech, translation and remote content can send or fetch data. Agent handoff submits a prompt; gh-backed PR actions can merge, approve and rerun jobs.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Licensing and reliability need a closer look</h3><p>Leaf is MIT, but its pinned MuPDF wrapper declares AGPL-3.0. Useful persistence and query safeguards coexist with direct-write plan snapshots and a fragile Debug-pointer FFI helper.</p></div></div>
+      </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Implementation</td></tr><tr><td>CLI and UI</td><td>One Rust binary, hand-dispatched commands, Ratatui/crossterm, many feature modules</td></tr><tr><td>Documents</td><td>MuPDF PDF/EPUB handling; pulldown-cmark; dom_smoothie Readability and htmd; calamine/OOXML readers</td></tr><tr><td>Graphics</td><td>image, resvg, terminal image protocols, custom text/font layout; native helpers on macOS</td></tr><tr><td>State and data</td><td>rusqlite with bundled SQLite; tokio-postgres/rustls for remote database browsing</td></tr><tr><td>Integrations</td><td>gh/glab, Rex/tmux/Herdr, configurable agent commands; optional bun/node for Mermaid and yt-dlp/ffmpeg for online audio</td></tr><tr><td>Build/dependencies</td><td>Cargo.lock; native MuPDF/Assimp and platform libraries; build.rs compiles/embeds Swift helpers</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The public repository description still says PDFs, Markdown and web articles; the current README and code cover substantially more. Leaf targets terminal-centric developers who want documents, code changes and agent plans beside their existing terminal sessions. Rex enhances integration, but ordinary reading and several review workflows do not require it. Browser/simulator support is not a cross-platform promise: the WebKit browser and simulator helpers are macOS-oriented, while basic reading targets macOS and Linux. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/README.md">E1</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/Cargo.toml">E2</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/build.rs">E3</a></p>
+<p>The core product is a local CLI/TUI, not an AI service. Asking an agent sends context to an existing or newly started agent CLI, which retains its own permissions and provider choices. Optional speech and translation introduce separate network/data-handling boundaries. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/agent.rs">E4</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/translate.rs#L150-L230">E9</a></p><h4>Reading with actual layout machinery</h4>
+<p>PDF text blocks are reconstructed into paragraphs, headings, lists and tables, with images/vector drawings retained as figures. Layout sampling and caches exist; they do not guarantee faithful reconstruction of every scientific PDF. Markdown adds offline mathematical rendering and Mermaid via vendored Pele under an installed JavaScript runtime, falling back to a code block when unavailable. Article extraction skips script/style content and converts Readability output to Markdown; it is not a JavaScript-capable authenticated browser. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/mermaid.rs#L1-L105">E5</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/pdf.rs#L1-L100">E6</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/article.rs#L154-L263">E7</a></p>
+<h4>Review beside an agent, without pretending to replace it</h4>
+<p>Margin records plans and produces a review outcome; diff/PR views let humans annotate work. Agent delivery bracket-pastes text and then submits Enter, and configured start commands substitute the prompt within distinct arguments. This is useful interaction design, but a send is real submission, not a passive clipboard preview. Untrusted document excerpts still enter the downstream model's prompt; argument separation prevents a class of shell-string mistakes, not prompt injection or downstream tool abuse. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/agent.rs">E4</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/margin.rs#L515-L623">E11</a></p>
+<h4>Data browsing has substantive safeguards</h4>
+<p>SQLite opens read-only, disables trusted schema, enables defensive mode, sets SQL/value limits, uses a snapshot transaction and a progress timeout, and applies an authorizer for the query drawer. Results are paginated at 200 rows. PostgreSQL has verified TLS configuration by default, read-only transactions and query/request timeouts. A least-privilege database role remains necessary: an application-level read-only transaction is not a replacement for server authorization or a universal guarantee against side-effecting server functions. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/database.rs#L180-L273">E8</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/pg.rs">E21</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p>The architecture is a large single application with per-format/per-view modules rather than a small core plus isolated plugins. The main module wires document sources, viewers, database workers, review workflows, graphics, audio and platform helpers. PDF handling uses sampling, worker communication and bounded page caches; UI state and persistence are shared across capabilities. macOS helper executables are built and embedded; unavailable toolchains/platforms can produce empty helpers and runtime feature unavailability rather than equal platform functionality. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/Cargo.toml">E2</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/build.rs">E3</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/pdf.rs#L1-L100">E6</a></p>
+<p>A notable maintenance risk is the MuPDF cache helper: it parses a context pointer from a dependency's Debug string and passes the recovered pointer into unsafe FFI. Its fallback handles a changed string format by skipping trimming, but this still relies on a non-API representation and correct thread/context assumptions. That is a concrete fragility, not evidence of an exploited vulnerability. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/memory.rs#L1-L36">E10</a></p>
+<h4>Performance claims versus evidence</h4>
+<p>There is no reproducible comparative benchmark in the inspected manifest/test/CI scope. Source comments specify 24 layout-sampling pages, 64 cached Markdown pages, reopening a PDF after 512 pages, and cache shrinking. These are useful resource-control choices, not measured startup/RSS/throughput results. The comment that opening a huge book takes a fifth of a second lacks a documented workload or machine. README claims about changed browser rows, instant audio seeking after download and native-feeling panes remain unverified here; no rendering, latency, large-document or accessibility tests were run. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/README.md">E1</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/pdf.rs#L1-L100">E6</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/memory.rs#L1-L36">E10</a></p><h4>Security, Privacy and Authority</h4><ul><li><strong>Local parsing is not a sandbox.</strong> Native document/image/model parsers and local subprocess integrations run under the invoking user. Neither Rust nor a TUI implies isolation from hostile files. No exploit testing was performed. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/Cargo.toml">E2</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/build.rs">E3</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/pdf.rs#L1-L100">E6</a></li><li><strong>Reading a remote document can fetch remote images.</strong> Article downloads are capped at 512 MiB and images at 64 MiB, but the inspected fetch functions do not implement a public-network-only destination policy. Treat remote content as network-active; do not embed Leaf in a privileged URL-fetch service without separate egress restrictions. This is a boundary warning, not a demonstrated remote exploit. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/article.rs#L154-L263">E7</a></li><li><strong>Offline is feature-specific.</strong> Edge read-aloud sends text to Microsoft's online speech service. Translation can send Markdown to a configured command/API; its HTTP implementation disables redirects and uses an environment-variable key reference. The documented first-use destination notice is a useful control, not an assurance that all reading stays local. Agent selections/context go to the chosen agent, and online audio uses external services/tools. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/README.md">E1</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/agent.rs">E4</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/translate.rs#L150-L230">E9</a></li><li><strong>PR actions inherit account authority.</strong> gh-backed actions include merging, approving, commenting, closing and rerunning jobs. This is an authenticated write-capable UI, not just a diff viewer. Review the selected repository/account and action before sending. Forgejo's documented read-only integration is a different capability boundary. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/README.md">E1</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/pr.rs#L903-L943">E12</a></li><li><strong>Setup and updates modify the environment.</strong> Agent setup installs hooks/skills; Rex plugin installation edits configuration and refresh can update an installed plugin on startup. Config checks and rollback help, but do not constitute a security sandbox. The updater verifies SHA-256 and renames a staged binary over the old one; checksums downloaded from the same release origin detect corruption, not independent publisher compromise. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/plugin.rs#L14-L95">E13</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/upgrade.rs">E14</a></li></ul><h4>Persistence and Recovery</h4><p>Reading positions, highlights, drawings, bookmarks, review comments and preferences live in an ordinary local SQLite database. WAL with synchronous=NORMAL provides efficient transactional operation but can lose recent commits after power loss; the code explicitly documents that tradeoff. Multi-row highlight/stroke/bookmark updates use transactions, schema upgrades add missing columns, and storage failures are surfaced. The in-memory path is explicitly selected, not a silent recovery fallback. Back up annotations as sensitive user data, including any active WAL consistently; the inspected store has no application-level encryption or managed backup/restore workflow. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/progress.rs">E15</a></p>
+<p>Margin also keeps plan history in files. Outcomes use a sibling partial file then rename so a waiter does not read half a result, whereas numbered plan snapshots use direct writes and directory scanning. Concurrent writers/crash recovery are therefore not equivalent to the SQLite path; do not assume a durable multi-user review ledger. Partial-file rename alone also does not establish power-loss durability. Local plans and comments can contain confidential source context. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/margin.rs#L515-L623">E11</a></p><h4>Dependencies and License</h4><p>Leaf's LICENSE grants MIT reuse with preservation of its copyright and permission notice. However, Cargo.lock pins mupdf and mupdf-sys 0.8.0, and the public mupdf-rs v0.8.0 source declares AGPL-3.0. That tag resolves to commit deaacc87c4cea6a2146e90e00e0d5658c911277b. A root MIT label is not enough to conclude the linked executable can be redistributed under MIT alone; obtain a dependency/license review and any applicable commercial terms before proprietary embedding or redistribution. This review does not determine legal compliance or claim an infringement. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/LICENSE">E16</a>, <a href="https://github.com/messense/mupdf-rs/blob/deaacc87c4cea6a2146e90e00e0d5658c911277b/Cargo.toml#L1-L9">E17</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/Cargo.lock#L2690-L2716">E22</a></p>
+<p>The repository also carries Assimp and vendored component notices. Release packaging visibly copies LICENSE and LICENSE.assimp; this is not a verified complete notice/source-offer audit. The broad native dependency chain and release-candidate ratatui-image dependency increase the value of pinning a tested version and auditing updates. No dependency vulnerability scan or artifact/SBOM verification was run. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/Cargo.toml">E2</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/.github/workflows/release.yml">E18</a></p><h4>Tests, CI and Maturity</h4><p>Anonymous metadata retrieved on 2026-12-07 UTC showed 804 stars, 48 forks and 2 open issues (GitHub's aggregate count can include PRs), with last push 2026-12-06T15:06:40Z. The latest three observed releases were v0.20.5 and v0.20.4 on December 6, and v0.20.3 on December 4. These show active releases, not independent reliability evidence. The shallow checkout cannot establish long-term maintenance history. <a href="https://api.github.com/repos/DeepanshuMishraa/leaf">M1</a>, <a href="https://api.github.com/repos/DeepanshuMishraa/leaf/releases?per_page=3">M2</a></p>
+<p>There are meaningful unit and integration tests, including query authorization, configuration validation, isolated CLI environments, PTY-driven plan rounds and Swift browser-layout tests. The release workflow runs cargo test --locked on tag pushes and builds four macOS/Linux targets with smoke checks; normal PR CI runs cargo build --locked, while the separate browser-layout PR workflow is path-filtered. Consequently, test coverage existing in source does not mean the complete suite gates every pull request. Workflow inspection is not proof the reviewed revision passed CI. No tests were run for this review. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/database.rs#L180-L273">E8</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/.github/workflows/release.yml">E18</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/tests/plan_round.rs">E19</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/.github/workflows/browser-layout.yml">E20</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/tests/reader_config.rs">E23</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Need</td><td>Leaf</td><td>Narrower alternative</td></tr><tr><td>Markdown reading in a terminal</td><td>Documents, annotations and agent context in one UI</td><td><a href="https://github.com/charmbracelet/glow">Glow</a> for a more focused Markdown workflow</td></tr><tr><td>High-fidelity PDF reading</td><td>Reflow and terminal integration; fidelity needs evaluation</td><td><a href="https://pwmt.org/projects/zathura/">Zathura</a> or a native PDF viewer when original page fidelity matters most</td></tr><tr><td>Git/PR review</td><td>Comments and agent-plan handoff beside reading</td><td><a href="https://github.com/jesseduffield/lazygit">Lazygit</a> plus gh for a Git-focused workflow</td></tr><tr><td>Tabular exploration</td><td>Integrated grids, SQLite/PostgreSQL read paths, CSV edits</td><td><a href="https://www.visidata.org/">VisiData</a> when data exploration is the primary task</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a local installation rather than a hosted server deployment. Evaluate a pinned release on non-sensitive fixtures in the actual target terminal; graphics support and optional helpers change behavior. Linux needs native dependencies such as ALSA; macOS browser/simulator features require suitable macOS/Xcode support, and not every helper is available on the minimum OS supported by the reader. Optional Mermaid, media, forge and agent features bring their own executables/accounts. <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/README.md">E1</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/Cargo.toml">E2</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/build.rs">E3</a>, <a href="https://github.com/DeepanshuMishraa/leaf/blob/965d0f55d1b07845c8544d6af6527c098b9b7766/src/mermaid.rs#L1-L105">E5</a></p>
+<p>For a first evaluation, omit agent hooks, account-backed PR writes, online speech/translation and remote databases. Verify annotation restore, save-failure behavior, PDF fidelity, terminal input/graphics and upgrade rollback on disposable data before enabling more. Review licensing before distributing a build. No installation commands were executed and no operational readiness claim is made.</p><p>Source revision: 965d0f55d1b07845c8544d6af6527c098b9b7766. Metadata observed 2026-12-07 UTC; counts are not quality signals.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Strong reading, annotations and agent-review workflows justify a constrained evaluation. Treat online features and authenticated PR actions as separate authority boundaries; verify native platform support and MuPDF licensing before deployment or redistribution. Static review only; tests and benchmarks were not run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/DeepanshuMishraa/leaf">DeepanshuMishraa/leaf</a> · MIT; MuPDF AGPL-3.0 caveat</span>
+    <span><a href="leaf.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
