@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J-Decision — Review</title>
+<meta name="description" content="Local EN/AR model scoring, calibration and abstention—not general decision authority.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / j-decision</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">J-Tech-sa/J-Decision · reviewed 2026-12-07</div>
+    <h1>J-Decision</h1>
+    <p class="one-liner">Local EN/AR model scoring, calibration and abstention—not general decision authority.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0; model/data terms separate</span>
+      <span class="chip">TypeScript · Python SDK · local inference</span>
+      <span class="chip"><a href="https://github.com/J-Tech-sa/J-Decision">J-Tech-sa/J-Decision ↗</a></span>
+      <a class="chip" href="https://github.com/J-Tech-sa/J-Decision/tree/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4">Reviewed source SHA</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">5</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Quality changes outside the headline domain</h3><p>Author-reported sealed accuracy exceeds 93%, but JEVal-EN falls to 66.53% and DecisionPivot to 45.67%. Dataset checksums match; model claims were not independently reproduced.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Policy and measurement are different</h3><p>Transport validation and isolation examples are useful. Receipt egress is hard-coded zero, while risk-gate enforcement and audit-fail-closed require configuration.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Good operational building blocks, not a transaction system</h3><p>Bounded requests, signed artifact reload and durable audit appends are implemented. Downstream authorization, idempotency, retention and restart recovery still need application design.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Core</td><td>TypeScript calibration, conformal sets, OOD</td></tr><tr><td>Runtime</td><td>Node ≥22.18 / local llama.cpp, vLLM, Ollama</td></tr><tr><td>Client</td><td>Python ≥3.10 standard library</td></tr><tr><td>State</td><td>JSON artifacts / JSONL audit</td></tr><tr><td>Verification</td><td>Static only; three dataset hashes matched</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Constrained decisions with explicit abstention</h4><p>Core modules implement temperature scaling, LAC/RAPS prediction sets, selective thresholds and OOD scoring rather than merely asking a chat model to output confidence. The selective fitter uses a fixed threshold grid and multiplicity-adjusted Clopper–Pearson bounds, returning Infinity when sample budget is insufficient. That is a useful fail-closed mechanism. Coverage and error control still depend on calibration design, representative/exchangeable data and the deployed model/prompt/quantization; a small conformal set does not establish factual truth or immunity to adaptive adversaries. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/engine.ts">S2</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/conformal.ts">S6</a></p><h4>Multiple scoring paths, not a universal single-pass promise</h4><p>The native candidate scorer supports compact token coding and radix decomposition for larger schemas. High-assurance permutations, prior/complement passes, multiple questions and optional CoT add work. Stock adapters have backend-specific capabilities; the project&#x27;s Ollama results explicitly disclose missing top-logprob tokens. “Zero output tokens” is a System-1 product convention, not zero prompt processing, zero backend computation or proof that every adapter performs the native zero-generation operation. CoT is marked experimental/non-production and is off by default. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/engine.ts">S2</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/ollama-adapter.ts">S7</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docs/BENCHMARKS.md">S10</a></p><h4>Real defensive operations, mostly opt-in policy</h4><p>The server supports bearer authentication, mTLS, actor binding, bounded requests, cancellation and audit hooks. The CLI refuses an uncalibrated active RiskGate unless explicitly overridden. However, the gate itself is enabled by flags/policy configuration, and audit persistence becomes response-blocking only with <code>--audit-fail-closed</code>. A generic server integration can omit the policy hook entirely. These are composable tools, not an unavoidable system-wide safety boundary. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/systemone-server.ts">S3</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/cli/src/serve-cmd.ts">S4</a></p><h4>Decision quality evidence</h4><table><tbody><tr><td>Source-reported result</td><td>What it supports / does not support</td></tr><tr><td>Sealed benchmark Q4_0 93.14% accuracy; Q8_0/F16 94.00%</td><td>Encouraging in-domain EN/AR performance on 700 test items; not a universal accuracy guarantee</td></tr><tr><td>Extended v2 Q4_0/Q8_0 98.08%</td><td>A second author-reported holdout, not independent replication</td></tr><tr><td>JEVal-EN 66.53% on 5,231 items</td><td>Material generalization drop; the stored receipt includes 22 truncated prompts at 32K context</td></tr><tr><td>DecisionPivot 45.67% single-pass accuracy, 8.35% pair accuracy</td><td>Strong warning against raw System-1 for multistep state reconciliation</td></tr><tr><td>Cascade 75.83% locally handled, 93.99% local auto accuracy</td><td>Selective local subset accuracy—not accuracy of all incoming requests; 4B→32B zero-token total decision accuracy is reported as 89.11%</td></tr><tr><td>Q4_0 shipped singleton threshold 0.80 versus sealed SAC@5% operating threshold 0.98</td><td>Loading defaults does not reproduce the headline selective-risk operating point</td></tr></tbody></table><p>These figures come from project documentation and checked-in receipts, not our experiments. The core dataset lockfile was independently matched with a standard checksum utility; that proves bytes agree with the project&#x27;s lockfile, not that labels are correct, data were prospectively sealed or evaluation was independent. The repository supplies contamination receipts and disclosed limitations, which is better than unsupported headline numbers, but hashes do not prove training-data independence, runtime isolation or measurement provenance. The full training/model pipeline and statistical validity of every benchmark were not reproduced. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docs/BENCHMARKS.md">S10</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/benchmarks/market-eval/results/wave10/w10-b1-jeval-dp-q4_0.json">S11</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/benchmarks/j-decision-bench-ar-en/LOCKFILE.sha256">S12</a></p><p>The documentation itself is not fully synchronized: the architecture page emphasizes Layer-23 whitened features while the newer cascade evidence describes Layer-38 64D PCA-residual features. Bind any deployment claim to an exact model and artifact bundle rather than relying on a generic diagram. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docs/ARCHITECTURE.md">S13</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docs/BENCHMARKS.md">S10</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <ol><li>The CLI loads backend, calibration/conformal/OOD artifacts and optional rules/pre-router.</li><li>The HTTP/UDS server validates and bounds incoming work, authenticates when configured and passes cancellation to the engine.</li><li>The engine applies deterministic shortcuts or routes candidate scoring to the backend, then calibration, conformal/OOD/coherence logic.</li><li>An optional risk-gate callback maps the result to allow, stepUp or deny; an optional audit hook persists it before response.</li><li>The consuming application must enforce that result at its actual tool, retrieval, write or approval boundary. A returned allow is not independently granted execution authority. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/engine.ts">S2</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/systemone-server.ts">S3</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/cli/src/serve-cmd.ts">S4</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/taac/src/layer0-rules.ts">S8</a></li></ol><p><strong>Positive design:</strong> separation of inference, mathematical postprocessing and business policy makes replacement and testing possible. Signed all-or-nothing artifact reloads validate hashes and hooks before replacing the active snapshot. <strong>Cost:</strong> several core modules exceed 2,000 lines, and substantial bespoke statistics, transport and audit machinery create a large assurance surface despite a small dependency list. This was targeted static review, not exhaustive mathematical or security auditing. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/engine.ts">S2</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/conformal.ts">S6</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/hot-reloader.ts">S9</a></p><h4>Security, privacy and authority</h4><ul><li><strong>Local transport is meaningful defense.</strong> Outbound target validation rejects public/WAN and metadata-like targets, requires explicit LAN exceptions, and validates all DNS answers. Inbound auth compares digests with timingSafeEqual; mTLS and Unix socket permissions provide additional boundaries. This is not a substitute for isolation of the model process, host, allowed private services or arbitrary user-supplied backend callbacks. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/systemone-server.ts">S3</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/uds-http-client.ts">S14</a></li><li><strong>Zero egress is asserted in receipts, not measured there.</strong> Engine receipt construction sets <code>wanEgressBytes: 0 as const</code>; health/status paths also report literal zero. In particular, a custom DecisionBackend is an interface, not an OS sandbox. Use network namespaces/firewall measurement if zero-WAN is a requirement. The supplied air-gap Compose config uses network_mode none, read-only root, dropped capabilities and UDS, but a host-supervised model backend needs its own isolation. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/engine.ts">S2</a> (lines 2630–2710) <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docker-compose.airgap-uds.yml">S15</a></li><li><strong>Technical rules are not legal compliance.</strong> PDPL/PII handling, ZATCA structure checks and injection signatures cover explicit categories/patterns. Scanning includes sibling question instructions and labels, which closes a useful input-surface gap, but pattern matching cannot establish lawful basis, complete invoice authenticity, all injection resistance or NCA organizational compliance. The correct deny option and guard semantics must match the caller&#x27;s schema. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/taac/src/layer0-rules.ts">S8</a></li><li><strong>Audit integrity is configurable.</strong> Canonical SHA-256 receipts alone are not keyed authentication. The logger separately supports HMAC/Ed25519 signed chains, PII tokenization, private file modes and datasync; use those plus externally retained anchors for tamper evidence. Hashes of context and redacted snippets may still be sensitive or linkable. Retention, access control and lawful processing remain operator responsibilities. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/taac/src/shadow-logger.ts">S16</a></li><li><strong>Failure policy needs deliberate choice.</strong> The server catches an audit-hook failure and can still return the decision unless fail-closed is enabled. The air-gap Compose example enables shadow logging but does not set the fail-closed flag. Regulated consumers should explicitly decide whether an unaudited decision is acceptable. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/systemone-server.ts">S3</a> (lines 2136–2158) <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docker-compose.airgap-uds.yml">S15</a></li></ul><p>No exploit or live attack was attempted. These are implementation observations and trust-boundary limitations, not a claim that every defense is bypassable.</p><h4>Resources and recovery</h4><p>Server defaults include 1 MiB request bodies, 32 concurrent evaluations, 128 connections, 15-second headers and 120-second request deadlines. Schema/server defaults cap 16 questions, 16 second-pass buckets and 64 estimated LLM subcalls; the engine checks the estimate before inference when those limits are supplied. Rate limiting is optional. Direct library users must supply appropriate limits rather than assuming daemon defaults apply automatically. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/engine.ts">S2</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/llama-cpp/src/systemone-server.ts">S3</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/schema.ts">S17</a></p><p>The prefix cache is a bounded in-memory LRU (256 entries by default), not a byte-level global memory budget. Model context, KV cache, artifact size, training data and concurrent inference dominate actual RAM/VRAM. Source-reported Q4_0 deployment figures are roughly 3.1–3.5 GiB process VRAM in selected configurations; the 32B cascade requires a pooled deployment rather than simultaneous 4B+32B residency on the cited 24 GB device. TCO claims depend on assumed schema churn and staffing, not measured universal savings. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docs/BENCHMARKS.md">S10</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/prefix-cache.ts">S18</a></p><p>Artifact reload is transactional in process: validation failure leaves the previous snapshot active. That is not a durable rollout database or automatic rollback across restarts; retain complete signed bundles, keys and deployment versions. Audit appends serialize and datasync, support rotation and graceful drain, but rotation is optional and not a total retention budget. A crash can interrupt requests; this is not an exactly-once durable job queue or transactional coupling between a logged decision and an external side effect. Keep downstream operations idempotent, independently authorized and recoverable. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/core/src/hot-reloader.ts">S9</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/taac/src/shadow-logger.ts">S16</a></p><h4>License and maturity</h4><p>The actual LICENSE contains Apache-2.0 terms even though the GitHub API classifier returned NOASSERTION. NOTICE adds brand/trademark language; preserve required notices and do not assume source permission grants model/data or branding rights. Gate-J provenance filtering is a project policy mechanism, not independent proof that downloaded weights have the asserted upstream license. We did not inspect or download external weights. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/LICENSE">S19</a></p><p>The repository has broad tests covering calibration/conformal, transport/DNS, mTLS, audit, cancellation, CLI and SDK behavior. CI defines Node 22/24 and Python 3.10/3.12 jobs, frozen-lockfile installs with scripts disabled, packaging consumer checks, a pinned llama.cpp patch compile, hardened-container mock E2E and vulnerability scanning. The normal suite explicitly skips live model smoke tests. Anonymous Actions metadata showed CI and CodeQL success at the reviewed SHA; we did not inspect every job log or repeat execution. Good automation breadth is not evidence that model accuracy or production reliability was independently certified. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/.github/workflows/ci.yml">S20</a> <a href="https://github.com/J-Tech-sa/J-Decision/actions">M3</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>MAPIE + classifier</td><td>Focused uncertainty tooling for stable supervised tasks</td></tr><tr><td>Outlines</td><td>Output structure; add correctness calibration and policy</td></tr><tr><td>Open Policy Agent</td><td>Deterministic final authority from structured facts</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Use a pinned model/backend and signed matching calibration, conformal and OOD artifacts; calibrate on representative held-out data and verify class/language/slice behavior. Enable actual guard policy, authentication, explicit resource limits and audit-fail-closed if required. Keep CoT off until separately validated. Prefer UDS plus OS-level isolation for strict egress requirements, independently isolating every backend. Do not treat Docker&#x27;s control-plane memory limit as a model GPU budget. <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/packages/cli/src/serve-cmd.ts">S4</a> <a href="https://github.com/J-Tech-sa/J-Decision/blob/1f802cf1e3ae5f0d99119001a52c03dd43bb89a4/docker-compose.airgap-uds.yml">S15</a></p><p>Before production: reproduce critical tests and inference on target hardware; measure false allows, abstentions and subgroup coverage under realistic drift; verify key rotation/restart/ENOSPC recovery; confirm consumers cannot bypass the final gate; obtain legal review rather than equating technical rule names with certification. No deployment was performed for this review.</p><h4>Scope</h4><p>Reviewed commit 1f802cf1e3ae5f0d99119001a52c03dd43bb89a4. No install, source execution, model download or live probe. CI/CodeQL success was observed upstream, not reproduced locally. All metrics are source-reported.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Substantial local decision infrastructure, but guarantees remain workload- and configuration-specific. Reproduce domain accuracy and operational failure behavior before consequential use. Static review only; no inference or source tests run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/J-Tech-sa/J-Decision">J-Tech-sa/J-Decision</a> · Apache-2.0; model/data terms separate</span>
+    <span><a href="j-decision.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
