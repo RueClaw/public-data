@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tstt — Review</title>
+<meta name="description" content="Compact local English speech recognition in C99 and WebAssembly; promising engineering with new chunking and operational gaps.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / tstt</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">spelabs-ai/tstt · reviewed 2026-12-07</div>
+    <h1>tstt</h1>
+    <p class="one-liner">Compact local English speech recognition in C99 and WebAssembly; promising engineering with new chunking and operational gaps.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT engine · NVIDIA models separately CC-BY-4.0</span>
+      <span class="chip">C99 · SIMD · WASM · JavaScript</span>
+      <span class="chip"><a href="https://github.com/spelabs-ai/tstt">spelabs-ai/tstt ↗</a></span>
+      <span class="chip"><a href="tstt.md">Full evidence review</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">23</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">1</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A real compact inference engine</h3><p>Custom log-mel, Conformer/FastConformer and greedy CTC/TDT run locally. The small binary still needs roughly 14 MB or 117 MB of model weights; English-only, utterance-based inference is not true streaming.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Read the implementation, not just the README</h3><p>This SHA already exposes shared-model session states, fixed arenas and core chunking despite stale documentation. With more threads than chunks, the full pool can select an unallocated state slot and cause transcription failure. This is a static finding, not a reproduced crash.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Privacy is a deployment boundary</h3><p>Native inference can be offline; web startup downloads assets/models and Local app mode sends audio over loopback. Host/Origin checks are useful but not user authentication. Per-message limits do not cap the server job queue.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Core</td><td>C99, libc/libm, pthreads, SIMD</td></tr><tr><td>Browser</td><td>WASM workers, optional shared memory, Cache Storage</td></tr><tr><td>Tools</td><td>Python, NumPy, PyYAML, PyTorch; optional Playwright</td></tr><tr><td>Revision</td><td>db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Performance claims, properly scoped</h4><p>Author-reported RTF 0.0068 means about 25 seconds per equivalent hour of short LibriSpeech clips on one Core Ultra 7 core under WSL2, excluding load and WAV I/O. It is not a measured single-hour recording. Comparators include earlier passes; reported default peak memory is 138 MiB on a 35-second clip. <a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/docs/BENCHMARKS.md">Methodology and caveats</a>.</p><h4>Quality and evidence limits</h4><p>Reported Accurate WER is 2.40/5.30 on normalized LibriSpeech clean/other. Domain noise, accents, chunk boundaries and device behavior need fresh evaluation. No source tests, inference, installs, model downloads or live probes were run. v0.2.0 release speedups and embedded claims remain unverified.</p><h4>Testing and maturity</h4><p>Substantial kernel, loader, WAV and protocol robustness harnesses exist. <a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/.github/workflows/release.yml">Release CI</a> runs tests, but no general PR test workflow or direct new chunked/state-arena API tests were found. Public metadata showed creation on December 5, 2026, 23 stars and one fork; these are not reliability evidence.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Shared weights and mutable sessions</h4><p><a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/src/tstt.h">The API</a> separates model weights from arenas, caches and thread state. The default state is not safe for concurrent reuse. Fixed arena attachment is not a whole-process no-allocation guarantee; unchunked attention remains quadratic.</p><h4>New chunking needs regression coverage</h4><p><a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/src/model.c#L1486-L1618">Chunking</a> allocates states for min(chunks, threads), while <a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/src/threads.c">the pool</a> schedules physical worker IDs from the full pool. Higher IDs can receive NULL states. Chunk duration also lacks finite/upper-bound validation, and output buffers silently truncate. These are static implementation findings, not exploit demonstrations.</p><h4>Authority and resource limits</h4><p><a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/cli/serve.c">The native server</a> uses loopback, Host and Origin checks, accepts missing Origin for local nonbrowser clients, and has one active WebSocket. Its job queue has no visible count/byte budget. One-hour input and roughly 230 MB frame ceilings are not aggregate memory or deadline guarantees.</p><h4>Persistence and supply chain</h4><p>Model chunks resume through Cache Storage; offline availability depends on successful caching. Fresh chunks are hashed, cached ones are not rehashed on that path. No durable transcription queue or crash-resume protocol was found. <a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/web/install.sh">The installer</a> verifies same-channel checksums and promotes files individually, not as a rollback transaction. <a href="https://github.com/spelabs-ai/tstt/blob/db11cbe26a9dab8fa2aa15af8bd40fcccc312a0c/.github/workflows/pages.yml">Pages</a> copies checked-in WASM; source/binary equivalence was not verified.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Multilingual ecosystem</td><td>tstt is narrowly English/NeMo</td><td>Consider whisper.cpp</td></tr><tr><td>Model/runtime breadth</td><td>tstt minimizes dependencies</td><td>Consider sherpa-onnx</td></tr><tr><td>Parakeet alternatives</td><td>Rebenchmark current versions fairly</td><td>transcribe.cpp / parakeet.cpp</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Pin source, model and binary inputs; prefer short trusted audio and external process limits. Keep the server loopback-only. Self-host pinned web assets for sensitive audio. Fix chunk scheduling and numeric validation, report truncation, add state/chunk regression tests, and enforce queue/byte/deadline budgets before production.</p><p>MIT code permits reuse with notices; NVIDIA model terms are separate. Model cards and artifacts were not independently audited. See the full Markdown review for exact-SHA citations, license caveats and verification limitations.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Study or pilot on short, trusted audio. SIMD kernels, model validation and shared weights are compelling, but new chunking has a static worker-state indexing defect, the local queue lacks an aggregate budget, and author speed/quality claims have not been independently reproduced.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/spelabs-ai/tstt">spelabs-ai/tstt</a> · MIT engine · NVIDIA models separately CC-BY-4.0</span>
+    <span><a href="tstt.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [tstt.md](reviews/tstt.md) [page](reviews/tstt.html) | [spelabs-ai/tstt](https://github.com/spelabs-ai/tstt) | MIT; models CC-BY-4.0 | ⚠️ Interesting | Lean C99/WASM English ASR; new chunking correctness gaps, qualified benchmarks and local queue/authority limits. Static review. |
 | [edge-search.md](reviews/edge-search.md) [page](reviews/edge-search.html) | [renruyi/edge-search](https://github.com/renruyi/edge-search) | MIT | ⚠️ Interesting | Multi-backend edge search; promising R2 design, qualified benchmarks and CDN/auth/GC/cache boundaries. Static review. |
 | [ohmygo.md](reviews/ohmygo.md) [page](reviews/ohmygo.html) | [boracomet/ohmyGO](https://github.com/boracomet/ohmyGO) | MIT | ⚠️ Interesting | Go agent skill and CLI; heuristic audit, degraded-gate exits, workspace mismatch and incomplete resource bounds. Static review. |
 | [leaf.md](reviews/leaf.md) [page](reviews/leaf.html) | [DeepanshuMishraa/leaf](https://github.com/DeepanshuMishraa/leaf) | MIT; MuPDF AGPL-3.0 caveat | ⚠️ Interesting | Terminal reader and agent-review workbench; native/platform breadth, online authority and license caveats. Static review. |
