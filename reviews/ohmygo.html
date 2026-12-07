@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ohmyGO — Review</title>
+<meta name="description" content="Go agent skill and local CLI: useful workflow glue, not a verification or sandbox boundary.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / ohmygo</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">boracomet/ohmyGO · reviewed 2026-12-07</div>
+    <h1>ohmyGO</h1>
+    <p class="one-liner">Go agent skill and local CLI: useful workflow glue, not a verification or sandbox boundary.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">Go · AST heuristics · embedded skill</span>
+      <span class="chip"><a href="https://github.com/boracomet/ohmyGO">boracomet/ohmyGO ↗</a></span>
+      <span class="chip"><a href="ohmygo.md">Full review and pinned evidence</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">35</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Exit zero can mean incomplete verification</h3><p>Missing optional tools degrade but do not fail the default gate. Race testing can be omitted when cgo is unavailable. Inspect statuses and require strict mode.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>A skill and wrapper, not a new cache or AI agent</h3><p>Fifteen syntax rules and four scaffolds are implemented. Bounded LRU caching, watch mode and a parity-recording port command remain roadmap items; workspace-root gate support is incomplete.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Normal user authority, partial resource bounds</h3><p>Gate runs project tests with inherited authority. Output buffers grow before truncation, audit has no deadline, and multi-file writes have no rollback. Global skill installation can overwrite files.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Tech</td></tr>
+<tr><td>CLI</td><td>Standard-library flag parsing; human and JSON reports; 0/2 exits</td></tr>
+<tr><td>Audit</td><td>go/parser, go/ast, token positions; no type checker</td></tr>
+<tr><td>Verification</td><td>Sequential external gofmt, Go, golangci-lint and govulncheck processes</td></tr>
+<tr><td>Packaging</td><td>go:embed skill, reference guides and starter assets</td></tr>
+<tr><td>Persistence</td><td>Ordinary project/config files; no database, daemon or durable job queue</td></tr>
+<tr><td>Dependencies</td><td>No third-party module requirements in go.mod; external tools remain necessary for full gates</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The actual product combines an embedded agent instruction pack with commands for scaffolding, toolchain inspection, configuration, AST auditing, cache clearing, verification and skill installation. It does not call an LLM itself. The seven reference guides provide workflow advice; references to fast iteration, shared caching and verified porting should not be mistaken for corresponding implemented subsystems. The roadmap explicitly defers watch mode, a size-bounded LRU cache, type-aware analysis and a parity-recording port command. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/README.md">[E1]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/ROADMAP.md">[E2]</a></p>
+<p>Anonymous repository metadata at retrieval reported 35 stars, 3 forks, zero open issues and last push 2026-12-07T00:19:42Z. The releases endpoint returned no releases. These are mutable observations, not quality evidence; the roadmap's “Shipped (v0.1)” is not evidence of a published v0.1.0 release. No matching canonical source was found in the existing public review/index corpus.</p><h4>Cheap, explainable audit heuristics</h4>
+<p>Fifteen named rules cover selected panic, context, lock-copy, discard, formatting and goroutine patterns. Parsing without compiling avoids module-resolution overhead. The score is a formula—100 minus eight per error and two per warning, floored at zero—not a calibrated quality or security metric. Generated files are skipped, test bodies bypass the AST rules but still receive suppression-comment checks, and directory exclusions reduce scope. The root .gitignore handling is a simplified plain-name filter, not Git's full matching semantics. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit.go#L76-L323">[E4]</a></p>
+<h4>Honest statuses, but exit zero is not full verification</h4>
+<p>The gate explicitly distinguishes pass/fail/degraded. Missing optional linters or vulnerability tools degrade; only strict mode makes degradation fail. Consequently an agent or CI job that checks only the default exit code can accept incomplete verification. The embedded skill simultaneously says “Exit 0 means done” and warns against calling degraded gates passed; consumers should inspect the report and require strict mode. If cgo is unavailable the test step omits -race without itself becoming degraded. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/skills/ohmygo/SKILL.md">[E6]</a></p>
+<h4>Practical scaffolds with a workspace integration hole</h4>
+<p>CLI, library, HTTP-service and two-module workspace templates are implemented. New-project names are restricted and a nonempty destination is refused. However, the workspace template has a root go.work and child go.mod files, while gate immediately requires a root go.mod. Thus the README's claim that every blueprint passes its own gate is contradicted by the static control flow for the workspace root. The scaffold test handles workspace children separately and runs audit plus go test, not every full gate. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/scaffold/scaffold.go">[E7]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/cmd/ohmygo/main_test.go">[E8]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <p>The command dispatcher constructs options and routes to small internal packages. Audit walks the tree, parses each Go file, applies visitor rules, filters project waivers, sorts findings and emits a score. Gate invokes audit in-process, then runs subprocess checks sequentially. Scaffold and init share direct file-writing helpers; install walks the embedded filesystem and copies it into selected agent directories. There is no background controller or transactional service. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/cmd/ohmygo/main.go">[E3]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit.go#L76-L323">[E4]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/scaffold/scaffold.go">[E7]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/initcmd/init.go">[E9]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/install/install.go">[E10]</a></p>
+<h4>Analysis fidelity and authority</h4>
+<p>This is syntactic analysis, not type/data-flow reasoning. Package names are matched literally, so aliases and shadowed names can change results. Copied-lock detection recognizes direct sync selector types, not arbitrary structs containing locks. Multi-result error discards depend on a short callee-name list; any comment on the same or previous line suppresses a discard warning. Goroutine scanning examines function literals and treats any select, receive, range, break or return encountered in the loop subtree as potential termination—not proof that the goroutine stops. These mechanisms can yield false positives and false negatives. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit.go#L448-L716">[E11]</a></p>
+<p>Waivers are repository-controlled JSON; a reason is optional and not enforced, and path matching is a raw prefix. A project's own policy file therefore cannot serve as an independently protected approval record. Generated markers and exclusions also reduce coverage. Review waivers and scanned scope alongside the score. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit.go#L76-L323">[E4]</a></p>
+<h4>Resource limits and performance evidence</h4>
+<ul><li>External gate steps default to five-minute deadlines, but the in-process audit has no timeout, file-count/size cap or findings cap. There is no overall gate deadline. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit.go#L76-L323">[E4]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a></li><li>Subprocess output accumulates in an unbounded bytes.Buffer and is truncated to 2,000 bytes only after completion. That is a report-size limit, not a memory bound. CommandContext is not a process-tree sandbox or guaranteed descendant cleanup; no process-group management or WaitDelay is configured here. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a></li><li>The cgo probe, doctor go-env calls, scaffold version query and clean commands use background contexts without deadlines. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/scaffold/scaffold.go">[E7]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/doctor/doctor.go">[E12]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/clean/clean.go">[E13]</a></li><li>Cache traversal checks a four-second budget per directory; this is best-effort measurement, not a hard filesystem-call timeout. Partial totals can be lower bounds. Clean uses the measured build-cache size as its threshold, then clears whole caches; it does not enforce quotas, perform LRU eviction or maintain a shared-cache server. Measurement uses the caller's working directory while the cleaning process uses the supplied CWD, which can matter when Go environment selection differs. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/doctor/doctor.go">[E12]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/clean/clean.go">[E13]</a></li></ul>
+<p>The README's “milliseconds” audit claim has no benchmark harness or reproducible corpus/timing results in the inspected tree. No independent latency, speedup, memory, disk-bound or accuracy measurements were made. Faster iteration and bounded caches are workflow goals, not demonstrated end-to-end performance guarantees. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/README.md">[E1]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/ROADMAP.md">[E2]</a></p><p><strong>Local does not mean sandboxed.</strong> The CLI has no network listener, authentication layer or CORS surface of its own. Audit reads local source, but gate executes project tests and PATH-resolved tools with inherited process environment and normal user authority. Those tests and Go/tooling dependencies can access files, credentials and the network. govulncheck and Go module/toolchain behavior introduce external-service dependencies; zero Go module dependencies in this wrapper is not zero network or supply-chain exposure. Do not run gate against untrusted code on a credential-bearing host. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/cmd/ohmygo/main.go">[E3]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a></p>
+<p><strong>Mutation is unevenly guarded.</strong> Init and clean default to no mutation and require apply. Init skips existing files unless force is set. New and install write immediately; install can overwrite existing skill files in detected global agent directories, and all widens that scope. These plain file operations do not implement symlink containment, atomic replacement, locking, backups, rollback or crash recovery. Interrupted multi-file writes can leave a partial install/project; a partial scaffold can then hit the nonempty-directory refusal on retry. Keep versioned configuration/backups and review destinations before applying. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/scaffold/scaffold.go">[E7]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/initcmd/init.go">[E9]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/install/install.go">[E10]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/clean/clean.go">[E13]</a></p>
+<p><strong>Persistence is configuration, not durable agent memory.</strong> .ohmygo/project.json stores version/kind and waivers; audit only loads the waivers subset. No gate-run history, signed attestation or resumable execution ledger is persisted. Malformed waiver JSON becomes an empty config; despite the nearby comment claiming doctor reports configuration problems, doctor checks file presence rather than parsing that JSON. Force-init replaces project JSON with a fresh waiver list. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit.go#L76-L323">[E4]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/initcmd/init.go">[E9]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/doctor/doctor.go">[E12]</a></p>
+<p><strong>Reports need redaction.</strong> JSON includes absolute working directories; doctor includes selected Go environment values; gate captures arbitrary tool output. No report redaction is implemented. No telemetry client or model API call was found in the reviewed CLI packages, but copying reports to a coding agent/provider can disclose paths, code diagnostics or secrets printed by tests. The skill changes an agent's instructions, not its operating-system authority. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/cmd/ohmygo/main.go">[E3]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/skills/ohmygo/SKILL.md">[E6]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/doctor/doctor.go">[E12]</a></p>
+<p>The service blueprint is an example, not a secure hosted product: it includes header-read and shutdown deadlines, but no complete authentication/TLS/application authorization layer. Those belong to the generated application's deployment design. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/scaffold/scaffold.go">[E7]</a></p><p>The two test files contain four audit tests and two CLI tests, including scaffold/audit/test checks across four blueprints. These are useful smoke/regression checks, but do not establish semantic analyzer completeness or failure recovery. Dedicated doctor/gate/init/clean/install tests are explicitly on the roadmap; no benchmark or fuzz harness was located. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/ROADMAP.md">[E2]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/cmd/ohmygo/main_test.go">[E8]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/audit/audit_test.go">[E14]</a></p>
+<p>The pinned revision's public test workflow run <a href="https://github.com/boracomet/ohmyGO/actions/runs/47721556380">47721556380</a> was reported completed/success by GitHub. That is upstream CI evidence, not a locally reproduced result. Its workflow runs vet, race tests and a non-strict gate without installing optional gate tools, so green does not establish full lint/vulnerability coverage. The generated CI asset is different: it installs golangci-lint and govulncheck, but the latter uses @latest and action references are mutable version tags rather than commit pins. The project's workflow is Ubuntu-only. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/.github/workflows/test.yml">[E15]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/skills/ohmygo/assets/ci.yml">[E16]</a></p>
+<p>The MIT license explicitly credits boracomet and ohmyrust contributors for derived structure/concept. Preserve both notices and the permission text for substantial reuse. No extractions are included in this review. go.mod declares Go 1.22 and no external modules; the full tidy gate needs Go 1.23+ and deliberately degrades on older Go. External tools and Actions have separate versions/licenses/security lifecycles. <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/internal/gate/gate.go">[E5]</a><a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/LICENSE">[E17]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Need</td><td>ohmyGO</td><td>Existing alternative</td></tr>
+<tr><td>Agent-oriented onboarding</td><td>Unified skill, templates and JSON workflow</td><td>A reviewed repository guide plus explicit CI commands has less wrapper policy to maintain</td></tr>
+<tr><td>Broad lint analysis</td><td>Fifteen syntax heuristics plus optional delegated lint</td><td>golangci-lint documents parallel/cached execution, YAML configuration and over 100 linters; prefer it as the lint foundation, not as a substitute for tests <a href="https://github.com/golangci/golangci-lint/blob/3dc0cffd70682e19c0a893336babb47e931f9b5a/README.md#L9-L12">[A1]</a></td></tr>
+<tr><td>Cache maintenance</td><td>Measures sizes and conditionally invokes full clearing</td><td>Go's own clean command already provides cache/testcache/modcache controls; ohmyGO adds reporting and threshold policy, not a new cache <a href="https://github.com/golang/go/blob/6885bad7dd86880be6929c02085e5c7a67ff2887/src/cmd/go/internal/clean/clean.go#L30-L86">[A2]</a></td></tr>
+<tr><td>Verified migration</td><td>Profile/parity-testing guidance</td><td>Explicit golden/differential tests and measured profiles remain necessary; no automated port-verification command is shipped <a href="https://github.com/boracomet/ohmyGO/blob/18ab27c80afc58619a7e4537f7eaba40d3e783f7/ROADMAP.md">[E2]</a></td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>There is no service to host. For a future evaluation, use an isolated disposable checkout and pinned toolchain/tools; inspect audit scope and waivers; require strict gate status and an explicit race requirement; run modules individually where needed; control process memory/CPU/network externally. Review init plans and back up agent skill directories before installation. Do not automatically clear a shared cache after every task: cold rebuilds and module re-downloads can erase the desired iteration savings. No installation or product execution was performed for this review.</p><p>Reviewed revision: <code>18ab27c80afc58619a7e4537f7eaba40d3e783f7</code>. Alternatives pinned in the full Markdown review. No source execution or installation.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Use it to standardize Go workflows, not certify code safety. Require strict statuses, inspect waivers, isolate test execution and handle workspace modules explicitly. Static review only; upstream CI success is not independent reproduction.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/boracomet/ohmyGO">boracomet/ohmyGO</a> · MIT</span>
+    <span><a href="ohmygo.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
