@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLMs can natively read and write entire vector databases — Review</title>
+<meta name="description" content="LLM-authored classical retrieval recipes, not a released vector database.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / jxmorris-vector-databases</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">jxmorris12 / experimental gist · reviewed 2026-12-07</div>
+    <h1>LLMs can natively read and write entire vector databases</h1>
+    <p class="one-liner">LLM-authored classical retrieval recipes, not a released vector database.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">No license specified</span>
+      <span class="chip">Experiment summary · static review</span>
+      <span class="chip"><a href="https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8">jxmorris12 / experimental gist ↗</a></span>
+
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">1</div><div class="lbl">Source file</div></div>
+      <div class="stat"><div class="num">3</div><div class="lbl">Datasets</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A lookup boundary, not an arbitrary-query encoder</h3><p>ArguAna uses a sparse passage-indexed score matrix. The export explicitly has no column for a new passage; public corpus access is not itself proof of label leakage.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Real baseline citations, unverified new scores</h3><p>BEIR and CDE primary tables match all nine cited baseline values. New results of 76.38, 75.61 and 41.18 remain author-reported and come from different dataset-specific recipes.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Repeated feedback survives query exclusion</h3><p>Removing directly inspected queries does not undo adaptive selection using aggregate test scores. No implementation, run files, confidence intervals or equal-resource comparison is released.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Evidence, methodology and limits.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Provenance</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Claims</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Assessment</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Type</td><td>Experimental summary; one Markdown file</td></tr><tr><td>Author</td><td>jxmorris12</td></tr><tr><td>Created</td><td>2026-12-06T21:50:37Z</td></tr><tr><td>API updated</td><td>2026-12-07T00:38:24Z</td></tr><tr><td>Content commit</td><td>2026-12-06T22:04:12Z</td></tr><tr><td>Revision</td><td>7cef5099e16ae133765d11c22b3f5c22f94a5012</td></tr><tr><td>File SHA-256</td><td>e2979497a2e7a000a2304485d39f71fe9ef40cc4fd3b129e09d84d06207d1ac7</td></tr><tr><td>Size</td><td>7,020 UTF-8 bytes</td></tr><tr><td>Verification</td><td>Anonymous public retrieval; static analysis only; no source execution</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Summary</h4><p>The title describes LLMs reading and writing vector databases; the actual artifact describes an LLM authoring scoring code that constructs sparse representations and classical matrix-factorization features. Runtime neural inference is unnecessary for the displayed operations. That narrower claim is technically plausible; neither the code-generation process nor an end-to-end execution trace is supplied. No database API, persistence protocol, query service, access-control layer or update mechanism is released. [1]</p>
+<p>ArguAna is a particularly specialized construction: an 8,674-by-8,565 sparse reply-score matrix, indexed by hashes of known public corpus passages. Reciprocal-rank consensus across word, character and SVD views reinforces edges, followed by a small stable-matching adjustment. The document explicitly says the export has no column for a new passage. This is corpus-aware, transductive lookup, not an encoder that can serve arbitrary incoming queries. Public corpus visibility alone is not evidence of label leakage; the distinct limitation is query coverage and adaptive evaluation. [1]</p>
+<p>SciFact uses lexical features plus 112-component terminology SVD, dropping the leading component, then citation-passage margins and sentence overlap. NFCorpus combines lexical/biomedical features with a top-ten reranker: the first three and last seven remain separate groups, with query likelihood for the latter and inverse-tail term coverage for the former. These are concrete, interpretable design ideas, but major upstream functions remain opaque. [1]</p>
+<p>The results table combines the best dataset-specific runs, not one shared algorithm evaluated untouched across all three tasks. The author explicitly discloses repeated aggregate benchmark feedback, inspected queries, failed variants, and limitations of external citation evidence. That transparency is a strength; it does not turn the final benchmark into a fresh holdout. [1]</p><h4>Key Claims and Evidence</h4><p>All scores below are nDCG@10 on a 0–100 scale. Baseline numbers match the cited primary tables; the final system scores remain author-reported, not independently reproduced. [1–3]</p>
+<pre>| Method | ArguAna | SciFact | NFCorpus | Evidence |
+|---|---:|---:|---:|---|
+| BM25 | 31.50 | 66.50 | 32.50 | BEIR Table 2 [2] |
+| DPR | 17.50 | 31.80 | 18.90 | BEIR Table 2 [2] |
+| Unsupervised CDE | 54.90 | 72.80 | 36.50 | CDE §10.12, contextual row [3] |
+| Gist best recipes | 76.38 | 75.61 | 41.18 | Gist full-test claims only [1] |</pre>
+<p>- <strong>Baseline citations check out:</strong> the nine comparison values match the papers. Gains over the selected CDE row are 21.48, 2.81 and 4.68 absolute points, respectively. This arithmetic does not validate the new runs or equalize resources and tuning budgets.<br>- <strong>“Without neural inference” is narrower than “without AI cost”:</strong> displayed runtime operations are sparse statistics, graph procedures and SVD. Development used an LLM according to the author, and preprocessing/runtime memory, latency, corpus-build cost and total tuning budget are absent.<br>- <strong>Exclusion scores do not remove adaptive test selection:</strong> reported scores after excluding inspected queries are 76.30 for ArguAna, 76.14 for SciFact and 40.43 on 290 NFCorpus queries. BEIR lists 1,406, 300 and 323 test queries respectively [4]; SciFact excludes 50 directly inspected queries, a material fraction. These are different evaluation subsets, not confidence intervals or independent holdouts. Aggregate feedback still influenced recipe selection.<br>- <strong>Better ordering still matters:</strong> the claimed NFCorpus perfect-ordering ceiling of 47.71 is consistent with ranking headroom, but neither the oracle calculation nor per-query runs are provided. The displayed final reranker cannot change top-ten membership or move items between its two groups; the broader perfect-ordering ceiling need not be achievable by that restricted reranker.</p><h4>Strengths</h4><p>1. Clear explanation of what each representation means, including the restrictive ArguAna exact-lookup boundary.<br>2. Useful negative results: a SciFact residual worsened to 75.22; an NFCorpus replacement that helped public panels fell to 40.74 on sealed scoring. These illustrate why proxy gains need not transfer.<br>3. Classical, inspectable mechanisms rather than unexplained “embedding magic”: rank consensus, local rarity, citation context and coverage each have a comprehensible role.<br>4. Explicit acknowledgment of repeated feedback and differing external resources, instead of presenting the table as a clean zero-shot comparison.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Methodology, Correctness and Reproducibility Gaps</h4><p><strong>Missing executable evidence.</strong> The only file is a 7 KB summary. There are no source modules, package versions, corpus snapshots, exported matrices, run files, query-level scores, prompts, code-authoring transcript, test harness, seeds, timing measurements or uncertainty estimates. Functions such as <code>build_sparse_reply_scores</code>, <code>base_claim_scores</code> and <code>composed_top_10</code> hide much of the system. The document itself says tokenization, stable tie handling and intermediate variants are omitted. [1]</p>
+<p><strong>Selection effects and unequal inputs.</strong> Repeated full-test feedback permits adaptive overfitting even if relevance labels are not directly inspected. Best-of-many recipe selection and external ConceptNet/MEDLINE/citation resources complicate comparison with historical baselines. This is not proof of misconduct or direct label contamination. It is a reason to require a frozen pipeline, logged tuning budget, resource-matched baselines and a genuinely untouched evaluation set before making generalization claims.</p>
+<p><strong>Data lineage needs clarification.</strong> SciFact pseudocode includes <code>evidence_sentences</code>; the artifact does not specify whether these are ordinary sentence segmentation, automatically selected evidence or annotated evidence. Citation near-copy exclusions are named but not defined. A reproduction must establish permissible data boundaries, source dates, filtering rules and whether any label-derived annotations enter ranking. No leakage finding can be established from this summary alone.</p>
+<p><strong>Numerical edge cases are unspecified, not proven bugs.</strong> Empty/OOV queries, zero norms, constant vectors in <code>range_scale</code>, zero observed-term denominators, nonfinite scores and ties all need explicit behavior. ArguAna requires exact text normalization/hash identity and document-ID exclusion. Its stable-matching stage needs definitions for ties, incomplete partner lists and acceptance aggregation. The pseudocode cannot prove these cases are mishandled, but it is insufficient to implement a faithful reproduction.</p><h4>Security, Privacy, Authority and Recovery</h4><p>This is a public document, not an application, so there is no runnable authentication surface to audit. “No neural inference” does not establish private development: prompts, generation-time corpus exposure, external-resource fetching and logs are unspecified. A future implementation should treat corpus/citation text as untrusted data, deny it execution or tool authority, and constrain any code-writing model to a sandbox. These are deployment requirements, not vulnerabilities demonstrated in released software.</p>
+<p>A sparse matrix and passage hashes are not anonymization: known-text hashes can be matched, and features may reveal corpus membership. Do not infer tenant isolation, deletion compliance or encryption from the artifact. For deployment, use versioned corpus/tokenizer/ID maps, checksummed immutable exports and atomic index promotion; retain a known-good baseline and support rollback. New or changed ArguAna passages need an explicit rebuild or general lexical fallback rather than a missing-column failure. None of this recovery machinery is supplied.</p><h4>Alternatives and Next Useful Experiment</h4><p>- <strong>BM25 through a maintained retrieval stack / BEIR harness:</strong> a reproducible lexical baseline that handles novel queries; less dataset tailoring, though historical scores here are lower. Re-evaluate on the same resource and preprocessing budget rather than assuming the old table is the current ceiling. [2,4]<br>- <strong>CDE:</strong> a published contextual embedding approach with a linked implementation, designed to incorporate corpus context while retaining document/query embeddings. It requires neural computation, but is a more appropriate general-encoder comparison than an exact passage lookup. Its unsupervised label does not mean an untrained model. [3]<br>- <strong>Classical retrieval plus a constrained reranker:</strong> independently implement the broad coverage/rarity ideas where lawful, preserve an untuned baseline, and compare fixed top-ten ordering separately from candidate recall. Do not treat absent licensing as permission to copy code or redistribute external lexical/bibliographic datasets.</p>
+<p>The decisive next experiment is a frozen, fully released pipeline with dataset and resource hashes, independent holdout queries, per-query paired uncertainty estimates, ablations with equal feedback budgets, and build/serving cost measurements. Include new-passage ArguAna behavior and zero-evidence/OOV tests. Until then, read this as an interesting experiment report, not a replacement for a vector database or established retrieval service.</p><h4>Verification Record and Limitations</h4><p>Anonymous GitHub API retrieval returned <code>public: true</code>, one untruncated file, and the revision above; revision-pinned raw content matched its exact SHA-256. Canonical URL was checked against the public library before writing; no existing same-source review was found. Baseline values were checked against BEIR v4 Table 2 and CDE v2 §10.12, and test-query counts against BEIR documentation. No new system scores, model identity, code authorship, privacy properties, robustness, or production fitness were independently verified. Comments/forks and historical file revisions were not treated as part of the reviewed document.</p><h4>Sources</h4><p>1. <a href="https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8/7cef5099e16ae133765d11c22b3f5c22f94a5012">jxmorris12, complete reviewed gist revision</a>; <a href="https://gist.githubusercontent.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8/raw/7cef5099e16ae133765d11c22b3f5c22f94a5012/experiment-summary.md">revision-pinned raw file</a>; <a href="https://api.github.com/gists/e46b73b75415f98a3e25c435a5d6f8d8">public metadata</a>.<br>2. <a href="https://arxiv.org/html/2104.08663v4">Thakur et al., BEIR, v4, Table 2</a>.<br>3. <a href="https://arxiv.org/html/2410.02525v2">Morris and Rush, Contextual Document Embeddings, v2, §10.12</a>.<br>4. <a href="https://github.com/beir-cellar/beir#beers-available-datasets">BEIR project, dataset overview</a>. Retrieved 2026-12-07; README SHA-256 <code>d030c5374d29194e6c23ded13314dc6964b253c137cbcf606765a4222f4bc4e1</code> (mutable documentation).</p>
+<p><strong>Attribution:</strong> jxmorris12, GitHub Gist; no license specified. Comparative papers and BEIR documentation are separately attributed above.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Useful sparse scoring and biomedical reranking ideas, but repeated test feedback and unavailable implementation prevent independent validation. Study the mechanisms; do not infer general-query retrieval or production readiness.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8">jxmorris12 / experimental gist</a> · No license specified</span>
+    <span><a href="jxmorris-vector-databases.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
