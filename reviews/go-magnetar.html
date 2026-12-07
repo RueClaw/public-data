@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go Magnetar — Review</title>
+<meta name="description" content="A Go terminal AI assistant with tools, skills, document retrieval and MCP export.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / go-magnetar</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">wmentor/go-magnetar · reviewed 2026-12-07</div>
+    <h1>Go Magnetar</h1>
+    <p class="one-liner">A Go terminal AI assistant with tools, skills, document retrieval and MCP export.</p>
+    <div class="verdict-pill">📚 Study</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">Go · Bubble Tea · Chromem / Qdrant</span>
+      <span class="chip"><a href="https://github.com/wmentor/go-magnetar">wmentor/go-magnetar ↗</a></span>
+      <span class="chip"><a href="https://github.com/wmentor/go-magnetar/tree/1a0276e4b6859665fa39444a7f2e5dc15496610b">reviewed source ↗</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">31</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">51</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>TLS protection is explicitly weakened</h3><p>The shared HTTP factory disables certificate verification, including for chat and embeddings. Restore verification before using credentials or confidential documents.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local storage is not local processing</h3><p>Cloud embedding requests contain document text, contrary to part of the residency guide. Raw TUI input also reaches local history before model-message masking.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Ingestion and authority need hardening</h3><p>Codec-backed reads return a different type than the indexer accepts; failed chunk saves can still yield success. A shell denylist and optional LLM guard are not an OS sandbox.</p></div></div>
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>UI</td><td>Go 1.27.4 declared; Kong and Bubble Tea</td></tr><tr><td>Models</td><td>OpenAI-compatible chat and embedding endpoints</td></tr><tr><td>Retrieval</td><td>Chromem embedded; Qdrant optional</td></tr><tr><td>Protocol</td><td>Official Go MCP SDK; stdio or HTTP</td></tr><tr><td>Scope</td><td>Static review of 1a0276e4b6859665fa39444a7f2e5dc15496610b</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The main executable imports built-in plugins, refuses root execution and hands off to CLI/TUI setup. A shared state supplies tool registration, codecs, masking, a rooted filesystem, HTTP clients and optional vector storage. The model selects tools through an OpenAI-compatible conversation loop. Skills and project context influence prompts; integrations can read or modify external services when configured. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/cmd/go-magnetar/main.go">Entry point</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/cmd/cmd.go#L129-L195">state construction</a>.</p>
+<p>The appeal is a compact operator-facing shell rather than a hosted platform: chat, shell commands, file conversion and retrieval in one program. “Single binary” describes packaging, not autonomous offline operation: inference and embeddings still require configured services (local or remote), and optional integrations require their own infrastructure. The README correctly calls RAG optional and Qdrant optional. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/README.md#L13-L46">Product claims</a>.</p><h4>Plugin-backed assistant and retrieval</h4>
+<p>Tool definitions and shared services separate the interactive interface from execution. Subagents clone a selected tool set and can choose profiles; optional project context is appended to the system prompt. Treat project files and skills as trusted configuration, not harmless retrieved data: the code explicitly promotes their contents into system-level context. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/agent.go#L93-L151">Agent construction</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/context.go">context loader</a>.</p>
+<p>Chromem saves both text and vectors, supports in-memory or persistent operation, and retrieves threshold-filtered results. Qdrant adds query expansion and embedding-based near-duplicate suppression; these capabilities are not implemented equivalently in Chromem. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/chromem/store.go">Chromem</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/qdrant/store.go#L166-L279">Qdrant</a>.</p>
+<h4>Real safeguards, but not a sandbox</h4>
+<p>Read-only mode rejects the model exec tool; rooted file operations use Go's os.Root; the command interceptor rejects selected dangerous patterns; environment names resembling credentials are filtered. These are useful defenses. But exec ultimately runs sh -c as the current user with a working directory, not a chroot or container. A directory assignment does not limit filesystem or network authority. Root-user refusal also does not protect everything the ordinary user owns. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/exec/exec.go#L81-L159">Exec</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/command/interceptor/interceptor.go">interceptor</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/file/read/read.go#L226-L241">file open</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>1. TLS verification is disabled in the shared client — high priority</h4>
+<p>NewFactory sets InsecureSkipVerify to true unconditionally, then disables HTTP keep-alives. Both chat and embedding client construction use this factory. An attacker able to intercept traffic can impersonate an HTTPS model/service endpoint; HTTPS URLs alone do not protect credentials or content here. Restore normal certificate validation, add explicit custom-CA support if needed, and regression-test rejection of untrusted certificates. This is a direct static code finding, not an observed compromise. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/http/requester/client.go#L75-L105">Client</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/agent.go#L130-L134">chat wiring</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/tools.go#L44-L54">embedding wiring</a>.</p>
+<h4>2. Guard documentation does not match default or fast-path behavior</h4>
+<p>The shipped guard configuration disables the LLM guard. If enabled, the guard has an early allow path based on the first whitespace-delimited word and a short pattern list; it is not a complete shell parser or a check of every command segment. The security guide says the allowlist does not bypass the guard, but code does skip the LLM for this path. The outer interceptor still applies, so this is not a claim that every blocked command becomes executable. Nevertheless, the combined denylist/LLM design is not a reliable authority boundary. Prefer an OS sandbox and explicit capability/approval policy. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/configs/plugins/guard.yml">Defaults</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/guard/agent.go#L75-L90">fast path</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/guard/agent.go#L135-L195">first-word check</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/docs/security.md">documented claims</a>.</p>
+<h4>3. Cloud embeddings transmit document text, not just vectors</h4>
+<p>The data-residency guide's hybrid example says only embedding vectors leave the computer, although its later table correctly says document chunks. Embed explicitly sends Input: []string{text} to the configured embedding endpoint; Chromem calls it with document content. Local storage does not imply local processing or zero exfiltration risk. All relevant model endpoints and tools must be local/disabled, with network controls, before making an offline claim. Compliance cannot be inferred from the choice of vector database. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/docs/data_residency.md">Conflicting guide</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/tools.go#L23-L40">embedding request</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/chromem/store.go#L145-L180">document save</a>.</p>
+<p>Masking is also not a complete data-loss prevention layer. Normal TUI input is added to input history before sending, while history writes raw record strings to JSON. Thus “original values are never stored” is too broad even if model conversation messages are masked. Restrict storage permissions and retention, and do not paste secrets. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tui/input.go#L191-L207">TUI input</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/history/storage.go#L57-L64">history storage</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/history/storage.go#L90-L100">history write</a>.</p>
+<h4>4. Ingestion has two concrete failure-reporting gaps</h4>
+<p>The indexer accepts only *tools.Response from file_read. The codec-backed reader path returns a raw string instead, so supported codec formats can be readable interactively yet fail indexing with “invalid result type.” Normalize the reader's result contract and cover PDF/DOCX and other codec paths with indexer integration tests. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/indexer/indexer.go#L82-L100">Indexer type assertion</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/file/read/read.go#L273-L293">codec return</a>.</p>
+<p>Separately, chunkAndSave counts successful RagSave calls but returns nil error even if every call returns false. IndexFile discards the count, and IndexURL likewise returns only that nil error. A failed embedding service can therefore leave an apparently completed ingestion with missing content. Propagate partial/full failure, record failed chunk identities and test retry behavior. Content-derived UUIDs aid repeatability but are not a document-level transaction or rollback mechanism. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/indexer/indexer.go#L76-L135">Ingestion</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/tools.go#L16-L21">content IDs</a>. Both findings are static control-flow conclusions; not reproduced by execution.</p>
+<h4>5. MCP and web retrieval require an external trust boundary</h4>
+<p>MCP defaults to stdio; HTTP defaults to localhost. The application's HTTP MCP wiring adds no authentication middleware and exports the registered MCP tool set through a shared server. TLS is optional and is not client authorization. Keep it local or place it behind authenticated access controls; do not treat this as a multi-tenant service. The separate server mode only wires health and model-list routes at this revision, not a complete chat-completions API. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/cmd/mcp.go">MCP implementation</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/configs/plugins/mcp.yml">defaults</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/cmd/server.go">server routes</a>.</p>
+<p>Web fetching accepts caller-selected URLs and follows the shared HTTP client's behavior; the inspected path has no private-address/redirect destination policy and reads the full response with io.ReadAll. Untrusted model-suggested URLs therefore exercise host network reachability and can consume substantial memory. This is an architectural SSRF/resource concern, not a live-tested exploit. Add destination validation at dialing and redirects, response/decompression limits and network isolation. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/web/webfetch/fetch.go#L155-L195">Fetch</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/http/requester/client.go#L75-L105">client</a>.</p>
+<p>The MCP file allowlist uses a string-prefix test, not canonical path containment. The subsequent os.Root check is an additional constraint, so the prefix weakness alone does not establish an arbitrary host-file escape; both layers and codec reopening paths need targeted tests. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/file/read/read.go#L187-L241">Allowlist and open</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/cmd/cmd.go#L131-L168">state root</a>.</p><h4>Concurrency and performance</h4><ul><li><strong>Finite turns, not a total resource budget:</strong> each ask loop allows 75 iterations and a four-hour context. Per-tool counts suppress repetition. Ordinary accepted calls launch one goroutine each; there is no fixed worker pool at that dispatch site. Model output size thus affects simultaneous work and queued memory. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/agent.go#L378-L558">Loop</a>.</li><li><strong>Mutations serialize, but ordering is not promised:</strong> sequential tools take a global write lock and other tools a read lock. All are still launched as goroutines, so mutual exclusion does not guarantee model-listed execution order. The subagent counter belongs to each ask loop and WaitCanRun(false) admits one sibling subagent at a time; it is not a global recursion, cost or concurrency quota. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/agent.go#L450-L558">Dispatch</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/tools.go#L10-L32">admission</a>.</li><li><strong>Qdrant costs can multiply:</strong> expansion accepts all nonempty lines returned by the model, while dedup re-embeds results concurrently and compares pairs. The configured number of query variants is not enforced by truncating parsed output here. No global embedding worker limit is visible in these paths. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/qdrant/store.go#L317-L385">Expansion/dedup</a>.</li><li><strong>Cancellation is uneven:</strong> the guard and RAG operations start fresh Background contexts with timeouts; canceling a parent need not interrupt them immediately. Exec has a one-minute timeout and 64-KiB output buffer, but its writer returns a short count with nil error when full, which violates the usual io.Writer contract and can turn truncation into an execution/copy error. It also uses CommandContext without explicit process-group cleanup in this tool path; do not generalize separate interactive-shell cancellation tests to it. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/exec/exec.go#L20-L45">Exec</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/exec/exec.go#L99-L127">run</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/agent/guard/agent.go#L75-L79">guard context</a>.</li><li><strong>No verified speed claim:</strong> the reviewed README does not present a comparative throughput benchmark. The cancellation guide claims TUI tests fell from roughly 77 seconds to 1.5 seconds; that is an upstream test-suite timing claim, not independently measured end-user speed. Parallel tools can reduce latency, while disabled keep-alives, repeated embeddings and model calls can increase it. No benchmark functions were found in the checked-out Go tests; no timings were reproduced. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/docs/cancellation.md">Timing claim</a>.</li></ul><h4>Persistence and recovery</h4><p>Chromem uses NewPersistentDB when data_dir is nonempty and an in-memory database otherwise; the shipped RAG config supplies a persistence directory even though the README's shorthand describes the default store as in-memory. Do not confuse the empty-value code path with the bundled configuration. Durability and crash recovery inside chromem-go were not audited. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/tools/rag/chromem/store.go#L27-L64">Store creation</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/configs/plugins/rag.yml">configuration</a>.</p>
+<p>History and explicit session saves use direct os.WriteFile with mode 0644, not temp-file/fsync/rename transactions. History ignores save errors and silently starts empty on unreadable or invalid JSON. Effective access also depends on parent directory permissions and umask; 0644 is not by itself proof of exposure to another user. Back up data, restrict directories, and assume interrupted writes may lose history. There is no durable tool-execution journal or exactly-once recovery demonstrated by these paths. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/history/storage.go">History</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/internal/plugins/chatcmd/session/plugin.go">session save</a>.</p><h4>Maturity and verification</h4><p>Anonymous GitHub metadata retrieved 2026-12-07 reported 31 stars, 51 forks, four open issues and a last push on 2026-12-06. Latest listed release was v1.13.0, published 2026-12-06; the reviewed SHA is a later master commit, not a claim to have audited release binaries. Open issues included backup/restore support (#381), JIRA URL queries (#509), a messaging integration (#535) and YouTrack (#615). These are activity signals, not quality guarantees. <a href="https://api.github.com/repos/wmentor/go-magnetar">Metadata</a>; <a href="https://github.com/wmentor/go-magnetar/releases">releases</a>; <a href="https://github.com/wmentor/go-magnetar/issues">issues</a>.</p>
+<p>The tree contains 200 *_test.go files. PR CI declares build, lint and make test; Makefile runs race detection and coverage. Tests include guard, path security, store, cancellation and codec cases. This is meaningful investment, but file counts are not coverage percentages and workflow definitions are not proof that this SHA passed. CI jobs, external dependencies, live integrations, release provenance, model quality, restoration and exploitability were not executed or independently verified. <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/.github/workflows/pr.yml">PR workflow</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/Makefile#L53-L57">test target</a>; <a href="https://github.com/wmentor/go-magnetar/blob/1a0276e4b6859665fa39444a7f2e5dc15496610b/.github/workflows/release.yml">release workflow</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><th>Need</th><th>Magnetar</th><th>Alternative direction</th></tr><tr><td>Code editing</td><td>Broad terminal assistant</td><td>Aider: code-centered workflow</td></tr><tr><td>Chat / retrieval UI</td><td>Terminal plus embedded store</td><td>Open WebUI: browser-oriented</td></tr><tr><td>Custom retrieval</td><td>Bundled assistant authority</td><td>LlamaIndex: framework, more assembly</td></tr><tr><td>Verification</td><td colspan="2">Role comparisons only; no benchmarks or fresh alternative audits</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Not a deployment recommendation at this revision. Before a pilot: restore TLS verification; run as a dedicated unprivileged user/container with only disposable data; restrict network egress; keep MCP stdio/local; disable writes and unnecessary integrations; configure both chat and embedding locality explicitly; fix ingestion result/error handling; add total concurrency, byte and cost limits; and test crash recovery with backups. Model/service costs and terms are separate from the MIT code license. No accounts, paid calls or installations were used for this review.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Study</div>
+      <p>Useful integration architecture, but not ready for sensitive deployment: TLS verification is disabled, privacy claims exceed the implementation, and ingestion can silently lose content. Static review only; no tests, benchmarks or live probes were run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/wmentor/go-magnetar">wmentor/go-magnetar</a> · MIT</span>
+    <span><a href="go-magnetar.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
