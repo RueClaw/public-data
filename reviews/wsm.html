@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSM — Review</title>
+<meta name="description" content="A full macOS VM presented as individual Windows app windows—not a native compatibility layer.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / wsm</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">mxhm11cr/WSM · reviewed 2026-12-07</div>
+    <h1>WSM</h1>
+    <p class="one-liner">A full macOS VM presented as individual Windows app windows—not a native compatibility layer.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0; separate third-party terms</span>
+      <span class="chip">C++20 · Win32 · WebView2 · QEMU</span>
+      <span class="chip"><a href="https://github.com/mxhm11cr/WSM">mxhm11cr/WSM ↗</a></span>
+      <span class="chip">Static review · 92e4b99a7431 · v0.2.6</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">4,468</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">284</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A VM, not magic compatibility</h3><p>QEMU/reims runs an x86-64 guest. Window discovery, framebuffer cropping and native host windows provide the seamless appearance; ARM64 hosts use slower software emulation.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Convenience is broad authority</h3><p>The loopback API has no application authentication and wildcard CORS. Writable Windows-drive sharing crosses the guest boundary; local display parsing also needs stricter bounds. These are static findings, not tested exploits.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Promising numbers, narrow proof</h3><p>The project reports about 60 fps and 31 ms median key response. Public CI passed selected headless tests, not real macOS boot, app compatibility or a reproducible latency benchmark.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Tech</td></tr><tr><td>Manager and launchers</td><td>WebView2-hosted local HTML/JS, Win32 executables</td></tr><tr><td>Control plane</td><td>C++ daemon, loopback HTTP API, CLI and tray</td></tr><tr><td>Runtime</td><td>reims-ctl supervision, QEMU, QMP control, x86-64 macOS</td></tr><tr><td>Graphics/integration</td><td>reims-vgpu/Metal-to-Vulkan dependencies; VNC framebuffer capture, per-window cropping, Win32 compositor</td></tr><tr><td>Guest control</td><td>SSH/SCP, guest shell scripts, Objective-C agent</td></tr><tr><td>State</td><td>VM disk/config, JSON app registry, marker files and logs; no transactional database</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The WSL analogy describes desktop convenience, not implementation. WSM boots an x86-64 macOS environment, uses guest integration to discover/control applications, and presents their pixels through Windows windows. The README advertises Xcode, iOS Simulator, GarageBand, clipboard sharing, installer import and taskbar integration. Its own caveats say compatibility varies and AMD/ARM64 physical validation is limited. Windows on ARM64 runs the Windows x64 program under emulation and the x86-64 guest under QEMU TCG: this is not an ARM-native macOS guest. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a></p>
+<p>There is real implementation behind the demonstrations, but screenshots and videos are not a compatibility matrix. Neither Apple services such as iMessage/AirDrop nor arbitrary Mac applications are established as working. The roadmap explicitly distinguishes bundled apps from working online services. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a></p><h4>App-window integration with practical fallbacks</h4>
+<p>WindowStreamer combines guest window discovery/control over SSH with a localhost RFB/VNC framebuffer, crops per-app content, tracks dirty rectangles, and retains clean window pixels to reduce overlapping-window artifacts. If VNC is unavailable, it falls back to QMP screendumps; the fallback comment describes roughly six frames per second when not typing. This is substantial integration work, but it remains streamed guest pixels rather than native Windows rendering of Mac APIs. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/window_streamer.cpp#L1237-L1640">[4]</a></p>
+<h4>Setup and lifecycle orchestration</h4>
+<p>RuntimeHost detects VM state through verified process identity and QMP, handles pause/resume, blocks startup during setup, preserves stale PID records and has a targeted restart path for a known WHPX pause failure. Runtime setup and guest provisioning automate an account, SSH, autologin and maintenance privileges. These improve usability while expanding the trust placed in WSM and the guest. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_host.cpp#L35-L190">[3]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-guest/provision/wsm-offline-setup.sh#L35-L160">[8]</a></p>
+<h4>Performance claims: plausible mechanism, insufficient reproducibility</h4>
+<p>The project reports approximately 60 fps, 31 ms median key-to-pixels, 29 ms click-to-pixels and 57 ms full-screen change for 0.2.6. The code&#x27;s event-driven VNC path and wakeups support the direction of the optimization, not those measured numbers. The performance note does not supply a reproducible benchmark harness, raw samples, sample count, tail latencies or a sufficiently specified hardware/application matrix. Treat these as development measurements, not independently reproduced results or end-to-end guarantees. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/window_streamer.cpp#L1237-L1640">[4]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/docs/PERFORMANCE.md">[5]</a></p>
+<p>The advertised 40–60 minute SSD setup estimate and approximately 20 GB clean runtime do not describe peak disk needs. The earlier 82 versus 139 minute slower-machine setup comparison is a separate experiment. The reported 57% idle runtime CPU with a Simulator device open is not a low-overhead guarantee. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/docs/PERFORMANCE.md">[5]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p>Manager/CLI → loopback daemon → reims-ctl/QEMU and QMP → guest SSH/integration → framebuffer capture and Windows compositor. Parallel subsystems manage app metadata/shortcuts, WebDAV drive access, input/clipboard, updates and diagnostics. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/CMakeLists.txt">[2]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_host.cpp#L35-L190">[3]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/window_streamer.cpp#L1237-L1640">[4]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/wsmd.cpp">[6]</a></p>
+<p>The decomposition into runtime, core, compositor and services is understandable. However, the daemon is approximately 1,700 lines and WindowStreamer approximately 2,400 lines at this revision; lifecycle, HTTP routing, OS process management and UI integration remain tightly coupled. Ad-hoc text/JSON handling and many state files make careful failure-path tests particularly important. These are maintainability observations, not proof of incorrect behavior. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/window_streamer.cpp#L1237-L1640">[4]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/wsmd.cpp">[6]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/app_registry.cpp#L249-L255">[11]</a></p><h4>Security, Privacy and Authority</h4><p><strong>The control API is the principal deployment blocker.</strong> It binds to loopback, which prevents ordinary direct LAN access, but the request dispatch contains no application token/authentication or Origin validation and replies with wildcard CORS. It exposes state-changing operations including runtime control, sharing, app management and provisioning. This is not equivalent to a browser-safe authenticated local service. Local processes can reach it; browser-origin exposure depends on browser local-network protections and request behavior, which were not tested. Do not claim a demonstrated remote exploit from this static finding. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/wsmd.cpp">[6]</a></p>
+<p>A particularly consequential route starts a deletion workflow that stops QEMU processes by executable name before deleting the default VM. That is broader than the installation-aware process ownership checks used by normal shutdown. Templates are copied from the VM disk without a quiesce/snapshot guard in the route itself. Remove or strictly authorize destructive/debug routes, and use installation-specific process ownership throughout. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/wsmd.cpp#L1445-L1510">[6: destructive paths]</a></p>
+<p><strong>Drive sharing intentionally crosses the VM boundary.</strong> The daemon enables sharing unless a disable marker exists and stores a persistent random 32-hex-character token. WebDAV binds to loopback, checks the token prefix, rejects dot segments/invalid path characters and limits concurrent clients to 32. Those are useful controls. But the path mapping covers Windows drive letters and supports PUT, recursive DELETE, MOVE and COPY with the daemon account&#x27;s filesystem permissions: this is not a narrow read-only exchange folder. A compromised guest with the mounted token can affect accessible host files. Disable sharing for untrusted workloads; prefer an explicit allowlisted exchange directory. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/webdav_server.cpp#L197-L590">[7]</a></p>
+<p>PUT truncates the destination directly rather than staging an atomic replacement, so interruption can leave a partial file. The server has a two-minute receive timeout and bounded line buffering, but no evident total upload/disk quota in the inspected body-writing path. Windows ACLs and available disk remain critical limits. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/webdav_server.cpp#L197-L590">[7]</a></p>
+<p><strong>Guest convenience weakens isolation.</strong> Offline provisioning grants the guest account passwordless unrestricted sudo and configures autologin/SSH. SSH calls disable host-key checking and discard known-host state. The private-key helper does attempt current-account ACL enforcement, verifies it, and falls back to a protected per-install profile copy—a good defensive detail. Runtime password handling deliberately avoids command-line transport and implements pending-change reconciliation, but keeps a locally readable saved password and reversible macOS autologin representation, not a hardware-backed secret vault. Treat runtime files and diagnostics as sensitive. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-guest/provision/wsm-offline-setup.sh#L35-L160">[8]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_password.cpp">[9]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/include/wsm/ssh_private_key.hpp">[9: private key]</a></p>
+<p><strong>The display parser trusts its local peer too much.</strong> In the RFB handshake, a peer-supplied one-byte security-type count is read into a 64-byte stack buffer without a matching count bound; server name/cut-text lengths also drive allocations without a clear product-level ceiling. This is a static memory-safety/resource finding, not an exploit demonstration. Exposure requires a malicious or impersonated local display peer; validate lengths before reads/allocations and cap framebuffer dimensions. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/window_streamer.cpp#L1260-L1355">[4: RFB parser]</a></p>
+<p><strong>Updater trust is centralized.</strong> Updates use HTTPS GitHub release metadata, HTTPS-only redirects, download-size limits and a SHA-256 check when the release supplies a digest. The digest check is optional, and no independent publisher-signature verification is apparent in this installer path. It then launches a silent installer (or delegates to winget). A checksum from the same metadata source does not protect against a compromised release publisher. No installer was downloaded or its signature examined. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/updater.cpp">[10]</a></p>
+<p>No hosted WSM account is required by the inspected architecture, but setup/update downloads contact external providers and guest apps have their own network/account behavior. This review did not establish an exhaustive telemetry inventory or assess Apple Account safety. The security policy correctly warns that diagnostic redaction is incomplete. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/updater.cpp">[10]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/SECURITY.md">[13]</a></p><h4>Resource Limits, Persistence and Recovery</h4><ul><li><strong>Compute:</strong> settings accept 2–16 vCPUs within host availability and at least 4 GiB guest RAM, with a host-reserve calculation and 64 GiB ceiling. The reserve is a configuration heuristic, not a runtime resource isolation guarantee; the 4 GiB floor can still pressure small machines. Simulator guidance is at least 16 GB host RAM, 8 GB guest RAM and preferably six vCPUs. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/docs/PERFORMANCE.md">[5]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/wsmd.cpp#L1351-L1384">[6: resources]</a></li><li><strong>Storage:</strong> initial alternate-storage selection requires an empty local directory and about 59.7 GB available; it uses junctions and removes only created junctions on failure. It refuses to relocate an existing populated runtime. This is a setup-location feature, not a mature live migration system. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_storage.cpp">[11: storage]</a></li><li><strong>Idle:</strong> the idle helper requires a running/ready desktop, no windows, no busy operation and over three quiet minutes. Pause/resume is not durable hibernation; the daemon comments distinguish pausing from shutting down to release memory. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_host.cpp#L35-L190">[3]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/include/wsm/runtime_idle.hpp">[12]</a></li><li><strong>Durability:</strong> the guest disk persists across ordinary WSM updates. The app registry truncates and rewrites its JSON file without atomic rename or journal; interrupted writes can lose metadata. Setup-resume markers/log interpretation, stale-PID preservation and password reconciliation cover specific failures, not end-to-end crash consistency. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_host.cpp#L35-L190">[3]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/runtime_password.cpp">[9]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/app_registry.cpp#L249-L255">[11]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/include/wsm/setup_resume.hpp">[12: resume]</a></li><li><strong>Recovery recommendation:</strong> shut down the guest and back up the VM disk plus configuration before changing versions or experimenting. Do not equate the exposed template-copy route with a validated live backup/restore procedure. No restore, crash or disk-full tests were run. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/src/wsmd.cpp#L1445-L1510">[6: destructive paths]</a></li></ul><h4>Dependencies, License and Redistribution</h4><p>The checked LICENSE is Apache-2.0, with a NOTICE requiring preservation of applicable attribution and modification notices. This grants rights to original WSM code, not all packaged software, media, trademarks, macOS or third-party apps. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/THIRD_PARTY_NOTICES.md">[14]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/LICENSE">[14: license]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/NOTICE">[14: notice]</a></p>
+<p>The third-party notice lists QEMU, reims-vgpu/metal2vulkan, maclator, rebar, WebView2, EDK2 and OpenCore, including some upstream commit references. It explicitly says those references do not prove which binaries every release contains and that the table is not a complete SBOM. GPL/LGPL corresponding-source/relinking obligations remain relevant to redistribution; WebView2 and firmware have their own terms. Packaging needs prepared runtime binaries/firmware beyond the native CI build. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/THIRD_PARTY_NOTICES.md">[14]</a></p>
+<p>Downloading macOS from Apple does not itself establish permission to run it on arbitrary Windows hardware. Check the applicable Apple software license and deployment eligibility separately; WSM&#x27;s Apache license cannot grant those rights. This review makes no legal-compliance determination and extracts no upstream source code. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/THIRD_PARTY_NOTICES.md">[14]</a></p><h4>Maturity and Verification</h4><p>Anonymous GitHub metadata retrieved 2026-12-07 UTC showed 4,468 stars, 284 forks, 34 open issues (GitHub&#x27;s combined issue/PR counter), and last push 2026-12-06T18:15:46Z. Latest release observed: v0.2.6, published 2026-12-06T18:24:15Z; the preceding releases were arriving daily. These indicate attention and rapid iteration, not reliability. <a href="https://api.github.com/repos/mxhm11cr/WSM">[15]</a><a href="https://github.com/mxhm11cr/WSM/releases/tag/v0.2.6">[15: releases]</a></p>
+<p>The exact reviewed SHA has a public CI run reported completed/success. Its workflow builds Windows native targets on windows-2022 with WebView2 SDK 1.0.4370.26 and runs five named headless tests: app sync, child processes, QMP input, QMP inheritance and runtime storage. Checkout is commit-pinned and credentials are not persisted. Additional core/fullscreen/recovery/installer tests exist, but are not all in that CI selection; some shell tests depend on a specifically located Bash. CI explicitly does not boot macOS or establish real app/device behavior. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/.github/workflows/ci.yml">[16]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/tests/CMakeLists.txt">[16: tests]</a><a href="https://github.com/mxhm11cr/WSM/actions/runs/47684151595">[16: run]</a></p>
+<p><strong>Actually verified here:</strong> anonymous source eligibility; canonical-source deduplication; exact checkout revision; static source/document/CI inspection; artifact citation targets and line ranges; public-output redaction; template-only CSS/JS and HTML structure; task-only diff. <strong>Not verified:</strong> source execution, Windows compilation, runtime installation, hardware support, frame rate/latency, app compatibility, restore behavior, binary provenance, signatures, dynamic exploitability or full dependency audit. This is a new review, not a refresh of an existing canonical artifact.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Aspect</td><td>WSM</td><td>Conventional QEMU/reims VM desktop</td><td>Actual Mac accessed remotely</td></tr><tr><td>Main value</td><td>Individual Windows app windows and setup/library integration</td><td>Direct VM controls with less desktop-integration machinery</td><td>Native Apple OS/hardware execution behind remote access</td></tr><tr><td>Cost/complexity</td><td>Significant guest disk/RAM and integration trust</td><td>Still a full guest; more manual setup</td><td>Requires access to suitable hardware and a remote-display path</td></tr><tr><td>Compatibility confidence</td><td>Project-specific, hardware/app dependent</td><td>Same guest/driver constraints; not automatically better</td><td>Preferable baseline for Mac development, though remote-display latency still matters</td></tr><tr><td>Security decision</td><td>Broad local API and host sharing need hardening</td><td>Sharing can be kept minimal; configuration still matters</td><td>Remote access must be secured; not automatically risk-free</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a Windows desktop runtime, not a containerized web service. The documented requirements include recent Windows, firmware virtualization and WHPX for accelerated x64, a Vulkan-capable GPU and substantial disk/RAM. ARM64 is the slower emulated route. Building original native code requires CMake 3.25+, C++20/MSVC and WebView2; producing a distributable requires additional runtime/firmware inputs. <a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/README.md">[1]</a><a href="https://github.com/mxhm11cr/WSM/blob/92e4b99a743180aa0626fb4958c50ef61bf4d278/src/wsm-runtime/CMakeLists.txt">[2]</a></p>
+<p>Before any future evaluation: establish licensing eligibility, use non-sensitive data, disable broad drive sharing, avoid Apple/production credentials, inspect the installer supply chain, and take a cold backup. Production adoption should wait for authenticated local control, bounded display parsing, narrower file authority, reproducible hardware/app benchmarks and demonstrated recovery tests.</p><h4>Revision and attribution</h4><p>Reviewed 2026-12-07 UTC at 92e4b99a743180aa0626fb4958c50ef61bf4d278. Original code: mxhm11cr and WSM contributors. No source execution or runtime installation. Metadata is a dated snapshot, not a quality score.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Substantial integration engineering, but unauthenticated local control and broad writable host sharing block production confidence. Performance claims are developer-reported; evaluate only with disposable data and eligible licensing.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/mxhm11cr/WSM">mxhm11cr/WSM</a> · Apache-2.0; separate third-party terms</span>
+    <span><a href="wsm.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
