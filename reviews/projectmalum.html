@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Malum — Review</title>
+<meta name="description" content="Experimental macOS-on-Pi hardware enablement, not a production-ready operating system.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / projectmalum</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Cam396/ProjectMalum · reviewed 2026-12-08</div>
+    <h1>Project Malum</h1>
+    <p class="one-liner">Experimental macOS-on-Pi hardware enablement, not a production-ready operating system.</p>
+    <div class="verdict-pill">📚 Study</div>
+    <div class="chips">
+      <span class="chip">MIT + component exceptions</span>
+      <span class="chip">Python · C/C++20 · Objective-C · LLVM/Mesa</span>
+      <span class="chip"><a href="https://github.com/Cam396/ProjectMalum">Cam396/ProjectMalum ↗</a></span>
+      <span class="chip">Static review · ea9783ef3e4a</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">131</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">1</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real adaptation, qualified claims</h3><p>No Stage-2 translation does not mean no EL2 traps. Desktop and throughput claims remain first-party evidence.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Shader API success is not compilation</h3><p>Library loaders discard supplied source/data and return a default library. The separate AIR compiler is not yet a general runtime path.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Isolation and recovery are unfinished</h3><p>Global GPU handles, privileged bench control and partial storage verification limit safe use. Host CI success is useful but not hardware or security validation.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Technology and role</td></tr>
+<tr><td>Image tooling</td><td>Python translator, kernelcache patching/packing and KPI extraction</td></tr>
+<tr><td>CPU adaptation</td><td>AArch64 assembly/C boot path, EL1 shim and retained EL2 interrupt/idle relay</td></tr>
+<tr><td>Devices</td><td>Freestanding C++20 IOKit-facing SDHCI, Ethernet, USB, framebuffer, mailbox and V3D modules</td></tr>
+<tr><td>Graphics</td><td>Objective-C Metal plugin; precompiled shader paths; separate LLVM AIR → Mesa NIR → V3D compiler</td></tr>
+<tr><td>Persistence</td><td>External APFS system/root media and generated boot artifacts; not an application database</td></tr>
+<tr><td>Development</td><td>Linux cross-toolchains, CMake/Meson, Python unit tests and GitHub Actions</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>1. No Stage-2 translation is not no EL2 involvement</h4>
+<p>The source deliberately leaves the Stage-2 enable bit clear, but configures WFI/WFE traps and an EL2 IRQ relay. Its timed idle handling is real implementation, not just an architecture diagram. Thus “no Stage-2” is a narrower, defensible description than reading the README’s “no hypervisor” or “no trap-and-emulate slowdown” as absence of privileged interception. The kernel is translated and patched: “stock/unmodified XNU” language also needs that qualification. [E1, E3, E4]</p>
+<h4>2. Metal-shaped API does not establish general Metal compatibility</h4>
+<p>The runtime’s source/data library constructors discard their input and return a default library; file/URL variants do the same. This is a concrete limitation beyond a missing benchmark: successful library construction does not mean the supplied shader was compiled. The separate compiler API really parses AIR, selects an entry, lowers to NIR and invokes the V3D backend, but runtime integration is still a backlog item. Maintainer claims of 33/33 SkyLight shaders and selected desktop/compute demos do not establish arbitrary third-party app support. [E5, E6, E2]</p>
+<p>There is also an internal target-description inconsistency: the README repeatedly advertises 16 QPUs while the compiler’s default Pi 5 target sets 12. This is evidence of configuration/documentation drift, not proof that the measured hardware has either count or that compiler output is wrong. Hardware identification and benchmark configuration need independent reconciliation. [E1, E6]</p>
+<h4>3. Useful proprietary-free engineering checks</h4>
+<p>The check script includes translation/range tests, KPI-generation tests, repository hygiene, freestanding EL2 size/RWX checks and synthetic-KPI driver compilation. Synthetic mode is guarded against producing deployable images, a useful separation between open CI and proprietary integration. GitHub reported successful CI for this exact SHA in run <a href="https://github.com/Cam396/ProjectMalum/actions/runs/47983036549">47983036549</a>. That is observed upstream CI status, not tests run by this reviewer or proof of physical boot. [E7, E8]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p>The intended flow is user-supplied Apple media → kernelcache translation/patching → KPI address/vtable extraction → packed boot image plus injected driver/shim → EL1 XNU and EL0 userspace, with EL2 retained for limited CPU/interrupt mediation. Graphics flows through the Metal plugin into an IOKit user client and a V3D hardware layer implementing buffer allocation, GPU virtual mappings and command-list/compute submissions. The offline compiler is a parallel build-time path, not yet a general runtime replacement for Apple’s shader pipeline. [E2–E6]</p>
+<p>There is real modular separation across translator, hardware drivers, user-facing graphics and compiler. Within modules, maintainability is uneven: the Metal implementation is 4,646 lines and several drivers exceed 1,000 lines. The execution ledger acknowledges decomposition work. Kernel KPI/vtable extraction and fixed build-specific patch locations create tight coupling to the claimed OS build; compiling against synthetic addresses does not verify those runtime contracts. [E2, E4, E5, E8]</p><h4>Security, Privacy and Authority</h4><ul><li><strong>Compatibility removes security properties.</strong> The translator neutralizes pointer-authentication operations and patches integrity-related checks. The security policy explicitly says this is architectural compatibility, not cryptographic pointer integrity. It is inappropriate to inherit Apple-platform security assurances merely because userspace boots. [E4, E9]</li><li><strong>GPU authority is not per-client isolation.</strong> The service validates argument presence/counts, but memory mapping and BO freeing resolve global handles without a per-client ownership check in the inspected paths. The HAL’s BO records have no owner field. Clock/framebuffer selectors lack explicit privilege gates in these handlers. Command submission accepts address/range fields without establishing caller-owned allocation bounds before register programming. The project already tracks these as P0 hardening work; no exploit or runtime reachability test was performed. [E10, E11, E2]</li><li><strong>Bench control is privileged, unauthenticated infrastructure.</strong> The project documents HTTP/USB and TFTP/DHCP tools as isolated-bench only. The flashing helper sends shell commands over a plain control socket and writes a fixed block target. Its backup-report gate is not live identity verification of the current destination. Never expose this harness to an untrusted network or use valuable storage. [E9, E12]</li><li><strong>Local execution is not a blanket privacy guarantee.</strong> The reviewed core is not a hosted service and needs no model API. However, framebuffer sharing, hardware authority and diagnostic logging remain trust boundaries; local kernel logs and display contents can be sensitive. This was not a complete telemetry/egress audit of every historical utility. [E9, E10]</li></ul><h4>Resource Bounds, Persistence and Recovery</h4><p>The V3D allocator has concrete caps: 2,048 BO slots, 512 tracked free spans and a 256 MiB maximum individual allocation. It maintains a shared GPU address space and a lock, not per-client memory budgets. The command-list paths use bounded 500,000-iteration polling with microsecond delays and limited OOM additions. These are useful termination mechanisms but not fairness, cancellation or a proven recovery SLA; repeated submissions can still monopolize shared work. Timeout paths log/return failure, and this inspection did not establish a comprehensive reset-and-replay strategy. [E11]</p>
+<p>The translator loads the input into memory, validates the translation range, writes a temporary output and replaces the destination. That limits partial final-file exposure, but the temporary name is fixed and there is no explicit fsync of the file/directory: it is not demonstrated crash-durable or concurrent-writer-safe storage. The kernel BO lifecycle likewise lacks the per-client accounting needed to prove reliable cleanup on client death. [E4, E10]</p>
+<p>Flashing streams bounded-size chunks, waits for a reported writer completion and hashes sampled slices. It does not verify the entire flashed image, provide transactional rollback or establish resumable recovery after power loss. Backup verification is a useful prerequisite, not a substitute for explicit target identity, full restore validation or independent recovery media. APFS appearing in the design does not prove filesystem integrity under this experimental driver stack. [E12]</p><h4>Evidence, Maturity and Dependencies</h4><p>At retrieval, anonymous repository metadata reported creation on 2026-11-16, last push 2026-12-08T04:13:53Z, 131 stars, one fork and zero open issues. The all-issues endpoint returned an empty list. Two public prereleases were listed, most recently v0.2.0-malum-v3d-hw-wip on 2026-12-07, with no attached binary assets. These are a dated activity snapshot, not adoption or safety evidence. [E13]</p>
+<p>README screenshots, milestone tables and the execution ledger describe physical hardware and impressive throughput. They are first-party evidence, not independent replication. This review did not measure frame correctness, boot stability, sustained workloads, thermal behavior, power-loss recovery, app compatibility or the claimed 33-shader corpus. “Zero crashes” in a capture run cannot become a reliability guarantee. [E1, E2]</p>
+<p>CI has two substantive jobs: host verification and LLVM/Mesa compiler CTest. Mesa is pinned to a commit; ruff and Meson have explicit versions. Conversely, Ubuntu apt toolchains are not exact-version pinned despite the step label, Actions use major tags rather than immutable commit pins, and an arbitrary local Mesa build directory is accepted. The root Python manifest is tooling configuration, not a complete lockfile for the cross-platform build graph. These choices limit bit-for-bit reproducibility. CI does not include physical Pi boot or proprietary Apple inputs. [E7, E8, E14]</p><h4>Licensing and Reuse</h4><p>Read the actual LICENSE rather than GitHub’s “Other” badge: original lab tooling and documentation are MIT, with the notice-preservation condition. THIRD_PARTY_NOTICES separately identifies APSL-derived Darwin/ravynOS material, GPL QEMU patches, BSD-2-Clause-Patent EFI/EDK2 material and MIT Mesa components. Do not relabel the whole repository MIT when redistributing patches or combined products. Apple OS/media licensing remains separate; obtaining an IPSW does not itself settle permission to run or redistribute it on non-Apple hardware. This is a licensing caution, not legal advice. Clean-room provenance is the author’s claim, not independently established here. No source code was extracted into this review library. [E15]</p><h4>Evidence Map</h4><p>All source links below are pinned to the reviewed SHA; GitHub metadata/CI links are dated observations.</p>
+<ul><li><strong>E1:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/README.md">README</a>.</li><li><strong>E2:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/docs/EXECUTION-LEDGER.md">Execution ledger and backlog</a>.</li><li><strong>E3:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-xlate/malum_el2.c#L130-L180">EL2 setup/idle relay</a>.</li><li><strong>E4:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-xlate/malum_xlate.py#L1-L142">Translator and output handling</a>.</li><li><strong>E5:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-metal/MalumV3DMetal.m#L4335-L4346">Metal source/data loaders</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-metal/MalumV3DMetal.m#L4486-L4497">file/URL loaders</a>.</li><li><strong>E6:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-air2v3d/src/air2v3d_api.cpp#L32-L119">Compiler target and compile API</a>.</li><li><strong>E7:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/.github/workflows/ci.yml">CI workflow</a>.</li><li><strong>E8:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/scripts/check.sh">Check script</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/tests/test_xlate.py">translator tests</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/tests/test_kpi_gen.py">KPI tests</a>.</li><li><strong>E9:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/SECURITY.md">Security policy</a>.</li><li><strong>E10:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-kext/malum_v3d_service.cpp#L41-L240">GPU client lifetime/mapping/dispatch</a>.</li><li><strong>E11:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-kext/v3d71_hw.cpp#L125-L191">BO state/caps</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-kext/v3d71_hw.cpp#L295-L365">allocation</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-kext/v3d71_hw.cpp#L570-L700">submission and timeout handling</a>.</li><li><strong>E12:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-bmc/host/pi5_flash_apfs_to_sd.py">Flashing, safety gate and sampled verification</a>.</li><li><strong>E13:</strong> <a href="https://api.github.com/repos/Cam396/ProjectMalum">Public repository metadata</a>, <a href="https://github.com/Cam396/ProjectMalum/releases">releases</a>, <a href="https://api.github.com/repos/Cam396/ProjectMalum/issues?state=all">issues</a>.</li><li><strong>E14:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/malum-air2v3d/CMakeLists.txt">Compiler build dependencies</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/pyproject.toml">Python project configuration</a>.</li><li><strong>E15:</strong> <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/LICENSE">License</a>, <a href="https://github.com/Cam396/ProjectMalum/blob/ea9783ef3e4aac65e9011cf3f5d63fa19f42827c/THIRD_PARTY_NOTICES.md">third-party notices</a>.</li></ul>
+<p><strong>Attribution:</strong> Cam396/ProjectMalum; original material MIT with component-specific exceptions. Analysis is independent of the project’s maintainers.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Goal</td><td>Better starting point</td><td>Tradeoff relative to Malum</td></tr>
+<tr><td>Reliable macOS application use</td><td>Apple-supported Mac hardware</td><td>Does not achieve the Pi experiment, but avoids this custom CPU/driver/security compatibility boundary</td></tr>
+<tr><td>Usable Pi desktop with GPU support</td><td><a href="https://www.raspberrypi.com/software/operating-systems/">Raspberry Pi OS</a></td><td>Linux applications rather than native macOS; a practical baseline for Pi workloads</td></tr>
+<tr><td>ARM machine/emulation research</td><td><a href="https://www.qemu.org/">QEMU</a></td><td>Explicit machine models and virtualization/emulation tradeoffs, not a promise of equivalent macOS/Pi support</td></tr>
+<tr><td>Darwin-oriented OS study</td><td><a href="https://github.com/ravynsoft/ravynos">ravynOS</a></td><td>A related open OS research direction, not a drop-in replacement for proprietary macOS</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is hardware bring-up, not server self-hosting. Limit any future evaluation to isolated disposable hardware, replaceable storage and legally reviewed input media. No deployment commands are provided here. Before broader use, require reproducible provenance for the claimed boot, shader-loader correctness, per-client GPU ownership and validation, authenticated bench control, explicit flashing target checks, durable recovery tests and an audited OS-version compatibility matrix. Until then: study, not deploy.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Study</div>
+      <p>Concrete translation and GPU engineering, but general Metal support and kernel isolation remain incomplete. Hardware results are first-party claims, not independently reproduced. Study the architecture; do not deploy as a trusted daily driver.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/Cam396/ProjectMalum">Cam396/ProjectMalum</a> · MIT + component exceptions</span>
+    <span><a href="projectmalum.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
