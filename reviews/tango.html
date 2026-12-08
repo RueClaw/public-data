@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tango — Review</title>
+<meta name="description" content="Native macOS patch-graph interface prototyping, with AI authoring and an iPhone player.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / tango</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">heyadam/tango · reviewed 2026-12-08</div>
+    <h1>Tango</h1>
+    <p class="one-liner">Native macOS patch-graph interface prototyping, with AI authoring and an iPhone player.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT; component exceptions</span>
+      <span class="chip">Swift · Metal · JavaScriptCore</span>
+      <span class="chip"><a href="https://github.com/heyadam/tango">heyadam/tango ↗</a></span>
+      <span class="chip"><a href="https://github.com/heyadam/tango/tree/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5">source ebf0582569e7</a></span><span class="chip">Static review · tests not run</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">313</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">22</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Views and behavior share a model</h3><p>Canvas, graph and inspector use the same document and undo path. Agent variations work on copies before adoption; the player reuses the runtime.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local is a trust boundary, not authentication</h3><p>MCP rejects browser origins and binds loopback, but other local processes can invoke its tools. Prototype HTTP requests can reach private/local services.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Real safeguards, bounded confidence</h3><p>Keychain-backed provider keys, extension host checks, script deadlines and phone backpressure are implemented. Tests were not run; whole-process quotas and crash-resumable assistant jobs were not established.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Model / runtime</td><td>PaperModel / PaperEngine</td></tr><tr><td>Rendering / effects</td><td>PaperRender / PaperHost</td></tr><tr><td>Desktop / player</td><td>PaperEditor / PaperLink / PaperPlayer</td></tr><tr><td>Dependencies</td><td>Node Claude SDK + zod, elkjs, Sparkle</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>The main interaction is visual wiring: connect gestures to state, springs and view properties, then try the result in a live Viewer. Canvas screens and transitions, media, shaders, 3D scenes, design-tool controls and an example gallery make it more than an AI screen generator. AI is an optional authoring surface over the same document model; external coding agents can connect through MCP. [E1–E3]</p><p>The scope is easy to overread. The iOS shelf imitates controls using the renderer; the status document explicitly says system components are not drawn by Apple&#x27;s own code. It also lists missing Figma import, publishable libraries, WebSockets and some player/device capabilities. A SwiftUI/React Native sketch workflow is not evidence of general lossless production-code round-tripping. [E1, E3, E4]</p><p>
+### One document, multiple editing surfaces</p><p>Outline, canvas, inspector and graph manipulate the same model. DocumentStore centralizes transactions, rollback and undo grouping. Runtime takes explicit frame time rather than owning a clock, and hosts perform I/O on its behalf. These are useful architectural choices for deterministic tests and reuse on desktop, phone and CLI. They do not prove identical rendering across devices. [E2, E5]</p><h4>Agent-assisted variations without immediate replacement</h4><p>AssistantAgents gives workers private document copies; adopting a result changes the open document through the store and undo path. Multiple ordinary chats, however, share the open store. The Claude sidecar disables built-in tools, permits the app&#x27;s MCP tool namespace, ignores external settings sources and uses dontAsk for those tools. That is scoped application automation, not unrestricted shell access—but neither is it a human approval prompt for each edit. External MCP clients have their own, separate authority. [E6]</p><h4>A real companion protocol</h4><p>The phone link exchanges revisioned documents and content-addressed assets, waits for an applied acknowledgment, and keeps the newest pending update rather than an unlimited update backlog. Pairing uses a 32-byte random key and TLS 1.2 PSK with AES-GCM; tickets/resumption are disabled. On Mac the key is stored in a user-only file, while a keychain implementation exists for device storage. Protect the pairing QR/key like access to prototype contents; this is not a per-phone identity/permission system. [E9]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p>The core chain is PaperModel → PaperEngine → PaperRender → PaperHost → PaperEditor / PaperPlayer, with PaperLink depending on the model and PaperGallery providing fixtures/examples. The engine schedules graph evaluation; back edges read previous-frame values. Rendering and effect execution sit above evaluation instead of being mixed into each patch. [E2, E5]</p><p>This supports a coherent set of surfaces: the native app, a headless CLI and device player can reuse implementation rather than reconstructing a browser preview. The cost is a large custom implementation of interface behavior, rendering, parsers, transport and tooling. Selected tests are substantive, but the module diagram alone cannot establish reliability.</p><h4>Security, Privacy and Authority</h4><ul><li><strong>MCP is local, not authenticated per client.</strong> The HTTP listener binds IPv4 loopback, validates a loopback Host and rejects requests with Origin. This is deliberate browser/DNS-rebinding defense, not bearer-token or user authentication. Another local process can send suitable headers and exercise exposed document tools. Keep it local and disable it when unwanted; do not reverse-proxy it as a shared service. [E4, E7]</li><li><strong>Documents are network-capable.</strong> PrototypeNetwork permits HTTP(S) URLs with a host, including local/private destinations; it is not a public-address allowlist. It strips sensitive connection/browser headers, uses an ephemeral cookie/credential-free session, rechecks redirects and adds Origin: null to recognized loopback requests so its own MCP server rejects them. Those protections do not stop a prototype from reaching other LAN/local services. Review untrusted documents before playing them. This is a static trust-boundary finding, not an exploit demonstration. [E8]</li><li><strong>Extensions have a narrower network boundary.</strong> ExtensionNetwork checks manifest hosts, requires HTTPS except local HTTP, refuses redirects, limits bodies and responses, and substitutes key placeholders only for approved destinations. KeyVault uses non-synchronizing device-only Keychain items and binds extension key metadata to approved hosts. Response scrubbing reduces accidental key echoes; it cannot make an allowed remote service trustworthy or prevent arbitrary transformations of a secret by that service. Extension signing/catalog distribution is explicitly not built. [E3, E10]</li><li><strong>Local app does not mean local data processing.</strong> Cloud assistants receive prompts, tool results and potentially prototype screenshots; fonts, photos and 3D assets also involve external services. Local-model support is an option, not proof of an offline default. Camera/audio/location entitlements exist, while the app entitlements do not enable the macOS App Sandbox. JavaScriptCore&#x27;s restricted bridge is distinct from an OS process sandbox. [E6, E11]</li></ul><h4>Resource Limits and Failure Behavior</h4><p>There are meaningful local bounds: script execution is limited to 0.25 seconds per entry; MCP parsing caps headers at 64 KiB and bodies at 32 MiB, with defaults of 32 connections and a 30-second idle timeout. The asynchronous listener also applies pending-request backpressure. Prototype HTTP responses are limited to 10,000,000 bytes; extension requests have a 5,000,000-byte body limit, 10,000,000-byte response limit and at most 120 seconds waiting. [E7, E8, E10, E13]</p><p>The phone protocol caps inflated documents at 64 MiB, named files at 4,000 and prototype assets at roughly 1 GiB. These are safety ceilings, not modest operating requirements. The assistant has bounded turn loops and retry logic (the Claude sidecar allows 80 turns, or 200 when leading agents); no aggregate monetary budget was established. Multiple workers, images, GPU scenes and document assets still compound memory and cost. [E6, E9]</p><p>A concrete residual gap: DocumentPackage reads ordinary asset contents into memory without an aggregate asset-byte gate in that loader; carried extensions receive separate size/file checks. A JavaScript time limit also is not a process-memory quota or an aggregate frame-time bound. Do not treat this as a hostile-content sandbox. [E13, E14]</p><h4>Persistence and Recovery</h4><p>A .tango package contains document.json, assets and optional carried extension copies. Carried extensions are offered for installation, not automatically executed from the package. Package writes use atomic FileWrapper replacement; the SwiftUI document wrapper snapshots the latest model, and DocumentStore provides undo/transaction handling. SettingsFile preserves unreadable settings under a separate name or refuses overwriting when preservation fails. These are good recovery primitives. [E5, E14]</p><p>They are not a durable assistant job journal. Inspected chat/agent state is session-oriented; interrupted provider calls, worker coordination and live runtime state have no demonstrated crash-resume guarantee. Atomic files are also not a backup strategy. Retain versioned document backups and test recovery separately before trusting long authoring sessions. [E6, E14]</p><h4>Maturity, Tests and Evidence Quality</h4><p>Anonymous GitHub metadata retrieved 2026-12-08 showed 313 stars, 22 forks and 4 open issues/PRs combined; the repository last-push field was 2026-12-08. The reviewed commit is dated 2026-12-08; recent published releases are v0.3 and v0.2, both dated 2026-12-04. These are activity signals, not quality scores. [M1–M3]</p><p>Seven Swift test targets cover model, engine, rendering, host, link, player and editor. Selected source tests include mock-network scheme/header/response defenses, pathological numeric/loop cases, settings failure paths, link behavior and assistant editing. CI defines serial swift test plus an unsigned iOS Simulator build, with path-sensitive jobs, 30-minute timeouts and an xcode-27 runner label. CI runs on pull requests/manual dispatch, not all main pushes. [E2, E15]</p><p>The five latest workflow records observed contained an unfinished CI run, a cancelled CI run and successful Claude review workflows on other SHAs. That is <strong>not</strong> a passing CI result for this reviewed revision. No test suite, notarization, release signature, performance claim, platform availability or application behavior was independently validated here. The README&#x27;s signed/notarized release statement remains a source claim. [E1, E12, M3]</p><h4>License and Reuse</h4><p>The main MIT license permits modification/redistribution with its copyright and permission notice. elkjs has a bundled EPL-2.0 license, so retaining its notices and checking applicable distribution/source obligations matters. Lucide carries a bundled license; fonts, other icon collections, fetched media, the SDK and Sparkle require their own license/terms review. The repository&#x27;s MIT badge does not relicense those materials. This review copies no implementation components. [E12, E16]</p><h4>Evidence</h4><p>All E-links below are pinned to the reviewed revision; directory links identify the inspected subsystem rather than claiming every file was audited.</p><ul><li><strong>E1:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/README.md">README.md</a></li><li><strong>E2:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Package.swift">Package.swift</a></li><li><strong>E3:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/docs/spec-status.md">docs/spec-status.md</a></li><li><strong>E4:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/AgentServer.swift">Sources/PaperEditor/AgentServer.swift</a></li><li><strong>E5:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEngine/Runtime.swift">Sources/PaperEngine/Runtime.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/DocumentStore.swift">Sources/PaperEditor/DocumentStore.swift</a></li><li><strong>E6:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/AssistantAgents.swift">Sources/PaperEditor/AssistantAgents.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/AssistantChats.swift">Sources/PaperEditor/AssistantChats.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/Assistant/sidecar.mjs">Sources/PaperEditor/Assistant/sidecar.mjs</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/ChatTransport.swift">Sources/PaperEditor/ChatTransport.swift</a></li><li><strong>E7:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/AgentListener.swift">Sources/PaperEditor/AgentListener.swift</a></li><li><strong>E8:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperHost/PrototypeNetwork.swift">Sources/PaperHost/PrototypeNetwork.swift</a></li><li><strong>E9:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperLink/LinkKey.swift">Sources/PaperLink/LinkKey.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperLink/LinkTransport.swift">Sources/PaperLink/LinkTransport.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperLink/LinkMessage.swift">Sources/PaperLink/LinkMessage.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperLink/LinkOutbox.swift">Sources/PaperLink/LinkOutbox.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/DeviceLink.swift">Sources/PaperEditor/DeviceLink.swift</a></li><li><strong>E10:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/ExtensionNetwork.swift">Sources/PaperEditor/ExtensionNetwork.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/KeyVault.swift">Sources/PaperEditor/KeyVault.swift</a></li><li><strong>E11:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/App/Tango.entitlements">App/Tango.entitlements</a></li><li><strong>E12:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/project.yml">project.yml</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/Assistant/package.json">Sources/PaperEditor/Assistant/package.json</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/Assistant/package-lock.json">Sources/PaperEditor/Assistant/package-lock.json</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/AssistantTransport.swift">Sources/PaperEditor/AssistantTransport.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/App/Updates.swift">App/Updates.swift</a></li><li><strong>E13:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEngine/Script.swift">Sources/PaperEngine/Script.swift</a></li><li><strong>E14:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperModel/DocumentPackage.swift">Sources/PaperModel/DocumentPackage.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/PaperDocument.swift">Sources/PaperEditor/PaperDocument.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/SettingsFile.swift">Sources/PaperEditor/SettingsFile.swift</a></li><li><strong>E15:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/.github/workflows/ci.yml">.github/workflows/ci.yml</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Tests/PaperHostTests/NetworkSecurityTests.swift">Tests/PaperHostTests/NetworkSecurityTests.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Tests/PaperEngineTests/HardeningTests.swift">Tests/PaperEngineTests/HardeningTests.swift</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Tests/PaperEditorTests/SettingsFileTests.swift">Tests/PaperEditorTests/SettingsFileTests.swift</a></li><li><strong>E16:</strong> <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/LICENSE">LICENSE</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEditor/Elk/LICENSE-elkjs.md">Sources/PaperEditor/Elk/LICENSE-elkjs.md</a>, <a href="https://github.com/heyadam/tango/blob/ebf0582569e7eac27b68c791cd7afc5ef7cb35f5/Sources/PaperEngine/Catalogs/LICENSE-lucide.txt">Sources/PaperEngine/Catalogs/LICENSE-lucide.txt</a></li><li><strong>M1:</strong> <a href="https://api.github.com/repos/heyadam/tango">Anonymous repository metadata</a>.</li><li><strong>M2:</strong> <a href="https://github.com/heyadam/tango/releases">Published releases</a>.</li><li><strong>M3:</strong> <a href="https://github.com/heyadam/tango/actions">Workflow runs</a>. Dynamic metadata is a retrieval-time observation, not pinned source evidence.</li></ul><p>---</p><p><strong>Attribution:</strong> Adam Presson / heyadam/tango, MIT; component exceptions noted above.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Origami Studio</td><td>Patch-driven interaction design; Tango offers inspectable Swift and app agent tools.</td></tr><tr><td>Penpot</td><td>Browser collaboration rather than Tango’s native runtime/device focus.</td></tr><tr><td>Rive</td><td>Shipping animation runtimes rather than whole-interface native prototyping.</td></tr><tr><td>Verification</td><td>Category comparison only; no hands-on benchmarks.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a desktop application, not a containerized web service. The source declares macOS/iOS 27, Swift tools 6.4 and Xcode 27 plus Metal Toolchain/XcodeGen; the Claude sign-in sidecar additionally needs Node.js 18+. Platform requirements are quoted from this revision, not independently certified. The README warns that its iPhone simulator workflow requires iOS 27.2 rather than older 27.0 simulators. [E1, E2]</p><p>Evaluate first with disposable documents, MCP disabled unless needed, no sensitive content sent to providers, and separately reviewed extensions. Verify the release signature/notarization and update feed before installation. A build from source must account for Sparkle, the Node dependency install, bundled JavaScript and asset licenses—not just the apparently dependency-light Swift package. [E12]</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A substantial prototype editor with thoughtful model/engine/host separation and explicit key/network boundaries. Evaluate on a compatible Mac; local MCP authority, network-active documents, platform requirements and incomplete global resource/recovery guarantees rule out an unqualified production recommendation.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/heyadam/tango">heyadam/tango</a> · MIT; component exceptions</span>
+    <span><a href="tango.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

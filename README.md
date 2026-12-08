@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [tango.md](reviews/tango.md) [page](reviews/tango.html) | [heyadam/tango](https://github.com/heyadam/tango) | MIT + component exceptions | ⚠️ Interesting | Native patch-graph prototyping with AI and iPhone playback; strong architecture, qualified local authority, resource and recovery boundaries. Static review. |
 | [projectmalum.md](reviews/projectmalum.md) [page](reviews/projectmalum.html) | [Cam396/ProjectMalum](https://github.com/Cam396/ProjectMalum) | MIT + component exceptions | 📚 Study | Experimental macOS-on-Pi port; incomplete Metal loading, GPU isolation and recovery, with qualified hardware claims. Static review. |
 | [tstt.md](reviews/tstt.md) [page](reviews/tstt.html) | [spelabs-ai/tstt](https://github.com/spelabs-ai/tstt) | MIT; models CC-BY-4.0 | ⚠️ Interesting | Lean C99/WASM English ASR; new chunking correctness gaps, qualified benchmarks and local queue/authority limits. Static review. |
 | [edge-search.md](reviews/edge-search.md) [page](reviews/edge-search.html) | [renruyi/edge-search](https://github.com/renruyi/edge-search) | MIT | ⚠️ Interesting | Multi-backend edge search; promising R2 design, qualified benchmarks and CDN/auth/GC/cache boundaries. Static review. |
