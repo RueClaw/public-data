@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [qgis2threejs.md](reviews/qgis2threejs.md) [page](reviews/qgis2threejs.html) | [minorua/Qgis2threejs](https://github.com/minorua/Qgis2threejs) | GPL-family + MIT/Apache components | ⚠️ Interesting | QGIS 4 terrain/web exporter; HTML/data trust boundaries, coordinate limits, unbounded queues and non-atomic recovery. Static review. |
 | [gods-eye-view.md](reviews/gods-eye-view.md) [page](reviews/gods-eye-view.html) | [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) | MIT source; separate data terms | ⚠️ Interesting | JavaScript/Cesium spatial globe; no Rust rewrite found, qualified privacy, spending, recovery and data-license boundaries. Static review. |
 | [archlang.md](reviews/archlang.md) [page](reviews/archlang.html) | [ChanMeng666/archlang](https://github.com/ChanMeng666/archlang) | MIT | ⚠️ Interesting | Floor-plan DSL/compiler with geometric agent feedback; qualified cache, resource, privacy and recovery boundaries. Static review. |
 | [violetto-by-degrees.md](reviews/violetto-by-degrees.md) [page](reviews/violetto-by-degrees.html) | [sadasant/violetto-by-degrees](https://github.com/sadasant/violetto-by-degrees) | MIT + third-party terms | 📚 Study | Progressive browser weight exhibit; exact-mask evidence, substantial memory and narrow early answers. |

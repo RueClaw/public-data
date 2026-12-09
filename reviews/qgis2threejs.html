@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qgis2threejs — Review</title>
+<meta name="description" content="QGIS terrain and vector layers become interactive three.js scenes and web exports.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / qgis2threejs</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">minorua/Qgis2threejs · reviewed 2026-12-09</div>
+    <h1>Qgis2threejs</h1>
+    <p class="one-liner">QGIS terrain and vector layers become interactive three.js scenes and web exports.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">GPL-family plugin · MIT runtime · third-party terms</span>
+      <span class="chip">Python · QGIS 4 · TypeScript · three.js</span>
+      <span class="chip"><a href="https://github.com/minorua/Qgis2threejs">minorua/Qgis2threejs ↗</a></span>
+
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">649</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">105</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>QGIS 4, not old tutorial compatibility</h3><p>This revision declares QGIS 4.0–4.99 and plugin 3.3. PyQt5/WebKit and Potree support were removed; the older maintenance branch was not reviewed.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>A portable scene is a data disclosure</h3><p>Geometry, elevations, imagery and optionally attributes travel to the browser. Origin shifting is not anonymization, and attribute values reach an HTML sink without an established escaping boundary.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Terrain LOD helps; budgets still matter</h3><p>Pyramid terrain integrates 3d-tiles-renderer, but feature accumulation and an unbounded send queue remain. Settings and export files are written directly rather than transactionally.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Authoring</td><td>Python / QGIS 4 / PyQt6 / GDAL / NumPy</td></tr>
+<tr><td>Browser</td><td>three.js 0.184.0; 3d-tiles-renderer 0.5.0</td></tr>
+<tr><td>Additional libraries</td><td>tween.js 18.6.4, dat.gui 0.7.9, meshline 3.3.1, proj4 2.2.1</td></tr>
+<tr><td>Storage</td><td>JSON settings, HTML/JSON/binary/assets; no auth/database service</td></tr>
+<tr><td>Reviewed revision</td><td>922f1663e4767361fc98205d005ac63c8cfaa447</td></tr>
+<tr><td>Verification</td><td>Static only; no installation, source execution or live probes</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Terrain, geometry and export</h4><p>Simple, tiled and pyramid DEMs combine with styled vectors, labels and narrative animation. <a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/core/export/export.py">The exporter</a> writes scene data, copies libraries/assets and produces HTML; image/glTF exports use the viewer bridge.</p><p>Binary chunks support optional zlib compression. Compression does not bound decoded memory, and glTF is not a lossless GIS-project interchange.</p><h4>Coordinate constraints</h4><p><a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/core/mapto3d.py">MapTo3D</a> shifts the origin and scales Z in a Cartesian scene. Choose an appropriate projected CRS and reconcile vertical units/datums. Scene metadata retains origin and extent; geographic privacy is not provided by a shifted display.</p><p><a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/core/geometry.py">Geometry conversion</a> uses object-dependent Z/M handling and Earcut tessellation; a centroid-Z path uses the first vertex. Validate special/invalid geometry, clipping and NoData on representative datasets.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Authoring to browser</h4><p>Plugin actions and processing → ExportSettings → controller/task manager → DEM/vector builders → scene/layer/block data → three.js. Vector data is accumulated before 500-feature block transport. <a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/gui/webview/sendqueue.py">SendQueue</a> is acknowledged but unbounded; <a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/core/controller/controller.py#L270-L299">controller exceptions</a> can log without finalizing the task in that catch path.</p><h4>HTML and local IPC trust</h4><p><a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/web/src/gui.ts#L225-L232">Attribute rows</a> concatenate names/values into innerHTML. Template title/header/footer/narration substitution has no escaping pass at the export boundary. Treat project content as trusted or sanitize it before hosting; no exploit was executed.</p><p><a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/gui/ipc/websocketserver.py">Preview WebSocketServer</a> binds loopback and confines static paths, but its handshake has no Origin allowlist or per-session token; frame/header buffers have no explicit size ceiling. This is a local-client/hostile-origin risk, subject to browser restrictions—not a demonstrated host compromise or an exported-site backend.</p><h4>Budgets and recovery</h4><p>A 4096×4096 float32 DEM is 64 MiB before meshes/copies; an RGBA texture at that size adds 64 MiB before mipmaps. LOD/cache machinery helps, but no measured browser performance envelope was verified. <a href="https://github.com/minorua/Qgis2threejs/blob/922f1663e4767361fc98205d005ac63c8cfaa447/core/exportsettings.py#L224-L245">Settings writes</a> and web exports are non-transactional: use fresh output directories, backups and atomic deployment swaps.</p><h4>Evidence and license</h4><p>CLI/GUI fixtures and benchmark scripts exist; no GitHub Actions workflows were found at this SHA. Missing expected images/settings fixtures and manual test modes limit automation confidence. No product tests ran. Metadata observed 2026-12-09 reported 649 stars/105 forks; latest release v3.3 was published 2026-10-14. Popularity is not safety evidence.</p><p>Root GPLv3/package GPL-3.0-or-later, inspected Python GPL-2.0-or-later, browser MIT, and vendored MIT/Apache-2.0 terms require component-aware handling. Preserve notices; independently obtain redistribution rights for maps, models and imagery. The full Markdown review contains exact-source references and scope qualifications.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Alternative</td><td>Best fit</td><td>Tradeoff</td></tr><tr><td>QGIS native 3D</td><td>Desktop GIS exploration</td><td>Not the same portable browser package</td></tr><tr><td>qgis2web</td><td>2D Leaflet/OpenLayers maps</td><td>Not terrain/mesh authoring</td></tr><tr><td>CesiumJS</td><td>Globe/streaming applications</td><td>More application and data-pipeline work</td></tr><tr><td>Potree</td><td>Large point clouds</td><td>Specialized workflow; removed from this plugin branch</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Use a matching QGIS 4 environment and distinguish release bundles from source builds. Host the entire output over HTTP(S) on a dedicated static origin; the localhost helper is not a production server.</p><p>Inspect exported fields, imagery, geometry, URLs and custom HTML. Remote models/assets may contact external hosts or fail CORS; never publish credential-bearing URLs. Keep notices and data permissions, establish byte/geometry budgets, and test target browsers. No installation or hosted service was used for this review.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Strong curated desktop-to-web cartography, not a hardened arbitrary-data publishing service. QGIS 4 compatibility, HTML trust boundaries, export disclosure and resource/recovery limits need deliberate handling. Static review only; tests and benchmarks were not run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/minorua/Qgis2threejs">minorua/Qgis2threejs</a> · GPL-family plugin · MIT runtime · third-party terms</span>
+    <span><a href="qgis2threejs.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
