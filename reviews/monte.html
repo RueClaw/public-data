@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte — Review</title>
+<meta name="description" content="Microstructure research and execution engineering—not a proven wealth-growth strategy.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / monte</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">monad-xyz/monte · reviewed 2026-12-09</div>
+    <h1>Monte</h1>
+    <p class="one-liner">Microstructure research and execution engineering—not a proven wealth-growth strategy.</p>
+    <div class="verdict-pill">⚠️ Interesting · paper-only evaluation</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">Rust · Python · Avro · NATS</span>
+      <span class="chip"><a href="https://github.com/monad-xyz/monte">monad-xyz/monte ↗</a></span>
+      <span class="chip"><a href="https://www.monte.trade/">Project docs ↗</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">121</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">37</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A real simulator, not a profit guarantee</h3><p>Level queues remain estimates and recorded markets do not react to hypothetical orders. Fees are wired into the standard harness; gas support is opt-in and narrowly scoped.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Research integrity matters more than demo PnL</h3><p>The project warns against using synthetic fixtures for alpha research. Boundary-label guards exist, but robust untouched forward evaluation and realistic cost stress are still required.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Live controls are authority, not harmless dashboards</h3><p>Shadow mode generates no fills. Live pre-checks can cancel real orders, zero drawdown thresholds disable protection, and restart resets the PnL reference.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Runtime</td><td>Rust 1.95, edition 2024; shared replay/live engines</td></tr><tr><td>Research</td><td>Python 3.10+; optional scientific packages</td></tr><tr><td>Data</td><td>Avro/Zstandard, NATS, PostgreSQL catalog</td></tr><tr><td>Revision</td><td>7061f36da8a496addadcd2304dc55b6f1d4002da</td></tr><tr><td>Verification</td><td>Static inspection only; source tests not run</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>1. Simulation is substantive, but “queue-accurate” needs qualification</h4>
+<p>Order-by-order sources attach simulated orders behind named real orders. Level feeds instead estimate quantity ahead; unidentified cancellations are apportioned using <code>(ahead / level)^k</code>, default <code>k=2</code>. The implementation also recognizes recent joining sizes within 1%, accounts for book-before-trade timing, and uses venue-specific heuristics. These are useful explicit models, not observations of hidden queue position. [E2, E3]</p>
+<p>Crossing orders consume visible depth at resting prices; already-consumed liquidity is tracked, and trade-through fills share a quantity budget. This is considerably better than filling every touched limit in a candle backtest. But historical market data does not react to the hypothetical strategy: endogenous impact, competitors adapting, hidden liquidity and an altered future book are not established by replay. Size/capacity and adverse-selection stress tests remain mandatory. [E3]</p>
+<p>A particularly consequential heuristic exempts Lighter orders already canceling/modifying from certain book-crossing fills. Documentation motivates it with a 2026-11-25 MON observation. That is a source-reported calibration example, not independent validation across dates, products and account types. Refit queue/latency assumptions only on calibration data, then lock them for evaluation. [E3]</p>
+<h4>2. Fees exist; complete trading economics are not proven</h4>
+<p>The standard simulation spec resolves maker/taker defaults by venue, with explicit overrides. The lower-level simulator constructor starts with zero fees, so a custom harness must wire fees itself. The defaults are dated assumptions: Lighter selects Premium rates despite a zero-fee but delayed Standard tier; Coinbase includes a comment that its own fee page could not be read. Match the actual market, account tier and permission constraints rather than silently accepting defaults. [E4]</p>
+<p>Gas support is narrower than generic “on-chain cost modeling”: the checked resolver accepts configured gas entries only for KURU2 direct order entry. It uses call limits and specified/default gas prices, with MON valued at an ending mark or a fixed price. No gas entry means no such charge. The fill-model page even retains an introductory “no gas” statement while its later section describes opt-in gas; implementation is the better guide here. [E4]</p>
+<p>Visible-depth execution models spread/depth slippage, not a universal realistic slippage guarantee. No funding, borrow-interest or liquidation engine was identified in the inspected simulator/runtime-summary scope. Treat these costs and solvency constraints as unverified/externally required for derivatives, not as zero. Include cancel/replace costs where applicable, conversion, final liquidation of residual inventory and infrastructure costs in a net-return ledger.</p>
+<h4>3. The research guidance is good; the demo is not investment evidence</h4>
+<p>The project explicitly warns that bundled CEX/perp-DEX fixtures are synthetic CI data and must not be used to select features or estimate predictive power. Its research guidance calls for chronological splits, an embargo at least as long as the target horizon, multiple days, independent-window counts, sign stability and incremental lift over baselines. Those are sound starting principles; 100,000 overlapping rows or a few days still do not establish independent evidence across market regimes. [E5]</p>
+<p>The quickstart uses a roughly 15-minute training window and subsequent 15-minute test, 2-second labels, and 400 ms submit/cancel latency. It prints <strong>in-sample</strong> R² and an out-of-sample simulation comparison, not an audited live return series. Importantly, static inspection did <strong>not</strong> substantiate a simplistic boundary-leak allegation: <code>LookaheadNode::instantiate</code> refuses time targets at or beyond sampling end, and fitting discards missing targets. Although train-end equals test-start, retained training labels are bounded before the test. The test warmup precedes trading and is not by itself future leakage. [E5, E6]</p>
+<p>The remaining risks are methodological: repeated tuning against the same test window, feature selection on evaluation data, stale/cross-venue clock alignment, missing data and synthetic-fixture generalization. The reviewed example does not supply nested walk-forward selection, multiple-testing adjustment, robust confidence intervals, capacity analysis or independently audited live performance. Good engine parity reduces implementation drift; it cannot create statistical edge.</p>
+<h4>4. Timing controls are valuable and easy to misuse</h4>
+<p>Submit/cancel latency defaults can be zero; documentation correctly calls that an optimistic smoke test. Negative fill-notification offsets and venue-clock replay intentionally let the simulator process ahead of public strategy observations. The configuration validates request latency against that lookahead, while strategy signals remain on the public cursor. Do not call every internal lookahead leakage, but do audit clock provenance and delayed response assumptions. [E6]</p>
+<p>Venue-time/negative-offset modes can load an entire run into memory, and the documented run-end receive cutoff can miss late-arriving final fills. Separately, live proposed on-chain blocks differ from finalized historical replay. Neither runtime parity nor deterministic replay eliminates these data/timing differences. [E6, E7]</p>
+<h4>5. Risk controls exist, but are not an independent kill switch</h4>
+<p>Strategy state includes reduction/stopped modes, invalid-mark handling and drawdown thresholds; fills are marked before actors run again. Position checks and actor inventory limits provide useful controls. However, zero drawdown thresholds disable those protections, and missing thresholds resolve to zero. PnL/high-water tracking begins anew at launch; UI changes are in-memory unless saved to configuration. A restart is not a persistent daily/account loss budget. [E8]</p>
+<p>A stopped strategy and graceful cancellation are not guaranteed account flattening. Network failure, killed processes or an unavailable venue can leave orders exposed. Require an independent reconciliation/loss-limit process, exchange-side controls where supported, stale-feed and outage drills, and a tested manual recovery path before considering live funds. Do not infer a hard maximum monetary loss from a software threshold. [E7, E8]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Live authority is real, including “pre-checks”</h4>
+<p>Live mode defaults to Stopped, and the operator normally enables Normal through LiveViewer; an initial-mode flag can override that default. Shadow mode uses local acknowledgments and <strong>never creates fills</strong>, so it tests plumbing and decision behavior, not paper PnL or execution quality. Crucially, the documented live zero-message pre-check still loads secrets, locks the account, cancels resting orders and reads positions. It is not a harmless read-only validation. None of these live paths were invoked in this review. [E7]</p>
+<p>LiveViewer defaults to loopback and supports read-only mode. Its HTTP handler applies origin checks and forwards <code>/strategy-control</code> commands, including mode/risk changes. The inspected handler has no independent user login/token gate, and missing Origin is accepted. Origin policy is not authentication: keep the viewer private, use read-only for observers and protect write access and NATS subjects with authenticated network/service boundaries. A public reverse proxy would change the trust boundary materially. [E9]</p>
+<h4>Key custody is local, not low authority</h4>
+<p><code>strategy_key.rs</code> reads a named environment variable into a string. Documentation recommends per-strategy secrets files with restrictive permissions and venue-specific keys; that is hygiene, not hardware isolation or a guarantee that keys cannot be extracted by a compromised process. Direct-chain keys and exchange API credentials have different scopes; on-chain account/relay delegation can separate trading from funds, but permissions must be checked at the venue. Use restricted trading-only permissions, no withdrawals where supported, isolated accounts, bounded capital and audited key handling before any later live decision. No key material was accessed for this review. [E7, E10]</p>
+<h4>Recovery is better than “restart and assume flat,” not exactly-once finance</h4>
+<p>The shared startup policy cancels resting orders, re-reads the account and refuses persistent leftovers after up to three rounds. Position initialization reads real balances/positions, with a required spot baseline. Wallet/account locks are filesystem/process locks: they do not prove cross-host exclusivity against another machine or external trader. Some market-visibility limits are explicitly documented for KURU2. [E10]</p>
+<p>Per-run logs and post-trade files improve auditability; the checked log writer flushes buffered data to the OS, not an explicitly fsynced transactional ledger. Telemetry can drop newest queued messages rather than stall trading. Do not equate dashboard state, CSV output or local locks with persistent, exactly-once accounting. The inspected startup recovery and adapter machinery are positive engineering, but continuous independent broker/exchange reconciliation and restart-spanning risk accounting were not established by this review. [E10, E11]</p><h4>Maturity and verification</h4><p>Anonymous GitHub metadata retrieved on 2026-12-09 reported 121 stars, 37 forks, 23 open items (GitHub count includes pull requests), last push <code>2026-12-09T08:00:26Z</code>, and no releases returned by the releases API. Package/workspace versions are 0.1.0. An open issue reports last-ULP macOS differences in a signal-sampling test: deterministic expectations still have platform qualifications. These are snapshots, not guarantees of quality. [E12]</p>
+<p>The pinned commit’s public checks reported success for Rust clippy/profiling/doctests, Rust and Python tests, Python/JS/repository invariants, RustSec advisories and Socket Security. Workflow definitions and tests were inspected; <strong>none were run independently here</strong>. Passing those checks verifies reported software gates, not live exchange behavior, operational security or profitable returns. Review scope was targeted, not an exhaustive adapter audit or penetration test. [E12]</p><h4>Pinned evidence</h4><p>All implementation links below use the exact reviewed revision, not moving <code>main</code>.</p>
+<p>- <strong>E1:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/README.md">README.md</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/Cargo.toml">Cargo.toml</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/pyproject.toml">pyproject.toml</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/LICENSE">LICENSE</a><br>- <strong>E2:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/simulator/src/simulator/level_queue.rs">crates/simulator/src/simulator/level_queue.rs</a><br>- <strong>E3:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/simulator/src/simulator.rs">crates/simulator/src/simulator.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/simulator/src/simulator/level_venue.rs">crates/simulator/src/simulator/level_venue.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/concepts/simulator-fill-model/level-venues.md">docs/concepts/simulator-fill-model/level-venues.md</a><br>- <strong>E4:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/venues/src/fees.rs">crates/venues/src/fees.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/strategy_simulation/spec.rs">crates/runtime/src/strategy_simulation/spec.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/strategy_simulation/gas.rs">crates/runtime/src/strategy_simulation/gas.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/simulator/src/config.rs">crates/simulator/src/config.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/concepts/simulator-fill-model/README.md">docs/concepts/simulator-fill-model/README.md</a><br>- <strong>E5:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/core-workflow/signal-research-best-practices.md">docs/core-workflow/signal-research-best-practices.md</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/examples/local_quickstart.py">examples/local_quickstart.py</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/quickstart.md">docs/quickstart.md</a><br>- <strong>E6:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/signal_sampling/src/lookaheads.rs">crates/signal_sampling/src/lookaheads.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/signal_sampling/src/process.rs">crates/signal_sampling/src/process.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/strategy_simulation/lookahead.rs">crates/runtime/src/strategy_simulation/lookahead.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/concepts/execution-and-simulator-semantics.md">docs/concepts/execution-and-simulator-semantics.md</a><br>- <strong>E7:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/operations/live-strategies.md">docs/operations/live-strategies.md</a><br>- <strong>E8:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/strategy/src/state.rs">crates/strategy/src/state.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/strategy/src/runtime.rs">crates/strategy/src/runtime.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/strategy/src/engine.rs">crates/strategy/src/engine.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/concepts/strategies/README.md">docs/concepts/strategies/README.md</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/architecture/prod-strategy-architecture.md">docs/architecture/prod-strategy-architecture.md</a><br>- <strong>E9:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/live_viewer/src/http.rs">crates/live_viewer/src/http.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/live_viewer/src/config.rs">crates/live_viewer/src/config.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/bot/strategy_control.rs">crates/runtime/src/bot/strategy_control.rs</a><br>- <strong>E10:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/venues/src/strategy_key.rs">crates/venues/src/strategy_key.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/venues/src/resting_at_startup.rs">crates/venues/src/resting_at_startup.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/venue_position.rs">crates/runtime/src/venue_position.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/wallet_lock.rs">crates/runtime/src/wallet_lock.rs</a><br>- <strong>E11:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/bot/strategy_control/log_file.rs">crates/runtime/src/bot/strategy_control/log_file.rs</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/crates/runtime/src/bot/strategy_control.rs">crates/runtime/src/bot/strategy_control.rs</a><br>- <strong>E12:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/.github/workflows/tests.yml">.github/workflows/tests.yml</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/.github/workflows/advisories.yml">.github/workflows/advisories.yml</a><br>- <strong>E13:</strong> <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/operations/production-setup.md">docs/operations/production-setup.md</a>; <a href="https://github.com/monad-xyz/monte/blob/7061f36da8a496addadcd2304dc55b6f1d4002da/docs/venues/market-data/databento.md">docs/venues/market-data/databento.md</a><br>- <strong>Public metadata:</strong> <a href="https://api.github.com/repos/monad-xyz/monte">repository API</a>, <a href="https://github.com/monad-xyz/monte/releases">releases</a>, <a href="https://github.com/monad-xyz/monte/commit/7061f36da8a496addadcd2304dc55b6f1d4002da/checks">pinned checks</a>, <a href="https://github.com/monad-xyz/monte/issues/691">issue #691</a>.</p>
+<p>---</p>
+<p><strong>Attribution:</strong> Monad / monad-xyz contributors, <a href="https://github.com/monad-xyz/monte">monad-xyz/monte</a>, Apache-2.0. This review is independent analysis, not an endorsement, return promise or financial advice.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>hftbacktest</td><td>Investigate for focused queue/latency replay; not newly audited here.</td></tr><tr><td>NautilusTrader</td><td>Investigate for broader event-driven trading and adapters; not newly audited here.</td></tr><tr><td>Simple baseline</td><td>Independent accounting and chronological baselines help expose complexity without incremental edge.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>There is no source-license fee and the bundled local workflow needs no account, database or paid data. That does not make credible research or production free. Expect CPU/RAM for replay and builds, retained raw archives, backup/storage/egress, recording hosts and monitoring. Optional scientific Python packages and the dashboard add dependency surfaces. Venue-time whole-run buffering particularly deserves memory sizing. [E1, E6]</p>
+<p>Real-history coverage can require recording time, third-party data or chain backfill; Databento data has separate licensing/subscription considerations. Production may add RPC, low-latency placement, gas and exchange fees. The setup guide mentions an approximate $30/month server-auction example, explicitly subject to changing prices; this review did not verify that price and it is <strong>not</strong> an all-in budget. Data retention/redistribution rights and venue eligibility must be reviewed separately. No service purchase is recommended or authorized by this review. [E13]</p><h4>Paper-only next step</h4><p>1. Freeze the reviewed revision, instrument/venue scope, target horizon, baseline, fee tier and acceptance criteria in a written experiment specification. Keep keys absent and order-entry networking unavailable. The quickstart can later demonstrate plumbing in an approved sandbox; its PnL must not count as evidence.<br>2. Obtain permissioned real chronological data spanning multiple regimes. Record provenance, gaps and receive/venue clock quality. Use train → validation → untouched test, purge label overlap and embargo each split; fit all normalization, feature selection and queue calibration only upstream of the test.<br>3. Compare a no-trade baseline and simple midpoint/imbalance baseline against the frozen strategy. Report independent windows, turnover, drawdown, inventory, executable liquidation cost and net PnL after all applicable fees/funding/borrow/gas. Stress latency tails, queue conservatism, smaller fill rates, outages and size. Reject benefits that disappear under modest adverse assumptions.<br>4. Only after a separate authorization, consider a credential-free live-feed observer/shadow check for signal parity. Because Monte shadow mode has no fills, use a separately validated paper-fill/replay evaluation for economics. Do not cross into live pre-checks, accounts, keys or capital merely to complete a tutorial.</p>
+<p><strong>Go/no-go now:</strong> worthwhile for an offline quant-engineering evaluation; <strong>no-go for treating it as a proven wealth-growth bot or funding it based on the demo</strong>.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting · paper-only evaluation</div>
+      <p>Strong queue, timing and startup-recovery engineering warrants offline study. Synthetic fixtures, short examples and passing CI do not establish profitable edge. Keep credentials and funds out until independent economic and operational validation.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/monad-xyz/monte">monad-xyz/monte</a> · Apache-2.0</span>
+    <span><a href="monte.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
