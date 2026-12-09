@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [archlang.md](reviews/archlang.md) [page](reviews/archlang.html) | [ChanMeng666/archlang](https://github.com/ChanMeng666/archlang) | MIT | ⚠️ Interesting | Floor-plan DSL/compiler with geometric agent feedback; qualified cache, resource, privacy and recovery boundaries. Static review. |
 | [hono.md](reviews/hono.md) [page](reviews/hono.html) | [honojs/hono](https://github.com/honojs/hono) | MIT | ✅ Deploy candidate | Fetch-first TypeScript HTTP framework; v5 migration, recent advisories, explicit security and application-owned cancellation/recovery. Static review. |
 | [tango.md](reviews/tango.md) [page](reviews/tango.html) | [heyadam/tango](https://github.com/heyadam/tango) | MIT + component exceptions | ⚠️ Interesting | Native patch-graph prototyping with AI and iPhone playback; strong architecture, qualified local authority, resource and recovery boundaries. Static review. |
 | [projectmalum.md](reviews/projectmalum.md) [page](reviews/projectmalum.html) | [Cam396/ProjectMalum](https://github.com/Cam396/ProjectMalum) | MIT + component exceptions | 📚 Study | Experimental macOS-on-Pi port; incomplete Metal loading, GPU isolation and recovery, with qualified hardware claims. Static review. |

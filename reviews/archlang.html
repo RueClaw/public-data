@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchLang — Review</title>
+<meta name="description" content="Floor plans as code: a compiler and geometric feedback loop for people and agents.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / archlang</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">ChanMeng666/archlang · reviewed 2026-12-09</div>
+    <h1>ArchLang</h1>
+    <p class="one-liner">Floor plans as code: a compiler and geometric feedback loop for people and agents.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">TypeScript · Node/browser · MCP</span>
+      <span class="chip"><a href="https://github.com/ChanMeng666/archlang">ChanMeng666/archlang ↗</a></span>
+
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">354</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">35</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>A real floor-plan compiler</h3><p>Parse, link, resolve and render produce geometry plus structured diagnostics. Not an image model, software-architecture diagram language or BIM.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Determinism needs disciplined integration</h3><p>World identity keys do not fingerprint changing imports. Cached results return by reference: invalidate on environment changes and avoid mutating results.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Local differs from hosted</h3><p>Hosted MCP receives source; sharing encodes or stores plans. Budgets and tests do not certify memory ceilings, durable saves or building safety.</p></div></div>
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Technology and boundary</td></tr>
+<tr><td>Compiler</td><td>TypeScript lexer/parser, import linker, resolved IR, scene builder, SVG backend</td></tr>
+<tr><td>Environment</td><td>Injectable World for import reads and clock; default has no readable modules</td></tr>
+<tr><td>Exports</td><td>Backend-neutral scene; optional PDFKit, native resvg and CJK font package</td></tr>
+<tr><td>Agent interfaces</td><td>CLI/shared MCP tool definitions; local stdio or stateless Cloudflare HTTP</td></tr>
+<tr><td>Browser</td><td>Playground compile worker, localStorage, optional hosted sharing; separate web component/3D packages</td></tr>
+<tr><td>Tests/build</td><td>Vitest, fast-check, Playwright, TypeScript, Biome, tsup; npm lockfile</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>A real compilation pipeline</h4>
+<p>The public compile entry memoizes a shared parse → link → resolve → render pipeline. A backend-neutral scene separates geometry from output formatting, with registry-based element definitions. Structured diagnostics/source spans support repair loops; MCP calls compiler/analysis functions rather than replacing geometry with model guesses. These are concrete advantages. Universal byte identity was not independently tested and should be interpreted at pinned versions/options/environment. [E3, E4]</p>
+<h4>Explicit environmental authority</h4>
+<p>World isolates environmental reads. The default cannot resolve imports; a virtual World uses an in-memory map. The Node adapter checks lexical and real paths against the configured import root and entry plan's own directory, permits only .arch imports, and checks a 1 MiB per-module cap before and after reading. This is useful defense, not an OS sandbox: the plan directory remains an additional root, plugins are trusted JavaScript callbacks, and separate realpath/stat/read operations are not race-proof filesystem capabilities. Use an isolated read-only directory for hostile submissions. [E5]</p>
+<h4>Real resource budgets, incomplete service isolation</h4>
+<p>The evaluator has a 5,000,000-step meter; drawing has a 300,000-unit estimate across storeys. Selected regression sources exercise nested loops, branching recursion, growing strings and multiplied drawing costs. However, the core has no input-byte/request-rate cap, synchronous work blocks its calling thread, and the 64-entry compile cache is count-bounded rather than byte-bounded. Large source strings/results can retain substantial memory below those limits. Use process/worker isolation plus byte, concurrency and memory quotas. [E6, E7]</p>
+<p>The hosted adapter separately caps an argument at 64 KiB, a body at 256 KiB, and MCP requests at 600 per address per 60 seconds; SVG cache misses have a separate 3,000/minute limit. Configuration sets 5,000 ms CPU, while the limits module still calls source sizing interim. These are source/config observations, not measured deployment guarantees. Per-request CPU and per-address abuse guards do not cap total spending under distributed traffic. [E8]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture and correctness findings</h4><p><strong>Cache freshness is an integration footgun.</strong> The compile key includes World object identity, not hashes of current imported content or clock results. Reusing a mutable World after an import changes can return a previous result for unchanged entry text/options. Recreate the environment and invalidate caches when its contents change; do not infer filesystem freshness from a compile call. This is a static control-flow finding, not an executed reproducer. [E7]</p>
+<p><strong>Cached results are shared mutable objects.</strong> A hit returns the same CompileResult reference; the cache test explicitly asserts identity. Treat returned results/AST/scenes as immutable or clone before mutation, otherwise caller edits can contaminate subsequent hits. The key is constructed even with noCache set: that option avoids retained compile results, not all key allocation or all pipeline caching. [E7]</p>
+<p><strong>Safety claims must stay narrow.</strong> The README distinguishes advisory checks from area/reachability, and the separate extruded 3D preview has documented omissions. Regression suites support engineering confidence, not architectural certification. Browser SVG sanitization is defense in depth for compiler output: its helper explicitly does not inspect CSS/other attributes and is not a general hostile-SVG sanitizer. Do not reuse it as an arbitrary-upload security boundary. [E1, E9]</p>
+<h4>Security, privacy and authority</h4><p>- <strong>Local versus hosted matters:</strong> local compilation needs no model credential/account. Hosted MCP necessarily discloses submitted source to that service and infrastructure. Its public Worker uses wildcard CORS and stateless sessions, with rate controls rather than account authorization: an intentional public compiler API, not tenant isolation. Add auth/quotas for a private deployment. [E4, E8]
+- <strong>Telemetry is minimized, not absent:</strong> the hosted handler records allowlisted method/tool/outcome/diagnostic-code analytics. Configuration disables Workers observability because SVG paths contain plan payloads. Playground edit/action telemetry uses same-origin sendBeacon, honors DNT/GPC, and excludes plan text from inspected events. This does not verify live operator configuration or all infrastructure retention. [E8, E10]
+- <strong>Sharing discloses source:</strong> full links contain compressed, not encrypted, plans. Short links upload payloads to KV using content-derived IDs, with no TTL on the inspected write. SVG URLs also carry source and may be publicly cached. Do not treat these links as confidential or as controlled-retention backups. [E11]
+- <strong>Agent permissions remain external:</strong> source transformations/rendering are distinct from the surrounding agent's filesystem/process authority. Treat plans and upstream prompts as data, not permission for extra execution/network access. [E4, E5]</p>
+<h4>Persistence and recovery</h4><p>The core has no durable job queue/transactional project database: process caches are ephemeral and source files are the durable asset. Playground localStorage helpers swallow quota/disabled-storage failures so editing continues; graceful UI degradation is not an assured save. Export source and version it. [E7, E12]</p>
+<p>CLI writeBack rechecks an expected source hash and can create a .bak before overwrite. But writeOutput uses direct writeFileSync, not temp-file plus atomic rename; crashes/concurrent writers still require external backups. Hosted short-link allocation uses read-then-write KV, with an explicitly documented eventually consistent prefix-collision race, not a strongly transactional immutable store. No recovery/durability behavior was exercised. [E12, E11]</p>
+<h4>Maturity and evidence</h4><p>Anonymous metadata on 2026-12-09 reported <strong>354 stars, 35 forks, 16 open issues/PRs</strong>, last push <strong>2026-12-09T04:58:32Z</strong>. The newest returned release was <strong>v1.72.1</strong>, published <strong>2026-12-07T12:54:47Z</strong>. These indicate activity, not safety. Governance names a single lead maintainer; the README acknowledges AI-assisted development. [E1, E13]</p>
+<p>There are <strong>614 .test.ts files under root test/</strong>, plus workspace suites. Inspected cases cover cache eviction, evaluation budgets and drawing estimates. Vitest wires workspace tests/fast-check; coverage is intentionally report-only without thresholds. CI includes Node/Windows legs, E2E, drift checks and path/proven-tree skip logic: green aggregate status is not evidence every test ran on every event. [E6, E7, E14]</p>
+<p>The anonymous Actions API for this exact SHA returned completed/success CI, CodeQL, Plugin validate and Deploy workflows. Individual jobs/logs were not exhaustively inspected. Release configuration uses OIDC and npm --provenance, evidence of a configured supply-chain mechanism rather than independent verification of a published tarball. [E14, E15]</p><p>Reviewed SHA: 0fe726931b69e2505046202c4b1a41aa79ca65dc. <a href="archlang.md#evidence">Pinned citations E1–E16</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Need</td><td>ArchLang</td><td>Alternative/category</td></tr>
+<tr><td>Diffable plans and agent diagnostics</td><td>Targeted geometry and feedback</td><td>Generic SVG scripting needs custom room semantics</td></tr>
+<tr><td>Manual interior layout</td><td>Text-first with preview</td><td>Sweet Home 3D offers a GUI-first workflow</td></tr>
+<tr><td>BIM/IFC building models</td><td>Explicitly out of scope</td><td>FreeCAD BIM or Bonsai/IfcOpenShell</td></tr>
+<tr><td>General programmable solids</td><td>Separate limited 3D preview</td><td>OpenSCAD targets solid modeling, not floor-plan semantics</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>For a future trial, pin versions/dependencies, separate plan input from credentials, supply a narrow World, isolate synchronous compilation, and enforce byte/memory/concurrency ceilings. Test import invalidation and output invariants before embedding. Start with local SVG; optional native PNG/PDF/fonts expand the dependency surface. Cloudflare hosting adds paid CPU configuration, rate bindings, analytics and potentially KV retention responsibilities; none were provisioned. Keep real building decisions under qualified human review.</p>
+<p>Anonymous public access and cited source paths were checked. This is a selective static review, not a complete audit of the compiler, dependencies, geometry algorithms or hosted infrastructure. No benchmark, exploit, visual output, crash-recovery or design-code compliance test was run. Public CI status is separate from reviewer execution. Next checks should cover import/cache invalidation, realistic memory ceilings, interrupted writes, target-CAD interoperability and professional evaluation of generated plans.</p>
+<p>The actual MIT license permits modification/commercial reuse with notice obligations and a warranty disclaimer. THIRD-PARTY-NOTICES includes adapted OpenPlan3D and ezdxf material under MIT notices; fonts and optional packages have their own applicable terms. No upstream code was extracted. [E16]</p>
+<p><strong>Attribution:</strong> Chan Meng / ChanMeng666/archlang, MIT and applicable third-party notices.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A substantial compiler worth a controlled local trial, not construction authority. Strong semantic feedback and regression infrastructure; cache freshness, resource isolation, sharing privacy and persistence need integration discipline. Static review only.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/ChanMeng666/archlang">ChanMeng666/archlang</a> · MIT</span>
+    <span><a href="archlang.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
