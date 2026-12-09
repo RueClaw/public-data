@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violetto by Degrees — Review</title>
+<meta name="description" content="Eight nested browser model downloads—not eight progressively reliable general assistants.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / violetto-by-degrees</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">sadasant/violetto-by-degrees · reviewed 2026-12-09</div>
+    <h1>Violetto by Degrees</h1>
+    <p class="one-liner">Eight nested browser model downloads—not eight progressively reliable general assistants.</p>
+    <div class="verdict-pill">📚 Study</div>
+    <div class="chips">
+      <span class="chip">MIT code · Apache-2.0 model · separate runtime/font terms</span>
+      <span class="chip">JavaScript · WebGL · WASM · OPFS</span>
+      <span class="chip"><a href="https://github.com/sadasant/violetto-by-degrees">sadasant/violetto-by-degrees ↗</a></span>
+      <span class="chip"><a href="violetto-by-degrees.md">full evidence review</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">0</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">0</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Bandwidth saved, not a tiny runtime</h3><p>The 65.8 MB first degree answers one tested question but assembles a 669.6 MB working image. Full bundles plus working storage total roughly 1.25 GB before overhead.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Exact references, narrow evidence</h3><p>Independent data checks matched all 533 reference digests. This verifies file consistency, not live inference or unseen accuracy; the research records failures and constant-answer bias.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Local generation has network metadata</h3><p>No prompt-upload path was found in the reviewed app. Bundle requests reveal degree selection; question-specific native trace requests can identify the selected canned question to the site host.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Frontend</td><td>Vanilla JavaScript and WebGL</td></tr><tr><td>Inference</td><td>wllama 4.0.0 / llama.cpp WASM, one CPU thread</td></tr><tr><td>Storage</td><td>Cache Storage bundles, OPFS file, Web Lock</td></tr><tr><td>Hosting</td><td>Static site plus pinned Hugging Face bank</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>What It Is</h4><p>
+The “quarry” represents compressed model packs as stones, adds them when verified downloads finish, and offers questions supported by each degree. Only the complete model permits arbitrary text. Listed answers are generated, not replayed: the inference result is checked against a digest of prompt IDs, output IDs and text, including termination. A separate prerecorded native activity trace is fetched after an exact answer to animate the quarry. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/README.md">[1]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/assemble.js">[4]</a></p><p>The central experimental result is non-monotonicity: downloading more weights can break an earlier answer. Consequently, the app keeps the cumulative bundles but executes a selected question with its original degree’s mask. This is a collection of tested paths through one model, not eight progressively better general chatbots. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/research/ladder/README.md">[5]</a></p><h4>Key Features</h4><p>
+### Real byte accounting, not an install-size illusion</p><p>Independent parsing of the committed catalogs found <strong>2,531 packs in 137 bundles</strong>, <strong>581,895,302 compressed bytes</strong>, <strong>669,623,744 bytes per working image</strong>, and <strong>533 questions</strong>. New-question counts are 1, 23, 56, 105, 177, 111, 30 and 30. This agrees with the README’s eight-degree table. Runtime, UI, trace downloads and HTTP overhead are additional. The first 65.8 MB buys one tested question, not general reasoning. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/README.md">[1]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/bank/index.json">[6]</a></p><h4>Exact replay is meaningful but narrow</h4><p>All <strong>533 committed question digests</strong> matched an independent recomputation from the committed trajectories and reference text. That proves internal agreement between these files, not that the model generated them correctly or that the references are mathematically sound. The browser additionally requires a normal stop and final token 151643 before accepting a digest. Free input has no reference digest and is not certified. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/bank/index.json">[6]</a></p><h4>Research records include failure rather than only a success reel</h4><p>The evidence documentation records zero successes on 800 discovery prompts for three sub-200 MB masks and zero on 200 held-out prompts for the selected finalist in an earlier experiment. The later ladder selects from a pool already answered by the full model and repeatedly uses that pool during development; its 533 displayed questions are not an untouched accuracy benchmark. The research documents constant-answer bias, browser/native rounding differences, broken joins, and corrections to initially wrong reference digests. These disclosures are a major strength. They do not establish generalized mathematical skills or a minimum model size. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/research/ladder/README.md">[5]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/evidence/README.md">[7]</a></p><h4>Tests, CI and Maturity</h4><p>
+The repository contains substantive checks rather than only screenshots. The data checker validates pack/stage correspondence, vocabulary mappings, trace lengths and reference digests. Load checks reject unsolicited runtime/weight/trace requests and enforce 299,500 decoded bytes for the static entry or 104,100 compressed bytes for the bundled preview, plus layout checks. Acceptance drives Chromium through all degrees, pause/resume, offline answers, free input, earlier-mask replay and display edge cases. Normal acceptance samples up to three questions per degree; <code>ALL=1</code> expands to the full question set. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/load-check.mjs">[8]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/browser-check.mjs">[12]</a></p><p>Anonymous GitHub metadata observed on 2026-12-09 reported <strong>0 stars, 0 forks, 0 open issues and no releases</strong>, with last push 2026-12-07. The reviewed commit is dated 2026-12-07 UTC. Public Actions metadata reported Checks and Pages success on this exact SHA; Acceptance success was observed on PR head <code>4cf21fd280975d6848b29c3a419a3e68bc88d141</code>, <strong>not independently rerun or established on the merge SHA</strong>. Popularity and workflow status are not safety certificates. [13]</p><p>Research logs describe broader browser tests, but phone simulator results are not real low-memory phone validation, and the documentation preserves unexplained false “fits” fields. Research scripts are historical artifacts with machine-specific paths and older pack assumptions, not a turnkey reproducible research environment. No dependencies were installed, no upstream tests were executed and no actual live inference, mobile compatibility, model authenticity or runtime vulnerabilities were independently tested. [5]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p>
+1. <strong>Catalog and consent:</strong> the UI reads the index/questions and inventory of cached bundle keys. A chosen question or “Continue” determines the missing hashes the worker is allowed to fetch; opening the page is designed not to load weights or the WASM runtime. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/load-check.mjs">[8]</a>
+2. <strong>Assembly:</strong> three concurrent download lanes within one assembly worker fetch groups from one pinned HTTPS release. Each new response is fully buffered, checked for SHA-256 and size, then cached. Members are gzip-decompressed into segment descriptors and scattered into a full, initially zeroed image. The worker writes OPFS in 4 MiB blocks and exits before inference. [4]
+3. <strong>Inference lifetime:</strong> a Web Lock protects the fixed working-file name. Lock acquisition times out after 1.5 seconds rather than waiting indefinitely for another live model. Changing degrees closes the previous model and recreates the mask; questions at the same loaded degree can reuse that model. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a>
+4. <strong>Generation and display:</strong> context is 1,024 tokens, batch/microbatch 64, deterministic sampling settings, and a 16-token or 384-token output ceiling. Display uses textContent rather than treating generated text as HTML. There are no model tools, shell actions, accounts or server-side answer generation in the reviewed application path. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a>
+5. <strong>Visualization:</strong> stone volume tracks compressed bytes. Live token IDs locate vocabulary rows; silver-band activity comes from native prerecorded traces fetched after exact matching. It is neither a live activation capture nor proof that a highlighted pack caused the answer. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/docs/quarry.md">[9]</a></p><h4>Correctness, Security, Privacy and Authority</h4><p>
+<strong>Good boundaries.</strong> New bundle downloads require membership in the per-operation consent list. Fetches omit credentials and referrers. Hashes and immutable release URLs resist accidental corruption and remote bundle replacement relative to the trusted index. Runtime preparation pins version 4.0.0 and verifies the extracted JS/WASM files against hard-coded hashes. Generated/user text is rendered as text. The model has no action authority beyond producing output. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/assemble.js">[4]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/prepare.py">[10]</a></p><p><strong>Trust still starts with the page.</strong> The index and script are served together; a compromised origin can change both hashes and code. Cache hits are reused without rehashing, so the scheme is not a defense against same-origin script tampering or corrupted cached entries. The assembly decoder trusts segment counts, offsets and decompressed data from the release rather than validating a hostile arbitrary format. Hash checks make the normal pinned distribution a narrower trust boundary, but do not make this a general untrusted-GGUF loader. [4]</p><p><strong>Privacy is local inference, not network invisibility.</strong> No prompt-upload path was found in the reviewed application modules. Hugging Face/CDN still sees IP addresses and requested bundles, revealing degree selection. Additionally, after an exact listed answer the site fetches <code>traces/&lt;question-id&gt;.u8</code>: that question-specific filename can reveal the selected canned question to the static host. Free answers have no such recording fetch. This distinction matters more than the broad phrase “runs locally.” No telemetry service or chat-history persistence was found in the reviewed path; third-party runtime internals were not independently audited. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/assemble.js">[4]</a></p><p><strong>Hardening priorities.</strong> Revalidate cached bytes when corruption is suspected; bounds-check descriptor expansion and output writes; cap incoming and decompressed data before allocating; provide an explicit cache-management interface; document the question-trace request leakage. Do not present these static concerns as demonstrated exploits.</p><h4>Resource Bounds, Persistence and Recovery</h4><p>
+- <strong>Download saving is not memory saving:</strong> even degree I allocates the full 669.6 MB Uint8Array and reserves a similarly sized temporary file. Concurrent compressed responses and decompressed members add transient memory; later WASM loading adds its own allocation needs. At full download, bundle bytes plus the temporary file alone total roughly <strong>1.25 GB</strong> of site storage before overhead/runtime. No independently measured peak RAM is available. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/assemble.js">[4]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/bank/index.json">[6]</a>
+- <strong>Some bounds are explicit:</strong> three download lanes, one active working model per origin, fixed context/output limits and a busy UI guard. Fetch/assembly/model loading do not have a global wall-clock budget; model-opening temporarily hides cancellation. The token-context rejection occurs after tokenization, so it is not a general input-byte allocation cap. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/assemble.js">[4]</a>
+- <strong>Resume is per complete bundle:</strong> successful cache writes survive pause/reload, subject to eviction. Interrupted fetches are not range-resumed; incomplete bundles are downloaded again. Pending Cache.put operations are drained before reporting pause, preventing a misleading immediate resume inventory. No automatic retry loop was found. [4]
+- <strong>Crash recovery is deliberately limited:</strong> reopening queues cleanup behind the Web Lock, removes an idle temporary image and marks an in-progress diagnostic interrupted. Diagnostic state stores degree/phase/outcome, not prompts. A reload is indistinguishable from a crash. Cache Storage is evictable, and the app is not an offline-installable PWA: an already open page can answer from saved weights, but a cold offline visit is not guaranteed. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/docs/degrees.md">[11]</a>
+- <strong>Origin coupling:</strong> bundle caches are path-namespaced, but working-file lock/name and diagnostic key are origin-wide. Separate deployments sharing one origin can therefore contend for the working image and diagnostic. A dedicated origin is simpler operationally. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/quarry.js">[2]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/inference.js">[3]</a></p><p>Exact reviewed revision: b8ded665003540e9a6b27d1c3abfb78f1daa1f48. Numbered citations resolve in the <a href="violetto-by-degrees.md">full Markdown evidence review</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Browser GGUF application</td><td>Use wllama directly without the quarry/research coupling.</td></tr><tr><td>General browser assistant</td><td>Investigate WebLLM and its WebGPU requirements.</td></tr><tr><td>Native local inference</td><td>llama.cpp trades browser-only delivery for installation.</td></tr><tr><td>Intervention research</td><td>NNsight offers PyTorch instrumentation, not byte-bank distribution.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <h4>Self-Hosting Notes</h4><p>
+The documented ordinary path is Python 3.10+ preparation followed by static hosting; preparation obtains only runtime assets unless bank reconstruction is explicitly requested. Production requires a secure context, browser storage support, Web Locks/OPFS and substantial quota/RAM. The bundle URL is hard-coded to the pinned Hugging Face release: hosting the HTML yourself does <strong>not</strong> make the model supply chain self-contained. A full mirror needs deliberate URL/index/runtime management and license preservation. The optional Bun preview server binds loopback and is a development convenience, not an authenticated production service. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/site/assemble.js">[4]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/prepare.py">[10]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/docs/degrees.md">[11]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/preview.py">[16]</a></p><p>Before treating it as a deployment candidate, independently run all 533 browser cases, test real constrained devices and eviction/recovery, verify cache corruption behavior, and measure actual peak RAM. For sensitive use, inspect all runtime/network behavior and eliminate or explicitly consent to question-identifying trace requests.</p><h4>Licenses and Dependencies</h4><p>
+The root MIT license credits Daniel Rodríguez. The repository separately ships Apache-2.0 model terms and a notice naming Paradigma’s checkpoint, mradermacher’s quantization, pinned upstream revisions, original model hash and lossless packaging changes. wllama and llama.cpp retain their MIT notices; Nothing You Could Do retains SIL OFL terms. Do not describe the entire distribution as MIT or discard model/font notices when repackaging. The upstream license chain was read from shipped notices, not independently legally verified against every upstream artifact. [14]</p><p>The browser has a small first-party dependency surface and no npm build requirement for the ordinary static path. Preparation still downloads trusted executable runtime files. CI installs pinned Playwright 1.62.1 without a lockfile; Actions are version-tagged rather than commit-pinned, and optional preview CI uses setup-bun without a Bun version shown. Research dependencies are explicitly versioned in a separate requirements file, but full environment reproducibility and transitive dependency safety were not established. <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/prepare.py">[10]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/tools/browser-check.mjs">[12]</a> <a href="https://github.com/sadasant/violetto-by-degrees/blob/b8ded665003540e9a6b27d1c3abfb78f1daa1f48/.github/workflows/checks.yml">[15]</a></p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Study</div>
+      <p>Study the exact-mask replay, download consent and candid negative evidence. Small downloads still require a full-sized working image, and early answers do not establish general skills. Static review only; no model execution or device testing.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/sadasant/violetto-by-degrees">sadasant/violetto-by-degrees</a> · MIT code · Apache-2.0 model · separate runtime/font terms</span>
+    <span><a href="violetto-by-degrees.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
