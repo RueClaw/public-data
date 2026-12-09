@@ -1,141 +1,126 @@
 # Multica (multica-ai/multica)
 
 **Repo:** <https://github.com/multica-ai/multica>
-**License:** Source-available Apache-2.0-derived license with hosted/embedded commercial restrictions. Treat as inspectable and self-hostable, not clean Apache-2.0.
-**Reviewed:** 2026-05-23
-**Stack:** Go, Chi, PostgreSQL 17 + pgvector, Redis, Next.js 16, React 19, TypeScript, pnpm/Turbo, Electron, Expo/React Native
-**What it is:** Multica is a managed-agent workspace that turns coding agents into assignable teammates: issues, comments, runtimes, skills, squads, autopilots, and local/cloud execution.
-
----
-
-## Update Notes
-
-Checked on 2026-05-23 against fd0fe1d (2026-05-22), after the prior April review at 287a9eb.
-
-Material changes since the prior review:
-
-- 883 commits landed after the April review.
-- The product expanded from web/backend/daemon/desktop into an iOS mobile client under apps/mobile/.
-- The agent surface grew from individual agents into squads, autopilots, richer issue metadata, parent/child issue protocols, and per-agent runtime controls such as thinking-level settings.
-- Cloud runtime fleet APIs, self-healing runtime deletion, runtime health, and usage/pricing surfaces are more developed.
-- CI is materially stronger: frontend build/typecheck/lint/test, backend build/migration/test, installer tests, release workflows, and desktop smoke packaging.
-- Security posture improved in code through workspace-scoped deletes/updates, private chat realtime authorization, attachment MIME/disposition hardening, and workspace-level environment redaction.
-- Dependency hygiene regressed or remains unresolved: pnpm audit --audit-level moderate reports 34 moderate and 16 high advisories in the current workspace dependency graph.
-
----
+**License:** Multica License (Apache-2.0 plus additional conditions); separate interim EE terms. Source-available, not standard Apache-2.0.
+**Reviewed:** 2026-12-09 (UTC)
+**Revision:** `54624f53617811b09e160ef6bfff1c1c306da91e` (main; committed 2026-12-08 UTC). Latest stable release observed: v0.14.2, `f496e547c504969b17d565783910449a5c1535f5`, published 2026-12-08 10:30:34 UTC.
+**Scope:** Targeted repository-wide static review: manifests, licenses, server authorization/secrets/realtime, daemon configuration/recovery/provider adapters, collaboration service, self-hosting docs, tests and workflows. Not an exhaustive audit of every changed file.
+**Verification:** Anonymous public source/metadata retrieval, actual Git history/diffs, static implementation and test inspection; no source execution, dependency installation, fresh audit, account creation, provider calls or deployment probes.
+**Stack:** Go 1.26.9, Chi, PostgreSQL/pgvector, Redis, Next.js 16/React 19, TypeScript/pnpm/Turbo, Electron, Expo/React Native, Yjs/Hocuspocus.
 
 ## Verdict
 
-✅ **Deploy candidate for evaluation, with dependency hygiene caveats.** Multica is now a much more complete managed-agent operating surface than it was in April: web, desktop, mobile, daemon, backend, self-hosting, cloud runtime plumbing, squads, and automation are all represented in active code. The license and audit findings keep it from being a frictionless fork, but the architecture is serious enough to study and pilot.
+⚠️ **Interesting: a credible team control plane, but pilot only behind an external execution boundary.** Multica has substantially improved collaboration, authorization and recovery since May. The earlier “deploy candidate” label understated the default authority of its unattended agents: runs can use the daemon user’s files, credentials and network, and the default absolute runtime cap has been removed. This is a conditional pilot recommendation, not evidence that the product has become uniformly less secure. [3–8]
 
----
+## Update Notes — 2026-12-09
+
+Previous review: **2026-05-23**, `fd0fe1d08a18784462fc1ceb363adfbb31601878` (then compared with April `287a9eb`). Current main: **`54624f53617811b09e160ef6bfff1c1c306da91e`**. Git history contains **3,924 commits** after that May ref; current main is **15 commits ahead of v0.14.2**. Actual tree diff and targeted path histories were inspected, not inferred from release marketing. [1–2]
+
+Material changes:
+
+- Shared document/issue editing now has a separate Yjs/Hocuspocus collaboration service; channels, Git-host integration, runtime/provider handling and desktop UX have broadened. Main adds editor/undo/search/menu changes and Antigravity missing-session recovery beyond the stable tag. [1–3, 9]
+- Authorization and recoverability have improved: human-only agent environment management, secret sealing support, membership revocation handling, durable terminal reports and provider-specific resume fixes. These are implementation findings, not a penetration-test result. [5–7, 9]
+- Execution defaults deserve more caution: Linux Codex moved away from its former write sandbox to full access; default agent timeout moved from two hours to **no absolute cap**, while default general inactivity watchdog moved from 30 minutes to two hours. [4, 8]
+- License wording now explicitly restricts even free third-party hosting; new EE directories have separate interim terms permitting free use under the incorporated restrictions. Self-host telemetry is default-on, separately controlled from PostHog. [10–11]
+- The old **34 moderate / 16 high** dependency-audit counts and May test results are historical, not current verification. Dependency manifests/lockfile changed materially; no new advisory total was computed. [12]
+- The canonical Markdown is updated in place. No HTML companion existed at the checked baseline; this refresh adds `multica.html` under the same slug and updates only its existing README row.
 
 ## What It Is
 
-Multica is an AI-native task management platform where coding agents are modeled as coworkers. Users create workspaces, issues, agents, runtimes, skills, squads, and autopilots; agents can pick up work, comment on issues, update state, and execute through local or cloud runtimes.
+A shared work-management layer for teams using multiple coding agents. Issues, projects, chats, skills, squads and scheduled/webhook autopilots connect assignments to runtime execution and review. The Go control plane owns workspace state and authorization; a daemon launches provider tools on a machine the operator controls. Web, desktop and source-build iOS clients expose the shared state. Multica drives separately installed/authenticated agent tools rather than supplying their model entitlement. [3]
 
-The most important design choice is that Multica does not treat an agent as just a model name. It separates the management plane from execution: a Go backend owns state and authorization, a local daemon or cloud runtime executes work, and UI clients show the collaboration surface.
+This distinction is its useful design: the agent is an assignable worker with a run history, not merely a chat model selector. It is not itself an OS security boundary or a substitute for repository branch protection.
 
-That makes it closer to a team operations layer for coding agents than to a simple chat wrapper. The hard parts are runtime registration, task claiming, workspace isolation, realtime updates, agent compatibility, and long-running execution loops. The repo now has code for all of those.
+## Architecture and Features
 
-## Stack
+| Layer | Current evidence and operational implication |
+|---|---|
+| Management | Go/Chi API, PostgreSQL durable state, migrations, workspace/project authorization, task lifecycle and scheduler |
+| Runtime | Daemon/provider adapters, isolated work directories, runtime profiles, task claiming, streaming and steering; isolation of working state is not filesystem confinement |
+| Clients | Shared core/UI/views packages, Next.js web, Electron desktop, Expo mobile; the README says iOS is source-build, not App Store distribution |
+| Collaboration | `apps/collab` uses Hocuspocus/Yjs plus the shared editor codec; graceful shutdown attempts to store open documents with a 15-second outer deadline |
+| Operations | Redis realtime paths, Docker Compose/Helm documentation, migrations, optional read-replica paths and separate secret-key infrastructure |
 
-| Layer | Tech |
-|-------|------|
-| Backend | Go 1.26, Chi, sqlc, gorilla/websocket |
-| Database | PostgreSQL 17, pgvector, migrations, Redis for selected realtime/test paths |
-| Frontend | Next.js 16, React 19, TypeScript, Tailwind, React Query, Zustand |
-| Desktop | Electron + Vite, packaged installers, bundled CLI integration |
-| Mobile | Expo 55, React Native 0.83, Expo Router, NativeWind, React Query, Zustand |
-| Agent runtime | Local daemon and cloud runtime nodes |
-| Agent providers | Multiple CLI/runtime adapters including Claude Code, Codex, GitHub Copilot CLI, OpenCode, Gemini, Pi, Cursor Agent, Kimi, Kiro, and others |
-| Tooling | pnpm 10, Turbo, Vitest, Playwright, GoReleaser, Docker Compose |
+The original strengths—agents as teammates, squads/autopilots, multiple clients and the management/runtime split—still hold. Live document editing is a meaningful additional shared-state service, not just a new button. Operational surface and integration burden have grown accordingly. [3, 9, 12]
 
-## Key Features
+## Security, Privacy and Tool Authority
 
-### Agents as Assignable Teammates
+### Stronger API controls do not sandbox a coding agent
 
-Issues can be assigned to agents and tracked like ordinary team work. Agents have profiles, comments, task runs, activity state, and runtime bindings. This is a better abstraction than treating agent execution as a hidden background job.
+Static inspection confirms agent environment endpoints reject agent actors, then require the human agent owner or workspace owner/admin; regression tests cover rejection and audit attribution. Auth middleware handles JWT/PAT and cookie-CSRF paths, and task-token workspace checks have dedicated tests. HTTP CORS and WebSocket origins share a configured allowlist; membership-revocation handling checks current authority and fails closed on lookup failure. This supports the prior tenant-hardening assessment, but does not establish that every endpoint is correct. [5–6]
 
-### Runtime Control Plane
+The important counterweight is deliberate execution authority: Claude Code is launched with `--permission-mode bypassPermissions`; Codex defaults to `danger-full-access`. Windows native Codex sandboxing is a documented explicit opt-in exception. The security guide says to treat runs as unsandboxed and place the boundary around the daemon. Linux’s previous restricted-write setup was deliberately removed in commit `98766cc06`. Per-run directories, scoped API tokens and prompt warnings cannot stop a process using unrelated credentials readable by its OS user. [4]
 
-The runtime model is the product's center of gravity. Local daemons and cloud runtime nodes report capabilities, claim work, stream progress, and keep execution separate from the web management layer. That split is what makes a multi-agent team product operational rather than just decorative.
+The README’s “nothing ships without a human saying so” is a workflow claim, **not proof of a mandatory technical approval on every shell command, network request or Git push**. Use restricted service identities, an appropriately isolated container/VM and branch protections; do not give an unattended daemon an ordinary privileged developer home.
 
-### Squads and Autopilots
+### Secrets: improved capability, conditional encryption
 
-Recent commits add a more explicit routing layer. Squads group agents and humans under a leader, while autopilots support scheduled or triggered automation. This moves Multica from assign-a-bot-to-a-card toward programmable team workflows.
+Agent environment/argument/MCP settings support sealed storage tied to workspace and field context, key rotation and rollback-safe placeholders. However, `MULTICA_DATA_KEY_KMS_KEY_ID` being unset leaves this encryption unconfigured; a nil codec writes plaintext, and a compatibility plaintext-write mode also exists. “Supports encrypted secrets” must not be read as “all self-hosted secrets are encrypted by default.” Backups, key recovery and exact configured write mode need operator validation. [7]
 
-### Mobile Client
+Webhook payloads now receive an explicit untrusted-data label with tests. This is worthwhile prompt hygiene, not an enforceable boundary against prompt injection when the agent already holds broad tool authority. [13]
 
-The new apps/mobile/ client is not a token demo folder. It includes auth, workspace selection, issues, inbox, chat, projects, realtime updates, markdown rendering, attachment handling, and local state stores. The mobile app is still young, but it is a meaningful product-surface expansion.
+### Privacy: local runtime is not zero egress
 
-### Security and Tenant-Scoping Work
+Local execution does not imply that code or output never leaves the machine: provider calls, enabled integrations, workspace logs and server storage remain separate data paths. The README’s “Code never leaves it” wording is too broad to adopt as a verified privacy guarantee. [3–4]
 
-The codebase has visible hardening work:
+Self-host telemetry sends daily deployment aggregates by default. The inspected schema includes version, bucketed deployment/member activity, aggregate run counts, timestamp and a persistent **instance ID**; it does not contain prompt/output fields. Thus “anonymous” is the project’s characterization, not an absence of all identifiers. Set `DO_NOT_TRACK=1` or `true` to disable this subsystem; `ANALYTICS_DISABLED` governs a separate PostHog integration. Collector-side retention and provider data policies were not verified. [11]
 
-- SQL queries use workspace_id predicates as tenant guards for destructive issue/skill/attachment operations.
-- Realtime chat/task scope authorization checks workspace membership and private chat creator ownership.
-- Attachment handling includes MIME normalization and forced attachment disposition for SVG uploads.
-- Workspace-level environment redaction is now represented in the system.
+## Resource Budgets, Persistence and Recovery
 
-Those are the right kinds of concerns for an agent platform, where file access, task execution, and workspace boundaries can easily become confused.
+- **Resource control:** daemon defaults remain 20 concurrent tasks, but `DefaultAgentTimeout` is now zero (no wall-clock ceiling). The general idle watchdog is two hours; provider-specific watchdogs exist. Ongoing activity can keep a run alive, so inactivity detection and usage reporting are not a hard spend budget. Set an explicit `MULTICA_AGENT_TIMEOUT`, lower concurrency for the host, and use provider/OS quotas; no universal monetary cap was established in the reviewed paths. [8]
+- **Durable completion:** the file-backed terminal-report outbox persists callbacks without auth tokens, namespaces by server/profile/daemon, hashes task IDs, replays with four workers and 5-second-to-5-minute backoff, and quarantines repeated permanent rejections rather than silently discarding them. Payloads can contain sensitive agent output; Unix owner-only modes are not a Windows ACL guarantee. This is meaningful delivery recovery, not exactly-once execution or a full machine-backup solution. [9]
+- **Session recovery:** current main specifically detects an Antigravity refusal for the exact resumed conversation, clears the rejected session and enables a fresh-session retry. Tests cover the provider and daemon path; cancellations/timeouts are not classified as a missing session. This fix is **after v0.14.2**, so do not attribute it to that release. [2, 9]
+- **Retention:** configuration now includes 14-day completed-task and Codex-session retention defaults alongside other GC windows. Local workdirs, database state, attachments and encryption keys need an explicit retention/restore plan; no disaster-recovery exercise was performed. [8]
 
-## Architecture
+## License and Reuse
 
-The architecture is a management plane plus runtime plane:
+The root **Multica License** combines unmodified Apache-2.0 text with additional conditions; neither part grants rights alone. Internal use within one organization is allowed without a commercial license, but hosted service to outsiders—even free hosting—and commercial embedding require one. UI branding and redistribution/notice conditions apply. This is source-available, not an OSI-style permissive Apache distribution. [10]
 
-- Next.js/web, Electron/desktop, and Expo/mobile provide user surfaces.
-- Go backend owns workspace state, users, agents, issues, comments, tasks, runtimes, auth, and realtime.
-- PostgreSQL stores durable product state; Redis appears in selected realtime/test paths.
-- Local daemon and cloud runtime nodes execute agent work.
-- Agent adapters normalize different CLI providers behind one internal execution model.
+`server/ee/` and `packages/ee/` use separate **EE interim terms**: current versions allow use/modification/distribution without a fee or license key, incorporate the root hosted/embedded restrictions, and reserve different terms for future versions without withdrawing the compliant grant for already-received versions. Review both licenses and notices before a fork or hosted offering. No source code is extracted in this refresh. [10]
 
-The repo is also unusually explicit about frontend boundaries. Shared packages are separated into core, UI, and views; the docs warn against coupling shared views to platform-specific APIs. That discipline matters now that web, desktop, and mobile all exist.
+## Tests, CI and Performance Evidence
 
-## Verification
+**This refresh is static-only.** No Go/JS tests, audit command, build, runtime probe, paid call or model download was run. May’s claimed Go test pass, cached 43-file/387-test frontend result, lint warnings, interrupted broad test run and audit counts remain historical observations from the previous review—not reproduced results.
 
-Local verification on 2026-05-23:
+Current CI definitions are materially stronger: sharded frontend tests, build/typecheck/lint, Go race builds/tests, OSS-tag build, migration checks, vulnerability checking and OS/provider lifecycle tests. Mobile has a separate workflow rather than inclusion in the root Turbo test command. The anonymous Actions API reported **CI success for exactly `54624f53617811b09e160ef6bfff1c1c306da91e`**, run [48106666772](https://github.com/multica-ai/multica/actions/runs/48106666772). This is a third-party observed result, not an independently reproduced pass or assurance that all optional jobs ran. [14]
 
-- cd server && go test ./... passed across backend packages.
-- Core frontend tests passed through Turbo cache replay: 43 files / 387 tests.
-- JS lint reported warnings, not errors, in @multica/core and @multica/views.
-- A broad Turbo typecheck/lint/test run was started but became too heavy locally after spawning web/desktop/views TypeScript and Vitest workers; it was stopped rather than leaving runaway processes.
-- pnpm audit --audit-level moderate reported 34 moderate and 16 high advisories. Notable affected modules include Vite, protobufjs, fast-uri, glob, path-to-regexp, picomatch, xmldom, Hono, and Turbo.
+The new manual UI performance workflow compares two refs with Playwright and explicitly describes one sample per ref as a report, not a verdict. Read-replica and build-cache changes are plausible optimizations; no throughput, latency, resource-usage or long-running reliability numbers are independently established here. Skill reuse/“compounding” effectiveness still lacks longitudinal evidence in this review. [15]
 
-## Caveats
+### Prior findings re-evaluated
 
-### License Is Source-Available, Not Plain Apache
+| Previous finding | Current assessment |
+|---|---|
+| Broad product/control-plane architecture | Still supported; shared editing and richer integrations add value and complexity |
+| Tenant scoping, attachment hardening and env redaction | Positive direction retained; new env permissions, membership handling and secret sealing inspected, but not a comprehensive tenant/attachment security audit |
+| 34 moderate / 16 high dependency advisories | **Stale counts withdrawn as a current claim.** Lockfile/overrides changed; individual advisory closure is unverified, not assumed fixed |
+| License caveat | Still material and more explicit; separate EE terms now matter |
+| CI maturation | Supported by stronger definitions and exact-main successful CI metadata; no local rerun |
+| Operational complexity and skill-value uncertainty | Remain; concurrency/no-cap defaults and default-on telemetry require explicit decisions |
 
-The license is Apache-2.0-derived, but it adds commercial restrictions around hosted or embedded services and frontend branding. That is fine for evaluation and many self-hosted/internal uses, but it is not the same as a standard permissive license.
+## Comparison and Self-Hosting Fit
 
-### Dependency Audit Needs Attention
+Choose Multica when a team needs one assignment/review surface across several agent tools and controlled runtimes. A lightweight local worktree manager is simpler for a single developer. A direct provider CLI avoids the extra control-plane operations but leaves shared coordination to other tools. A policy/approval-focused system targets a different requirement; Multica’s task board is not equivalent to execution-policy enforcement. These are category comparisons, not fresh competitive benchmarks.
 
-The current lockfile has meaningful moderate/high advisories. Many appear transitive through frontend, desktop, mobile, dev-server, or docs dependencies, but this is still not something to ignore for an agent platform that handles code execution and workspace data.
+For a pilot: pin a reviewed release/ref and images, isolate the daemon from unrelated secrets, restrict tokens/egress and Git permissions, set concurrency and absolute runtime limits, decide telemetry policy, verify secret encryption and key custody, and test backup/restore plus the exact provider versions. v0.14.2 and the reviewed main differ: choose deliberately rather than assuming latest-tag behavior includes main’s recovery fix.
 
-### Operational Complexity Is High
+## Evidence
 
-Multica now spans Go, PostgreSQL, Redis, Docker, Next.js, Electron, Expo, desktop packaging, mobile builds, local daemons, cloud runtimes, and many agent CLIs. That scope is appropriate for the ambition, but it raises the cost of running and maintaining it.
+All source links below are pinned to the reviewed main unless stated otherwise.
 
-### Skills Still Need Empirical Validation
+1. **History:** [compare/fd0fe1d08a18784462fc1ceb363adfbb31601878...54624f53617811b09e160ef6bfff1c1c306da91e](https://github.com/multica-ai/multica/compare/fd0fe1d08a18784462fc1ceb363adfbb31601878...54624f53617811b09e160ef6bfff1c1c306da91e).
+2. **Release and post-tag changes:** [releases/tag/v0.14.2](https://github.com/multica-ai/multica/releases/tag/v0.14.2); [compare/v0.14.2...54624f53617811b09e160ef6bfff1c1c306da91e](https://github.com/multica-ai/multica/compare/v0.14.2...54624f53617811b09e160ef6bfff1c1c306da91e).
+3. **Product and collaboration:** [README.md](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/README.md); [apps/collab/package.json](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/apps/collab/package.json); [apps/collab/src/index.ts](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/apps/collab/src/index.ts).
+4. **Execution authority:** [apps/docs/content/docs/security-model.mdx](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/apps/docs/content/docs/security-model.mdx); [server/internal/daemon/execenv/codex_sandbox.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/daemon/execenv/codex_sandbox.go); [server/pkg/agent/claude.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/pkg/agent/claude.go).
+5. **API permissions:** [server/internal/handler/agent_env.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/handler/agent_env.go); [server/internal/handler/agent_env_permission_test.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/handler/agent_env_permission_test.go); [server/internal/middleware/auth.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/middleware/auth.go); [server/internal/middleware/task_token_workspace_test.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/middleware/task_token_workspace_test.go).
+6. **Realtime and origins:** [server/internal/realtime/membership.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/realtime/membership.go); [server/cmd/server/router.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/cmd/server/router.go).
+7. **Secret storage:** [server/internal/agentsecret/codec.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/agentsecret/codec.go); [server/internal/agentsecret/load.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/agentsecret/load.go); [server/internal/datakey/load.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/datakey/load.go).
+8. **Budgets and retention:** [server/internal/daemon/config.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/daemon/config.go).
+9. **Recovery:** [server/internal/daemon/terminal_report_queue.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/daemon/terminal_report_queue.go); [server/pkg/agent/antigravity.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/pkg/agent/antigravity.go); [server/internal/daemon/antigravity_resume_unix_test.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/daemon/antigravity_resume_unix_test.go).
+10. **License:** [LICENSE](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/LICENSE); [server/ee/LICENSE](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/ee/LICENSE); [packages/ee/LICENSE](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/packages/ee/LICENSE); [NOTICE](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/NOTICE).
+11. **Telemetry:** [SELF_HOSTING.md](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/SELF_HOSTING.md); [server/internal/selfhosttelemetry/config.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/selfhosttelemetry/config.go); [server/internal/selfhosttelemetry/event.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/selfhosttelemetry/event.go); [server/internal/selfhosttelemetry/client.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/selfhosttelemetry/client.go).
+12. **Dependencies:** [package.json](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/package.json); [pnpm-workspace.yaml](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/pnpm-workspace.yaml); [pnpm-lock.yaml](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/pnpm-lock.yaml); [server/go.mod](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/go.mod).
+13. **Webhook prompt hygiene:** [server/internal/service/autopilot.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/service/autopilot.go); [server/internal/service/autopilot_test.go](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/server/internal/service/autopilot_test.go).
+14. **CI:** [.github/workflows/ci.yml](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/.github/workflows/ci.yml); [.github/workflows/mobile-verify.yml](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/.github/workflows/mobile-verify.yml).
+15. **Performance methodology:** [.github/workflows/ui-performance.yml](https://github.com/multica-ai/multica/blob/54624f53617811b09e160ef6bfff1c1c306da91e/.github/workflows/ui-performance.yml).
 
-The skills-compound-over-time story remains plausible but not proven by inspection alone. The codebase has stronger surrounding machinery now, but the long-term transfer value of reusable skills still needs real usage data.
-
-## Comparison
-
-| Aspect | Multica | Lightweight agent wrappers | Governance-first frameworks |
-|--------|---------|----------------------------|-----------------------------|
-| Primary layer | Team workspace and runtime control plane | Single-user execution or chat UX | Policy, approvals, audit |
-| Execution model | Local/cloud runtime nodes with task claiming | Usually direct process launch | Often abstract or enforcement-focused |
-| Product surface | Web, desktop, mobile, CLI, daemon | Usually one app or CLI | Often SDK/tooling-first |
-| Strength | Operationalizing agents as teammates | Fast experimentation | Safety and control |
-| Risk | Complexity, license, dependency hygiene | Shallow orchestration | Integration burden |
-
-## Self-Hosting Notes
-
-The self-hosting path is coherent and actively maintained. The repo includes Docker Compose files, self-hosting docs, GHCR image references, migration flow, CLI setup, and a local daemon pairing story. Pinning image tags is recommended for stable deployments.
-
-For serious use, do a dependency update/audit pass first and test the exact agent CLIs and runtime modes intended for production.
-
----
-
-**Attribution:** multica-ai/multica, source-available Apache-2.0-derived license with commercial restrictions.
+**Attribution:** multica-ai/multica; producer identified in its license as Index Labs (Hong Kong) Limited. Analysis only; Multica License and separate EE interim terms apply to upstream code.
