@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [odmdata.md](reviews/odmdata.md) [page](reviews/odmdata.html) | [OpenDroneMap/ODMdata](https://github.com/OpenDroneMap/ODMdata) | Catalogue unspecified; dataset terms vary | ⚠️ Interesting | Photogrammetry sample index, not ODM engine; dataset rights, pinning, privacy and benchmark gaps. Static review. |
 | [qgis2threejs.md](reviews/qgis2threejs.md) [page](reviews/qgis2threejs.html) | [minorua/Qgis2threejs](https://github.com/minorua/Qgis2threejs) | GPL-family + MIT/Apache components | ⚠️ Interesting | QGIS 4 terrain/web exporter; HTML/data trust boundaries, coordinate limits, unbounded queues and non-atomic recovery. Static review. |
 | [gods-eye-view.md](reviews/gods-eye-view.md) [page](reviews/gods-eye-view.html) | [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) | MIT source; separate data terms | ⚠️ Interesting | JavaScript/Cesium spatial globe; no Rust rewrite found, qualified privacy, spending, recovery and data-license boundaries. Static review. |
 | [archlang.md](reviews/archlang.md) [page](reviews/archlang.html) | [ChanMeng666/archlang](https://github.com/ChanMeng666/archlang) | MIT | ⚠️ Interesting | Floor-plan DSL/compiler with geometric agent feedback; qualified cache, resource, privacy and recovery boundaries. Static review. |
