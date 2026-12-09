@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [gods-eye-view.md](reviews/gods-eye-view.md) [page](reviews/gods-eye-view.html) | [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) | MIT source; separate data terms | ⚠️ Interesting | JavaScript/Cesium spatial globe; no Rust rewrite found, qualified privacy, spending, recovery and data-license boundaries. Static review. |
 | [archlang.md](reviews/archlang.md) [page](reviews/archlang.html) | [ChanMeng666/archlang](https://github.com/ChanMeng666/archlang) | MIT | ⚠️ Interesting | Floor-plan DSL/compiler with geometric agent feedback; qualified cache, resource, privacy and recovery boundaries. Static review. |
 | [violetto-by-degrees.md](reviews/violetto-by-degrees.md) [page](reviews/violetto-by-degrees.html) | [sadasant/violetto-by-degrees](https://github.com/sadasant/violetto-by-degrees) | MIT + third-party terms | 📚 Study | Progressive browser weight exhibit; exact-mask evidence, substantial memory and narrow early answers. |
 | [hono.md](reviews/hono.md) [page](reviews/hono.html) | [honojs/hono](https://github.com/honojs/hono) | MIT | ✅ Deploy candidate | Fetch-first TypeScript HTTP framework; v5 migration, recent advisories, explicit security and application-owned cancellation/recovery. Static review. |
