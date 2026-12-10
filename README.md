@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [shmem-is-open-source.md](reviews/shmem-is-open-source.md) [page](reviews/shmem-is-open-source.html) | [Tribal knowledge as an antidote for isolation](https://shmem.secondmoment.ai/blog/shmem-is-open-source/) | N/A (article); Apache-2.0 (code) | ⚠️ Interesting | Local-first agent transcript memory; credible benchmark artifacts, advisory sharing consent and recovery limits. |
 | [monte.md](reviews/monte.md) [page](reviews/monte.html) | [monad-xyz/monte](https://github.com/monad-xyz/monte) | Apache-2.0 | ⚠️ Interesting | Microstructure research/execution framework; queue estimates, cost and restart-risk limits, no proven profitable edge. Paper-only evaluation. |
 | [expo-orbit.md](reviews/expo-orbit.md) [page](reviews/expo-orbit.html) | [expo/orbit](https://github.com/expo/orbit) | MIT + dependency terms | ⚠️ Interesting | Desktop build/device manager; account delegation, install authority, helper exposure and update/recovery boundaries. Static review. |
 | [odmdata.md](reviews/odmdata.md) [page](reviews/odmdata.html) | [OpenDroneMap/ODMdata](https://github.com/OpenDroneMap/ODMdata) | Catalogue unspecified; dataset terms vary | ⚠️ Interesting | Photogrammetry sample index, not ODM engine; dataset rights, pinning, privacy and benchmark gaps. Static review. |
