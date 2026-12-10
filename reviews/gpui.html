@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPUI — Review</title>
+<meta name="description" content="Standalone Rust GPU UI framework with explicit state, native backends and application-owned semantics.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / gpui</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">zed-industries/gpui · reviewed 2026-12-10</div>
+    <h1>GPUI</h1>
+    <p class="one-liner">Standalone Rust GPU UI framework with explicit state, native backends and application-owned semantics.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0; separate asset terms</span>
+      <span class="chip">Rust · Taffy · AccessKit · GPU backends</span>
+      <span class="chip"><a href="https://github.com/zed-industries/gpui">zed-industries/gpui ↗</a></span>
+      <span class="chip"><a href="https://crates.io/crates/gpui/0.3.0">Registry 0.3.0</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">3,831</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">87</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>The implementation now lives here</h3><p>This is the full multi-crate framework, not a placeholder. Pinned Zed source imports it from this repository; crates.io 0.3.0 and its source tag are independently recorded.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Linux and accessibility are real, but conditional</h3><p>Wayland and X11 backends include AccessKit adapters. Applications still own control semantics, keyboard behavior and target-compositor / screen-reader acceptance tests.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Lifetimes are explicit; durability is yours</h3><p>Entities, subscriptions and task handles make ownership visible. Cooperative cancellation does not undo side effects, and GPU recovery is not uniformly seamless across native and browser paths.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Integration &amp; scope</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Technology / responsibility</td></tr><tr><td>UI model</td><td><code>Entity&lt;T&gt;</code>, <code>Context&lt;T&gt;</code>, App and Window; Render / RenderOnce</td></tr><tr><td>Layout and input</td><td>Taffy flex/grid/block layout; elements, hit testing, actions and focus</td></tr><tr><td>Rendering</td><td>Metal on Apple platforms, Direct3D 11 on Windows, wgpu for Linux/web paths</td></tr><tr><td>Linux integration</td><td>Wayland / X11, calloop, xkbcommon, Fontconfig, desktop portals</td></tr><tr><td>Accessibility</td><td>AccessKit; macOS native accessibility, Windows UI Automation, Linux AT-SPI</td></tr><tr><td>Async</td><td>Foreground and background executors; task handles and weak-entity updates</td></tr><tr><td>Storage / auth</td><td>No application database, transaction model or auth policy supplied by these UI abstractions</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p><strong>This is no longer merely a placeholder or a pointer to Zed&#x27;s monorepo.</strong> Anonymous GitHub HTML/API retrieval preserved the canonical identity zed-industries/gpui, and a credential-free HTTPS clone contained the complete multi-crate framework workspace. At the separately pinned <a href="https://github.com/zed-industries/zed/blob/1ca4abb38f24eff690db1e896ed4df6d9ffd041d/Cargo.toml">Zed revision 1ca4abb38f24eff690db1e896ed4df6d9ffd041d</a>, Zed imports GPUI from this repository at <strong>72729192efec27c9f1072f5fba3c272dc38ee2fa</strong>. Its old crates/gpui manifest and README returned 404 at that revision. Zed retains application integration such as gpui_tokio; it is not the implementation location for the framework reviewed here.</p>
+<p>The core crate supplies App, Window, entities, elements, actions and rendering primitives. Standalone applications also use <strong>gpui_platform</strong>, which selects the platform backend. That distinction matters: enabling legacy-looking features on gpui alone is not the same as enabling Linux window support on gpui_platform. The <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/installation.md">installation guide</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_platform/Cargo.toml">platform manifest</a> and <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui/examples/hello_world.rs">hello-world example</a> agree on the current entry point.</p>
+<p>Public metadata observed on the review date: 3,831 stars, 87 forks, 257 open issues/PRs combined, not archived, last push 2026-12-10T07:12:15Z. These are activity indicators, not reliability measurements. The <a href="https://api.github.com/repos/zed-industries/gpui/releases">GitHub releases endpoint</a> returned an empty list even though the <a href="https://github.com/zed-industries/gpui/tree/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9">v0.3.0 tag</a> and <a href="https://crates.io/crates/gpui/0.3.0">crates.io gpui 0.3.0</a> exist. The registry dates gpui publication to 2026-12-09T17:39:16Z and gpui_platform 0.3.0 to 18:37:27Z. Do not infer “unreleased project” from the empty GitHub release list, or infer that current main equals the published package.</p>
+<h4>Custom UI without surrendering state ownership</h4>
+<p>Render builds an element tree from a Rust entity&#x27;s state; RenderOnce is useful for disposable components. Custom Element implementations participate in <strong>request_layout → prepaint → paint</strong>. Stable element IDs anchor transient UI state and accessibility identity. Built-in div, text, list and uniform_list elements avoid forcing every application to implement raw drawing. This is a hybrid of retained application state and rebuilt element trees, not a browser DOM or a bag of OS-native widgets. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui/src/element.rs">Element contract</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/concepts/views-elements.md">views/elements guide</a>.</p>
+<h4>Explicit state and lifetime rules</h4>
+<p>Entity handles share one managed value. Strong reference cycles can leak; WeakEntity is the back-reference tool. Re-entering an entity through its handle during an exclusive update can panic. Mutating through update does not automatically notify render observers: the application must call cx.notify() when appropriate. Subscription handles unregister on drop; detaching changes ownership of their lifetime. These rules are learnable and documented, but they are not eliminated by Rust&#x27;s compile-time borrow checker. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/concepts/entities.md">Entities guide</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui/src/app/entity_map.rs">entity map</a>.</p>
+<h4>Accessibility is implemented, not automatic</h4>
+<p>The source contains AccessKit adapters in <strong>both Linux Wayland and X11 windows</strong>, plus documented macOS and Windows adapters. It would be inaccurate to describe current GPUI as having no accessibility infrastructure. Conversely, a painted div with an ID is not automatically a semantic control: developers must provide roles, names, states, stable identity, keyboard focus and accessible actions. Custom elements may need synthetic children for text/selection. A role does not implement keyboard behavior. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/app/accessibility.md">Accessibility guide</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_platform_linux/src/linux/wayland/window.rs">Wayland window</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_platform_linux/src/linux/x11/window.rs">X11 window</a>.</p>
+<p>Treat Orca, VoiceOver and Narrator acceptance tests as release gates for the actual application. The inspected docs explicitly separate test-harness input from native input and screen-reader integration; neither adapters nor internal tests establish accessibility conformance. Web/mobile parity was not independently established.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>A useful separation of core, platform and renderer</h4>
+<p>The workspace separates UI APIs, scheduler, platform selection, individual OS integrations and GPU renderers. This makes the source easier to inspect than copying UI internals out of an editor. It does not promise independent compatibility of arbitrary crate versions. The versioning guide recommends upgrading gpui and gpui_platform together and checking for duplicate incompatible GPUI types. The README explicitly declares pre-1.0 breaking changes and <strong>no MSRV guarantee</strong>, tracking latest stable Rust instead. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/Cargo.toml">Workspace</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/reference/versioning.md">versioning</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/README.md">README</a>.</p>
+<p>Current main&#x27;s RELEASE_NOTES has an Unreleased section, including backend/renderer crate renames, a Linux executor change and window sizing fixes. Some renamed crate structure already exists in the 0.3.0 tag; the Unreleased list is not a precise migration diff from that tag. A direct static comparison found <strong>87 changed files</strong> between the tag and reviewed HEAD. Pin examples, docs, lockfile and the entire crate family together rather than mixing a 0.2 tutorial with main or assuming the version field describes identical code. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/RELEASE_NOTES.md">Release notes</a>, <a href="https://github.com/zed-industries/gpui/blob/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9/Cargo.toml">release workspace</a>.</p>
+<h4>Linux / Wayland: real support with concrete prerequisites</h4>
+<p>Enable wayland, x11 or both on <strong>gpui_platform</strong>; neither Linux backend is enabled by its default feature set. The Linux guide describes Wayland selection when WAYLAND_DISPLAY is nonempty, otherwise X11 when DISPLAY is set; an unreachable selected display does <strong>not</strong> trigger automatic switching to the other backend. Wayland needs xdg-shell; fractional scaling and other capabilities depend on extra compositor protocols. Native file dialogs need an appropriate desktop portal, while a basic window does not. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/platforms/linux.md">Linux guide</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_platform/Cargo.toml">platform manifest</a>.</p>
+<p>A compatible Vulkan or OpenGL adapter, native development packages and a graphical session are necessary operational considerations. The project documents no minimum distro/kernel/glibc baseline; shipping teams must choose and test theirs. Wayland support is not a guarantee for every compositor, GPU, IME or mixed-DPI setup. The latest reviewed commit specifically fixes <strong>X11</strong> minimum-window-size conversion; its presence should not be misreported as a Wayland fix. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/RELEASE_NOTES.md">Release notes</a>.</p>
+<p>The README also identifies optional root-level patches for calloop idle-callback starvation and unusual EGL error handling. Cargo ignores a dependency&#x27;s patch section: downstreams needing those fixes must deliberately carry the corresponding patch in their own root manifest. This is an unusually helpful operational disclosure and an extra dependency-maintenance responsibility. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/README.md">README</a>.</p>
+<h4>GPU lifecycle: substantive recovery, not immunity</h4>
+<p>The inspected wgpu renderer distinguishes ready, unconfigured and released resources; surface unconfiguration preserves device/atlas resources, whereas destroy releases surface-bound resources before native-window destruction. It reconfigures lost/outdated surfaces, skips timeout/occluded frames and coordinates native device recovery across windows. Atlas clearing and reclaim polling explicitly handle GPU-resource lifetimes. Both Linux window backends invoke the recovery path. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs">Renderer</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_renderer_wgpu/src/wgpu_atlas.rs">atlas</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_platform_linux/src/linux/wayland/window.rs">Wayland</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_platform_linux/src/linux/x11/window.rs">X11</a>.</p>
+<p>Recovery has visible limitations: recreating a lost native device sleeps for 350 ms and rejects software adapters during that recovery attempt; callers retry on subsequent frames. Browser device/context loss instead stops rendering and instructs a reload in the inspected path. This is not a uniform, seamless recovery guarantee. Application image/cache budgets, repeated window churn, suspend/resume, large uploads, retained entities and poor-driver behavior still need measurement. The README&#x27;s 120fps wording is a project performance claim, <strong>not a benchmark reproduced here</strong>. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs">Renderer</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/README.md">README</a>.</p>
+<h4>Concurrency is not persistence or a job system</h4>
+<p>Foreground tasks execute on the UI thread and only yield at awaits. Slow synchronous work there still freezes the interface. Background work requires owned Send + &#x27;static inputs/results, then a foreground weak-entity update can apply the result if the target still exists. Holding, awaiting, replacing or detaching a Task changes its lifetime. Dropping a task requests cooperative cancellation; it neither interrupts already-running synchronous work nor rolls back completed side effects. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/concepts/async.md">Async guide</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui/src/executor.rs">executor</a>.</p>
+<p>Consequently, applications still own bounded work queues, stale-result suppression, cancellation protocols, durable writes, database migrations, atomic save/restore, shutdown flushing and crash recovery. Entity IDs and UI state are not durable transaction IDs. GPUI&#x27;s UI/test scheduler is not an exactly-once worker service. Keeping domain and persistence logic independent of views is the strongest reusable pattern here.</p>
+<h4>Security and Licensing</h4>
+<p>GPUI is an in-process framework, not a sandbox for plugins or hostile files. UI code, filesystem access, URLs, clipboard operations, optional screen capture, image/font decoding and custom GPU work inherit application authority. Authentication, remote authorization, input size limits and permission prompts belong to the app. This review found no basis for claiming a blanket security audit or vulnerability-free dependency graph.</p>
+<p>For browser builds, the docs require a secure context and cross-origin isolation for shared-memory workers, with COOP/COEP response headers. Those are deployment prerequisites, <strong>not authentication or an application CORS policy</strong>. Optional hot reload and screen capture should be deliberately selected rather than enabled indiscriminately in production. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/platforms/web.md">Web guide</a>, <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/crates/gpui/Cargo.toml">core features</a>.</p>
+<p>The actual <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/LICENSE-APACHE">Apache-2.0 license</a> permits broad reuse subject to its terms, including notice preservation, change notices and applicable patent provisions. It does not relicense Zed application code copied from elsewhere. The README separately identifies bundled-font licenses, CC BY-SA 3.0 dragon example artwork and an image fixture&#x27;s license notice. Audit exactly what is redistributed; do not label an application plus all example assets simply “Apache-2.0.” No upstream code or assets were extracted for this review. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/README.md">License and asset notes</a>.</p>
+<h4>Maturity and Verification</h4>
+<p>There is stronger evidence here than merely a CI YAML file. Anonymous GitHub API observation found <a href="https://github.com/zed-industries/gpui/actions/runs/48493638451">run 48493638451</a> completed successfully on the exact reviewed HEAD, with <strong>27 successful jobs</strong>, including desktop tests/Clippy, independent Linux backend checks, Wayland/X11 window qualification, Metal atlas upload checks, browser testing, iOS simulator input and scheduler Miri. Another run on the same SHA also reported success. These are upstream-reported results, not tests executed by this reviewer.</p>
+<p>The <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/.github/workflows/native.yml">native workflow</a> enables entity leak detection for workspace tests and separately checks builds without test-support. The <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/.github/workflows/platform.yml">platform workflow</a> exercises more than compilation, but its boundaries matter: <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/.github/scripts/linux-window-smoke.sh">Linux smoke</a> uses Xvfb or a headless Sway compositor with software-rendering configuration. This does not qualify physical GPUs or every Wayland desktop. The Windows smoke can exit successfully with a warning if the runner is headless; its green job alone does not prove visible Windows presentation. No job logs were audited to resolve that case. <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/.github/workflows/run_tests.yml">Workflow orchestration</a>.</p>
+<p>The <a href="https://github.com/zed-industries/gpui/blob/94babd9d69f9efda955c070fe2022416ce93183b/docs/src/concepts/testing.md">testing guide</a> offers deterministic executor timers, simulated input and reproducible seeds—valuable for application logic and race-sensitive tests. It explicitly says simulated input does not exercise native input or screen readers. Static review cannot establish battery use, memory ceilings, latency, text/IME fidelity, suspend/resume reliability, accessibility conformance or production readiness on a particular target device.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>Prefer it when</td><td>Main tradeoff against GPUI</td></tr><tr><td><a href="https://github.com/emilk/egui">egui / eframe</a></td><td>You want immediate-mode tooling, embedded game/debug UI, or a compact Rust interface</td><td>Different state/composition model; evaluate complex text/accessibility and application-specific polish separately</td></tr><tr><td><a href="https://github.com/iced-rs/iced">Iced</a></td><td>You prefer explicit Elm-style messages/update/view and built-in widgets</td><td>Different architecture; its README also calls it experimental, so this is not an escape from all maturity risk</td></tr><tr><td><a href="https://www.gtk.org/">GTK</a> / <a href="https://www.qt.io/development/qt-framework">Qt</a></td><td>Established desktop controls, platform conventions and broader tooling matter more than a Rust-first custom renderer</td><td>Native dependencies, language/binding choices and separate license obligations; prototype real accessibility requirements rather than assume parity</td></tr><tr><td><a href="https://github.com/longbridge/gpui-kit">GPUI Kit</a></td><td>GPUI fits, but you need a styled control system rather than building one from primitives</td><td>A layer on GPUI, not an independent backend; verify its matching release and accept another API surface</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is not a server to self-host and has no required account or paid service for a local native UI. Start with one version-pinned, minimal application and the matching examples. Explicitly choose OS features, native packages, driver baseline and whether a component layer is needed; keep the application lockfile and any dependency patches under review.</p>
+<p>Before adopting it broadly, require a small acceptance matrix: actual Wayland and X11 sessions, the oldest shipped OS/runtime, multiple monitor scales, text/IME and clipboard, portal dialogs, keyboard-only and screen-reader navigation, repeated window open/close, large-image/cache pressure, sleep/wake and device-loss behavior. Add task-cancellation and save/crash-recovery tests to the domain layer. Prefer another toolkit if stable long-lived APIs and ready-made native control semantics outweigh custom GPU rendering. None of those runtime gates was executed in this review.</p>
+<p><strong>Attribution:</strong> Zed Industries and GPUI contributors; framework Apache-2.0, separately licensed assets/dependencies as noted. Public-source facts retrieved 2026-12-10 UTC.</p><h4>Provenance and limits</h4><p><strong>Repo:</strong> https://github.com/zed-industries/gpui <strong>License:</strong> Apache-2.0 for the framework; fonts, example artwork and dependencies have separate terms. <strong>Reviewed:</strong> 2026-12-10 (UTC) <strong>Revision:</strong> 94babd9d69f9efda955c070fe2022416ce93183b (main). Scope: workspace/package manifests, core element/entity/executor interfaces, selected Linux window and wgpu lifecycle paths, accessibility, documentation, examples and CI definitions. <strong>Release baseline:</strong> v0.3.0 → 531fd5df2f7fb9c6f8406f885c5254dfa5755ba9; published gpui 0.3.0 archive records that same commit and crates/gpui path. Development HEAD is not the release archive. <strong>Verification:</strong> Static source and anonymous public metadata review only. No dependency installation, source execution, compilation, GPU testing, screen-reader testing or application deployment. <strong>Stack:</strong> Rust 2024, Taffy, AccessKit, platform backends, Metal/Direct3D 11/wgpu, custom scheduler and entity-based state. <strong>What it is:</strong> A GPU-accelerated UI framework for Rust applications needing custom interfaces, explicit state ownership and native desktop integration; also includes WebAssembly and experimental iOS support.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A serious candidate for a version-pinned pilot, not a stable drop-in SDK. The standalone framework has real platform qualification and AccessKit integration; pre-1.0 APIs, GPU recovery and application-owned semantics still require target-device validation.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/zed-industries/gpui">zed-industries/gpui</a> · Apache-2.0; separate asset terms</span>
+    <span><a href="gpui.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
