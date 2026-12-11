@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Smith — Review</title>
+<meta name="description" content="A Go control plane for self-hosted GitHub Actions runners—not an autonomous-agent framework.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / agentsmith</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">agent-grid/agentsmith · reviewed 2026-12-11</div>
+    <h1>Agent Smith</h1>
+    <p class="one-liner">A Go control plane for self-hosted GitHub Actions runners—not an autonomous-agent framework.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT + third-party notices</span>
+      <span class="chip">Go · SQLite · embedded web UI</span>
+      <span class="chip"><a href="https://github.com/agent-grid/agentsmith">agent-grid/agentsmith ↗</a></span>
+      <a class="chip" href="https://github.com/agent-grid/agentsmith/commit/83f8495198400aa52ebabd173be3592b5d2750de">Revision 83f8495</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">27</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real fleet machinery, not an LLM runtime</h3><p>GitHub schedules the jobs; Agent Smith supervises runners, reports health and coordinates bounded provisioning. Root-owned local allowlists gate remote runner orders.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Warm hosts are one trust domain</h3><p>Jobs share the machine agent’s OS account and can tamper with sibling runners. Revocation cuts telemetry access, not GitHub job execution; read-only MCP still discloses operational metadata.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Budgets and recovery have explicit limits</h3><p>Polling quotas and provisioning caps exist, but there is no CI spend or host resource sandbox. Order interruption requires reconciliation; documented live upgrade/drain canaries remain unrun.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Backend</td><td>Go net/http, gopsutil, x/crypto</td></tr><tr><td>Storage</td><td>modernc SQLite WAL; local agent journals</td></tr><tr><td>UI</td><td>Embedded HTML, CSS and JavaScript</td></tr><tr><td>Release reviewed</td><td>Main 83f8495; latest release v0.1.0 is older</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>One binary supplies a central server, outbound machine agents and runner-management commands. GitHub's own Actions runner still accepts and executes jobs; Agent Smith does not replace GitHub's scheduler. It adds machine health, job attribution, queue/capacity analytics, provisioning and a read-only MCP view for AI assistants. This distinction matters: “agent” usually means a host monitoring/supervision daemon here, not an LLM executing arbitrary tools. [E1–E3]</p>
+<p>The intended operator has a small heterogeneous fleet, trusted workloads and a reason to retain warm toolchains/caches. The README explicitly calls the product v0/early. Its “$0 CI” story includes existing hardware and cloud credits; it is not a claim of zero total operating cost. [E1, E15]</p>
+<h4>Fleet visibility without entering the job path</h4>
+<p>The agent samples roughly every ten seconds; the server polls GitHub, ordinarily with a sixty-second interval, then attributes jobs by runner identity/scope. Observed runners are distinguished from managed runners. Existing external runners should remain observe-only; managed ones are supervised and can be drained. Queue, capacity and routing explanations are useful operational views, not GitHub scheduling guarantees. Attribution can remain unknown and polling can lag. [E3, E4]</p>
+<h4>Real provisioning, constrained authority</h4>
+<p>“Run this repo on my fleet” is implemented, not just a UI mock: server-side eligibility and minting produce bounded orders delivered in heartbeat replies; the agent executes them serially. A root-owned local repo/owner-and-role allowlist gates remote provisioning, checked again at execution. Orders cap runner counts (8 per order; 16 managed), with server request limits of 10 per repo/hour and 30 dashboard-wide/hour, and a one-hour order TTL. These are provisioning limits, not a runtime CPU, memory, disk or financial budget. [E5]</p>
+<p>Public repositories and private repositories allowing fork-PR workflows are refused by the fleet provisioning mint path. Subsequent exposure checks are hourly and report unsafe/unknown state; they <strong>do not automatically stop existing runners</strong>. Labels select compatible runners, not permission boundaries. An operator still needs GitHub repository/workflow controls and independent host isolation. [E1, E6]</p>
+<h4>Read-only MCP is an actual API boundary</h4>
+<p>The MCP handler accepts only separate hashed, expiring, revocable read-scope tokens; admin cookies and machine credentials do not substitute. Browser-origin requests and query-string tokens are refused. There is no available operate scope. Tool-call limits include 60/minute per token, burst 20, four in flight per token and sixteen globally. Read-only means no fleet mutation, not no disclosure: repo/workflow/job names, machine display names and operational history can reach the AI client and its model provider. Cleaned text is still untrusted data, not instructions. [E7]</p>
+<h4>Claims Versus Evidence</h4>
+<table><tbody><tr><td>Claim</td><td>Assessment</td></tr><tr><td>One binary manages a fleet</td><td>Supported by CLI/server/agent/runner implementations; still requires GitHub runners, network access and OS services.</td></tr><tr><td>Warm caches lower cost</td><td>Plausible and implemented by persistent host execution, but also preserve contamination across jobs.</td></tr><tr><td>Free CI</td><td>Software is MIT; owned hardware, credits, energy, maintenance, capacity and cloud bills remain separate.</td></tr><tr><td>Faster builds</td><td>Maintainer benchmarks disclose small cells (3–5 successes), heterogeneous hardware/cache states, retries and excluded seeding time. Not an independent apples-to-apples performance guarantee.</td></tr><tr><td>Safe AI access</td><td>MCP read-only authority is enforced; data disclosure and client-side prompt-injection risks remain.</td></tr><tr><td>Cross-platform</td><td>macOS/Linux management exists; Windows is documented watch-only preview, not proven provisioning parity.</td></tr></tbody></table>
+<p>The benchmark document is refreshingly candid: its warm Azure release median is 25s versus 27s hosted, but only three pre-seeded Azure successes; the Go-test warm Azure workload timer excludes seeding while the full-job median exceeds cold. Cost illustrations omit electricity/maintenance and use paid hosted rates even though standard public-repo hosted runs were free for the authors. Do not buy hardware solely from the headline. [E15]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4>
+<p>The server owns the database, GitHub polling, admin UI and control decisions. Agents open outbound connections only; GitHub runners separately poll GitHub for work. The agent observes processes, keeps managed listeners running and relays samples/status. Current heartbeat responses also carry drain/provisioning instructions—older simplified “heartbeats only” descriptions should not be mistaken for an entirely passive control plane. [E3–E5]</p>
+<p>Code is organized into small Go packages for API types, runner lifecycle, storage, analytics, GitHub access, MCP and upgrades. Dedicated admission/routing helpers and tests are positive maintainability signals. Documentation openly records gaps between the specification and code, but parts of the architecture guide lag newer GitHub App and provisioning behavior; implementation wins when they differ. [E3, E5, E9]</p>
+<h4>Permissions, Isolation and External Effects</h4>
+<ul><li><strong>No job sandbox.</strong> A workflow runs as the runner OS user. Managed runners and the machine agent share that account: a malicious job can rewrite agent config/order records, steal the machine credential and tamper with sibling runners/caches or later jobs. File mode 0600 does not protect against another process under the same user. Separate OS accounts per repository reduce cross-repo exposure; separate disposable VMs provide a stronger boundary. [E3, E5, E8]</li><li><strong>Control plane separation is essential.</strong> Never run CI as the dashboard account, nor let jobs write its binary, service definitions or database. The local root-owned provisioning allowlist is stronger than agent-reported capability data, which can be forged by a compromised job account. [E5, E8]</li><li><strong>Side effects are substantial.</strong> Installation can create accounts and persistent services; provisioning downloads/extracts runner binaries, invokes runner configuration, registers runners with GitHub and starts processes. Drain/removal can stop idle managed listeners/remove registrations; upgrades replace binaries and restart the agent service. Read-only MCP does not make those admin/CLI operations read-only. [E4, E5, E12]</li><li><strong>Revocation is not shutdown.</strong> A revoked agent stops sending heartbeats after rejection but continues sampling and supervising runners. GitHub runner credentials/job execution are separate; revoke or stop runners explicitly when containment is required. [E4]</li></ul>
+<h4>Secrets, Privacy, Network and Authentication</h4>
+<p>Loopback is the default server bind. Non-loopback plain HTTP requires an explicit opt-in intended for an encrypted overlay; otherwise use TLS. Agents verify HTTPS certificates. This is an operator-approved transport exception, not automatic proof that an arbitrary network is encrypted. The service is intended for a private network, not unrestricted Internet exposure. [E8]</p>
+<p>The UI has one admin account, bcrypt password hashing, session cookies, write-origin and JSON content-type checks, host validation, login throttling and security headers. This is not a multi-tenant RBAC system. Middleware deliberately excludes request bodies, query strings and headers from ordinary request logs. Public installer/download endpoints are unauthenticated. [E8]</p>
+<p>Long-lived GitHub PATs and App access/refresh credentials are stored in the server database, <strong>not encrypted by an application-level vault</strong>. Filesystem permissions protect them at rest; backups inherit their sensitivity. Join/machine/session/MCP tokens are hashed server-side, but the usable machine token resides on its host. Registration tokens are held in memory and passed to runner configuration through an environment variable; that avoids argv/log exposure, not same-account compromise. [E3, E5, E9]</p>
+<p>The default GitHub connection uses AgentGrid's shared GitHub App; bring-your-own app/PAT paths exist. The shared app's owner can act within installation permissions, so select only required repositories or own the app registration. Read polling and administration-write runner provisioning should remain distinct least-privilege credentials. Network dependencies include GitHub APIs, runner/releases distribution and optionally an overlay service; the browser CSP also permits GitHub avatar images. No claim of fully offline operation is appropriate. [E8, E9]</p>
+<p>The telemetry model excludes job logs, raw process arguments and raw runner paths from heartbeat payloads; it still exposes host facts and operational metadata to the dashboard. MCP responses intentionally reduce sensitive fields, but display names and repository/workflow names can themselves be confidential. Inspect naming conventions and model-provider data handling before connecting an assistant. [E3, E7]</p>
+<h4>Budgets, Persistence and Recovery</h4>
+<p>GitHub polling implements a persisted per-token request budget (1,200/hour with a 1,000-request quota reserve), pacing, conditional requests and retry/reset handling. MCP has separate in-memory concurrency/rate limits. Neither is an LLM token budget nor a limit on CI runtime/spend. Persistent warm jobs can consume disk, CPU and network; impose workflow timeouts and host quotas independently. [E7, E10]</p>
+<p>SQLite uses WAL and transactional schema migrations; listing cursors and polling budgets survive restart. Samples queue only in agent memory (maximum 60, dropping oldest), so a restart or sufficiently long outage loses telemetry, not necessarily jobs. Managed-runner restarts are limited to five attempts/hour; a failing runner eventually needs intervention/restart. Runs/jobs/repos and machine history have no general cleanup in the documented model, and logs need operator rotation. [E3, E4, E10, E11]</p>
+<p>Provisioning deliberately avoids claiming exactly-once external effects. An interrupted agent order becomes failed/unknown rather than blindly replaying registration; inspect partial runner state. Server restart expires unfinished orders whose in-memory registration tokens were lost. The durable local outcome journal is owned by the job account and is not an adversarial integrity boundary. [E5]</p>
+<p>Upgrades use digest checks, journaled swaps and a previous binary for rollback. Binary rollback does not undo database migrations: keep a consistent SQLite backup and compatible binary together. Source tests explicitly cover WAL backup behavior; a naive copy of the main database while it is live can omit committed WAL data. Releases are not signed yet, and a checksum fetched from the same compromised dashboard is not an independent authenticity guarantee. Documentation says live upgrade/drain canaries remain unrun; fake-service tests are not equivalent. [E8, E11, E12]</p>
+<h4>Maturity and Verification Evidence</h4>
+<p>Anonymous metadata at review time reported 27 stars, 2 forks and 145 open items (GitHub's aggregate includes pull requests); latest push was 2026-12-11 04:59:47 UTC. These are volatile context, not quality scores. One release, v0.1.0, was listed. [E17]</p>
+<p>The tree contains 225 Go test files. Representative suites cover auth, provisioning injection/admission, process isolation, MCP limits, Windows discovery, migration/backup, upgrades and retry budgets. CI declares module verification, formatting, vet, race tests, cross-builds, policy/gitleaks checks and release-snapshot installer checks. Workflow actions are commit-pinned, checkout avoids persisted credentials, and fork PRs are excluded from its own self-hosted jobs. This is meaningful source evidence, not proof that every test passes. [E13]</p>
+<p>The public Actions run for the exact reviewed commit was <strong>in progress</strong> when checked: <a href="https://github.com/agent-grid/agentsmith/actions/runs/48717344573">CI run 48717344573</a>. No green result is asserted. No product tests, build, installer, benchmark, security exploit or live GitHub workflow was run for this review. This was a targeted static review, not an exhaustive audit or dependency-vulnerability scan.</p>
+<h4>Evidence and Attribution</h4>
+<p>All source links below are pinned to the reviewed commit; metadata/release and external alternative links are explicitly mutable.</p>
+<ul><li><strong>E1 — Product:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/README.md">README.md</a>.</li><li><strong>E2 — Stack:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/go.mod">go.mod</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/cmd/agentsmith/main.go">cmd/agentsmith/main.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/web/embed.go">web/embed.go</a>.</li><li><strong>E3 — Architecture and limits:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/docs/how-it-works.md">docs/how-it-works.md</a>.</li><li><strong>E4 — Machine lifecycle:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/agent/loop.go">internal/agent/loop.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/runner/keeper.go">internal/runner/keeper.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/runner/drain.go">internal/runner/drain.go</a>.</li><li><strong>E5 — Provisioning and recovery:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/provision.go">internal/server/provision.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/agent/provision/allow.go">internal/agent/provision/allow.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/agent/provision/orders.go">internal/agent/provision/orders.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/runner/add.go">internal/runner/add.go</a>.</li><li><strong>E6 — Exposure monitoring:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/provision_exposure.go">internal/server/provision_exposure.go</a>.</li><li><strong>E7 — MCP authority and limits:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/mcp.go">internal/server/mcp.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/mcp/limits.go">internal/mcp/limits.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/mcp_tools.go">internal/server/mcp_tools.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/docs/connect-an-agent.md">docs/connect-an-agent.md</a>.</li><li><strong>E8 — Security model and HTTP:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/docs/setup.md">docs/setup.md</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/auth.go">internal/server/auth.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/middleware.go">internal/server/middleware.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/SECURITY.md">SECURITY.md</a>.</li><li><strong>E9 — GitHub identity and secret storage:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/github_app.go">internal/server/github_app.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/store/kv.go">internal/store/kv.go</a>.</li><li><strong>E10 — Polling budgets:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/poller_budget.go">internal/server/poller_budget.go</a>.</li><li><strong>E11 — Persistence and backups:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/store/store.go">internal/store/store.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/store/backup_test.go">internal/store/backup_test.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/store/migrate_drain_test.go">internal/store/migrate_drain_test.go</a>.</li><li><strong>E12 — Upgrade implementation:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/upgrade/upgrade.go">internal/upgrade/upgrade.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/upgrade/swap.go">internal/upgrade/swap.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/upgrade/manager.go">internal/upgrade/manager.go</a>.</li><li><strong>E13 — CI and representative tests:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/.github/workflows/ci.yml">.github/workflows/ci.yml</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/provision_injection_test.go">internal/server/provision_injection_test.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/mcp_test.go">internal/server/mcp_test.go</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/internal/server/auth_test.go">internal/server/auth_test.go</a>.</li><li><strong>E14 — Specification:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/SPEC.md">SPEC.md</a>.</li><li><strong>E15 — Benchmark evidence:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/docs/benchmarks.md">docs/benchmarks.md</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/docs/benchmark-samples.json">docs/benchmark-samples.json</a>.</li><li><strong>E16 — Licensing:</strong> <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/LICENSE">LICENSE</a>; <a href="https://github.com/agent-grid/agentsmith/blob/83f8495198400aa52ebabd173be3592b5d2750de/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.</li><li><strong>E17 — Public metadata:</strong> <a href="https://api.github.com/repos/agent-grid/agentsmith">repository API</a>, <a href="https://github.com/agent-grid/agentsmith/releases">releases</a>, <a href="https://github.com/agent-grid/agentsmith/releases/tag/v0.1.0">v0.1.0</a>. Retrieved 2026-12-11 UTC.</li></ul>
+<p><strong>Attribution:</strong> AgentGrid and agent-grid/agentsmith contributors; source MIT, with bundled third-party terms. Review is independent analysis, not a security certification.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Agent Smith</td><td>Small trusted mixed-host fleet, persistent warm caches; operator-owned isolation</td></tr><tr><td>GitHub runner directly</td><td>Fewer components for a few static runners; less fleet coordination</td></tr><tr><td>Actions Runner Controller</td><td>Kubernetes scale sets and ephemeral patterns; more infrastructure</td></tr><tr><td>GitHub-hosted</td><td>Managed fresh environments; different cost/control tradeoffs</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Pilot on dedicated macOS/Linux hosts with a distinct dashboard account and per-trust-domain non-sudo runner accounts. Keep the dashboard private, use TLS or a verified encrypted overlay, restrict GitHub repo/app permissions and explicitly review fork-workflow policy before provisioning. Start observe-only where practical. Audit role labels across workflows; do not assume they isolate release secrets.</p>
+<p>Set operational ownership for backups, log/history growth, runner cache cleanup, token rotation, host patching and revocation/containment. Exercise server restart, partial provision cleanup, drain races and rollback in an isolated pilot before production. Treat Windows management and live upgrade continuity as unverified for deployment planning. No installation is recommended on a personal daily-use machine carrying unrelated credentials.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Credible fleet visibility, constrained provisioning and read-only MCP for trusted private-repository CI. Persistent host jobs are not sandboxed, revocation does not stop runners, and live upgrade/drain assurance remains limited. Pilot on dedicated hosts before relying on it.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/agent-grid/agentsmith">agent-grid/agentsmith</a> · MIT + third-party notices</span>
+    <span><a href="agentsmith.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
