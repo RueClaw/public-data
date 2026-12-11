@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGhost — Review</title>
+<meta name="description" content="A Raspberry Pi Pepper’s Ghost display with generative art and optional local hand tracking—not an AI agent.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / openghost</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">xanderchinxyz/OpenGhost · reviewed 2026-12-11</div>
+    <h1>OpenGhost</h1>
+    <p class="one-liner">A Raspberry Pi Pepper’s Ghost display with generative art and optional local hand tracking—not an AI agent.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">Python · py5 / Java · MediaPipe · Picamera2</span>
+      <span class="chip"><a href="https://github.com/xanderchinxyz/OpenGhost">xanderchinxyz/OpenGhost ↗</a></span>
+      <span class="chip"><a href="openghost.md">Full evidence ↗</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">664</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">47</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Optical hardware, not an agent platform</h3><p>A square screen and beam-splitter cube form a Pepper’s Ghost illusion. The repository includes three sketches and four STL files; speech, accounts and an app platform are not implemented.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Small local pipeline with clear limits</h3><p>100 boids, spatial hashing and a 3,000-point Lorenz history keep demo state bounded. Camera frames feed local MediaPipe inference; no application upload or recording path was found, but dependencies were not audited.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Prototype correctness and recovery gaps</h3><p>Both boid implementations omit vertical velocity alignment. Tracking failure can leave stale active input, and a timed-out shutdown join can race camera closure. No tests, manifest, tags, releases or Actions runs were found.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Graphics</td><td>Python / py5 / Java, P2D and P3D</td></tr>
+<tr><td>Vision</td><td>Picamera2 → OpenCV → MediaPipe Hands</td></tr>
+<tr><td>Concurrency</td><td>Daemon tracking thread; locked latest cursor state</td></tr>
+<tr><td>Hardware</td><td>Raspberry Pi 5, square screen, cube, printed enclosure</td></tr>
+<tr><td>Storage / authority</td><td>Memory-only state; launching user and OS camera permissions</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Build and interaction</h4><p>The <a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/README.md">hardware guide</a> supplies a Pi 5 build list and optional camera setup. <a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/boids_finger_tracking.py#L215-L260">One-hand pinch detection</a> gates cursor attraction/repulsion with smoothing and coordinate clamping. No hardware fit, optical quality or tracking accuracy was tested.</p><h4>Simulation</h4><p><a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/boids.py">Boids</a> uses nine-cell neighbor searches and a speed-color lookup. <a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/lorenz_attractor.py">Lorenz</a> retains 3,000 points but traverses that path each frame; bounded history is not a CPU budget.</p><h4>Evidence and license</h4><p>Reviewed main commit <code>5d09dc2dff24ab2a5be5d05766a03d06897dd136</code>, dated 2026-02-06. Anonymous metadata on the review date showed 664 stars, 47 forks, no releases/tags and zero Actions runs. <a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/LICENSE">MIT, copyright Alexander Chin (2025)</a>; retain notices for substantial reuse, and evaluate dependency terms separately.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Independent scripts, shared-state vision</h4><p>Each sketch invokes run_sketch at module scope. The camera thread publishes position and visibility under a lock; rendering does not queue full frames. There is no timestamp, supervisor, persistence or restart recovery.</p><h4>Correctness</h4><p><a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/boids.py#L162-L165">Non-camera</a> and <a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/boids_finger_tracking.py#L178-L181">camera</a> alignment average both velocity components but update only dx. Sequential mutations make updates order-dependent; boundary steering after speed limiting can exceed the nominal speed cap.</p><h4>Failure handling</h4><p><a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/boids_finger_tracking.py#L215-L262">Tracking exceptions</a> close MediaPipe but do not expire visible cursor state or restart the producer. <a href="https://github.com/xanderchinxyz/OpenGhost/blob/5d09dc2dff24ab2a5be5d05766a03d06897dd136/boids_finger_tracking.py#L312-L324">Shutdown</a> joins for one second then resets the stop event to None, which the worker interprets as permission to continue. If the worker remains alive, camera closure can race it. This is static reasoning, not a reproduced device failure.</p><h4>Privacy and authority</h4><p>No application network client/server, secret, telemetry or frame-save path was found in the three scripts. This is not a dependency-wide offline guarantee. The program uses ordinary user/display/camera authority, without a sandbox. A shared-system-packages environment does not isolate it. Camera consent remains important; anyone in view may influence the interaction.</p><h4>Budgets</h4><p>Fixed boid/history sizes limit simulation state, not total native/JVM memory or frame time. Dense clusters still approach quadratic neighbor work. Camera resolution and frame rate use library defaults; there is no inference deadline or explicit CPU/GPU cap.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>Fit</td><td>Tradeoff</td></tr>
+<tr><td>py5 / Processing</td><td>Generative art</td><td>Same class of renderer; no complete OpenGhost physical build</td></tr>
+<tr><td>p5.js browser kiosk</td><td>Browser graphics</td><td>Different permissions; requires porting and hardware adaptation</td></tr>
+<tr><td>Local pre-rendered video</td><td>Simple looping display</td><td>No live flocking or hand interaction</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a local build, not a server. README targets Bookworm/Python 3.11, Java and py5; camera use adds Picamera2/libcamera and NumPy below 2. It omits explicit cv2/mediapipe installation and provides no lockfile or tested dependency matrix.</p><p>Before unattended use: pin compatible dependencies, fix alignment, expire stale cursor state, prove worker shutdown and test camera failures plus thermal stability. Start without a camera if interaction is unnecessary.</p><p>Static-only review: no source execution, installations, camera/display access, hardware build or benchmarks. STL/photo assets were inventoried, not validated. Full evidence and limitations are in the companion Markdown review.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>An appealing supervised maker build, not a turnkey unattended appliance. Real flocking and local pinch interaction are offset by missing dependency specifications, asymmetric alignment and camera-thread recovery hazards. Static review only; no hardware or runtime testing.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/xanderchinxyz/OpenGhost">xanderchinxyz/OpenGhost</a> · MIT</span>
+    <span><a href="openghost.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

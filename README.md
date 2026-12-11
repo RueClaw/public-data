@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [openghost.md](reviews/openghost.md) [page](reviews/openghost.html) | [xanderchinxyz/OpenGhost](https://github.com/xanderchinxyz/OpenGhost) | MIT | ⚠️ Interesting | Pi Pepper’s Ghost display; local gesture sketches, dependency gaps and camera-thread recovery limits. Static review. |
 | [agentsmith.md](reviews/agentsmith.md) [page](reviews/agentsmith.html) | [agent-grid/agentsmith](https://github.com/agent-grid/agentsmith) | MIT + third-party terms | ⚠️ Interesting | GitHub Actions fleet control plane; real provisioning and read-only MCP, persistent-host isolation and recovery limits. Static review. |
 | [shmem-is-open-source.md](reviews/shmem-is-open-source.md) [page](reviews/shmem-is-open-source.html) | [Tribal knowledge as an antidote for isolation](https://shmem.secondmoment.ai/blog/shmem-is-open-source/) | N/A (article); Apache-2.0 (code) | ⚠️ Interesting | Local-first agent transcript memory; credible benchmark artifacts, advisory sharing consent and recovery limits. |
 | [monte.md](reviews/monte.md) [page](reviews/monte.html) | [monad-xyz/monte](https://github.com/monad-xyz/monte) | Apache-2.0 | ⚠️ Interesting | Microstructure research/execution framework; queue estimates, cost and restart-risk limits, no proven profitable edge. Paper-only evaluation. |
