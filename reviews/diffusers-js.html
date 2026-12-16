@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusers.js — Review</title>
+<meta name="description" content="Browser-first diffusion pipelines with custom WebGPU kernels and preview-stage deployment evidence.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / diffusers-js</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">huggingface/diffusers.js · reviewed 2026-12-16</div>
+    <h1>Diffusers.js</h1>
+    <p class="one-liner">Browser-first diffusion pipelines with custom WebGPU kernels and preview-stage deployment evidence.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0 + MIT; separate model terms</span>
+      <span class="chip">TypeScript · WebGPU · custom kernels</span>
+      <span class="chip"><a href="https://github.com/huggingface/diffusers.js">huggingface/diffusers.js ↗</a></span>
+      <span class="chip"><a href="diffusers-js.md">Full evidence review</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">66</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">5</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Selected pipelines, not universal Diffusers</h3><p>Six standard families plus modular-only FLUX.3 and Kandinsky ImageSR. Concrete snapshots still need compatible implemented classes and weights.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local generation is not offline operation</h3><p>Models, configs and kernels come over the network. Model revisions default to main; component pinning and licensing need separate attention.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Cleanup is not transparent recovery</h3><p>Resource scopes, staged residency and cancellation are implemented. Availability is advisory; public tests, benchmarks and device-loss replay evidence are absent.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Revision</td><td>a2c0d11b62848cece045ff0f681ba96fdcb4a0f6</td></tr><tr><td>Package</td><td>@huggingface/diffusers 0.0.1-preview.1</td></tr><tr><td>Runtime</td><td>Browser ESM / WebGPU; stock Node parity unverified</td></tr><tr><td>Verification</td><td>Static only; no build or inference</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>Factories and checkpoints—not branding—define support. [S4, S5]</p>
+<table><tbody><tr><td>Family</td><td>Implemented surface</td><td>Important limit</td></tr><tr><td>FLUX.2 Klein</td><td>Standard and modular images</td><td>Two Bonsai binary/ternary 4B MLX checkpoints, not every FLUX model</td></tr><tr><td>DreamLite Mobile</td><td>Standard and modular text-to-image</td><td>carlofkl/DreamLite-mobile</td></tr><tr><td>Ideogram 4.6</td><td>Standard and modular text-to-image</td><td>NF4 checkpoint and named two-step adapter</td></tr><tr><td>Qwen-Image 2.1 / Turbo</td><td>Standard and modular generation/editing</td><td>Named base/GGUF variants, text encoders, selected adapters/VAEs</td></tr><tr><td>Wan 2.1</td><td>Standard and modular text-to-video</td><td>T2V 1.3B, pinned FP16 transformer, separate UMT5 GGUF choices</td></tr><tr><td>ACE-Step 1.5</td><td>Standard text-to-music</td><td>XL turbo; no ACE modular factory entry</td></tr><tr><td>FLUX.3 Klein</td><td>Modular-only distilled pipeline</td><td>GGUF route; base snapshots require supplying a GGUF transformer</td></tr><tr><td>Kandinsky ImageSR</td><td>Modular-only upscaling</td><td>Listed Diffusers/GGUF checkpoints</td></tr></tbody></table>
+<p>Bare Hub IDs are allowlisted. Concrete snapshot URLs bypass that ID lookup but still need compatible implemented classes/configs/weights; they do not grant universal compatibility. Modular pipelines require load_components after construction. Stable Diffusion/SDXL, arbitrary ControlNet pipelines, training and the full Python scheduler ecosystem are not in the reviewed exports. Seeded-noise compatibility is documented, but a matching seed is not proof of image/numerical parity. [S1, S4, S5, S7, S12]</p><h4>Graph/component separation</h4>
+<p>Factories select statically registered classes; checkpoint metadata is separate from constructors for tree-shaking. Components combine configs, weight shapes and GPU graphs. Shared loaders use staged components, independent contexts and lazy resident weights. FLUX.2 uses a specialized GPU pipeline rather than merely inheriting the streamed base. This is substantive local inference, not a remote inference wrapper. [S4, S7, S10, S12]</p>
+<h4>Quantization and streaming</h4>
+<p>GGUF decoding/packing, safetensors ranges, affine low-bit Bonsai and NF4 paths reduce acquisition or residency costs by family. They do not guarantee fit: activations, VAE scratch, text encoders, retained weights and browser storage matter. Model-specific shapes/formats remain compatibility boundaries. [S5, S8, S18]</p>
+<h4>Browser versus Node</h4>
+<p>The documented target is HTTPS/localhost with WebGPU enabled. Availability requests an adapter; no CPU/WASM inference fallback is exposed. Browser/driver/adapter limits, shader features and output sizes remain material. No tested browser/OS/GPU matrix was found. [S1, S11]</p>
+<p>Node 22.14+ is a <strong>development/build prerequisite</strong>, not proof of server inference. The build targets browser; file-io.ts unconditionally exports a browser shim that throws for local reads/writes. RawImage.save detects Node and calls that throwing writeFile path. Node-aware branches are therefore not a working filesystem backend. A custom WebGPU-enabled host might support some operations, but stock Node parity/native GPU provisioning is not supplied or verified here. [S3, S13]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Model Acquisition, Integrity and Licensing</h4><p><strong>Positive controls:</strong> pinned kernel revisions and expected operator IDs; supported model/file lists; HTTP range length checks; strong ETag/immutable-revision identities; invalidation for changed size/identity; bounded stall retries and abort propagation. Failed kernel promises are removed so loads can retry. [S5, S6, S8, S9]</p>
+<p><strong>Limits:</strong> resolveRepo defaults to main. GGUF base snapshots and separate text encoders can resolve independently without inheriting the requested denoiser revision. Top-level pinning is not necessarily a pinned multi-repository model set. Small configs/text are URL-cached without routine revalidation. Cached weights may be reused offline when identity cannot be verified. These availability tradeoffs are not cryptographic attestation; no model-byte digest/signature verification was found in the inspected acquisition path. External kernel implementations and transitive network behavior were not audited. [S7–S9]</p>
+<p>Apache-2.0 covers the library, with MIT notices for ggml-derived GGUF decoders/IQ tables; the build embeds that notice. It does <strong>not</strong> grant model, adapter, output or trademark rights. The Wan registry explicitly warns its CausVid adapter is non-commercial, noting differing CC BY-NC versus CC BY-NC-SA descriptions. Resolve original terms before commercial use; a quantization or ungated mirror does not create new permission. Individual remote model cards/licenses and artifact bytes were not acquired, so no blanket commercial clearance is asserted. [S3, S16, S17]</p><h4>Privacy and Network</h4><p>Generation is designed to run locally, and inspected pipelines contain no prompt-to-hosted-inference submission path. <strong>Local computation is not offline operation or a privacy guarantee:</strong> configs, tokenizers, kernels and multi-gigabyte weights are network dependencies, including Hub/CDN redirects and cache-validation requests. Hosts can observe model choices, IP and timing. Cache Storage/IndexedDB retain downloaded data; the embedding app controls prompt/output logging or upload. [S6–S10]</p>
+<p>The bearer wrapper adds a token only to the exact HTTPS Hub origin, not directly requested CDN/custom origins; redirect handling is delegated to platform fetch. This good boundary does not justify embedding long-lived tokens in public JavaScript. Concrete HTTP(S) locations are supported: applications must restrict untrusted URLs, enforce HTTPS/CORS/egress policy and avoid arbitrary server-side fetching. Registry checks are not an SSRF defense for concrete URLs. No account/token/gated artifact was used here. [S7, S14]</p><h4>GPU Memory, Cancellation and Recovery</h4><p>- <strong>Ownership:</strong> resource scopes, lazy contexts, resident-weight release, partial-load cleanup and disposal waiting for pending releases are valuable safeguards. Supplied devices are documented as caller-owned; actual destruction depends on the external kernels runtime. Retained prompt tensors can deliberately outlive pipelines on supplied devices and require caller lifetime management. [S10, S12, S15]<br>- <strong>Budgets:</strong> streamed components stay resident by default. enable_model_cpu_offload frees and re-streams components; it guarantees neither sufficient VRAM nor identical Python offload semantics. FLUX.2 release_transformer_before_decode is one-shot: subsequent generation throws. No validated aggregate RAM/VRAM ceiling is provided. [S10, S12]<br>- <strong>Availability:</strong> common streamed checks resolve a model and request an adapter, not a full allocation rehearsal. FLUX.2 checks individual buffers via headers but returns ok when headers cannot be read, leaving loading to report failure. Neither proves activation-memory fit or successful inference. [S11, S12]<br>- <strong>Cancellation:</strong> AbortSignal checks cover loading, stages and denoising callbacks. A submitted GPU step finishes first; this is not GPU preemption. Follow the sequential-call rule; no general admission queue is supplied. Abort, await settlement, then dispose rather than racing disposal against active work. [S1, S10, S12, S19]<br>- <strong>Recovery:</strong> stalls get three timeout attempts; failed lazy/kernel loads can retry; cache validators aid reuse. No device.lost handler or recreate-and-replay orchestration was found in this repository. Cleanup is not transparent recovery. After OOM/device loss, fail clearly, release best-effort, recreate device/pipeline and retry only under bounded application policy. No persisted generation resume is demonstrated. [S6, S8, S10, S11, S15]</p><h4>Maturity and Verification</h4><p>The 176-file tree has no committed test suite, benchmark harness, dependency lockfile or .github workflow at this revision. package.json provides a build script (type-check then bundle), not a test script. Anonymous Actions runs and commit check-runs both returned total_count 0. This does not exclude private/upstream testing; the public snapshot lacks that evidence. README requests seeded comparisons with Python but supplies no reproducible performance/accuracy report. [S1–S3, M5–M7]</p>
+<p>No latency, throughput, quality, energy use, cold/warm download totals, memory peaks, repeated-call leaks, cancellation or device-loss behavior was measured. Production evaluation should record GPU/browser/driver, every component revision, quantization, dimensions/frames/duration, seed, steps, cache state and output comparisons. Include quota denial, interrupted downloads, repeated calls, abort in each stage, OOM and device loss. These are proposed acceptance tests, not tests run.</p><h4>Evidence and Provenance</h4><p>Source links below are pinned to the reviewed commit. Grouped references identify related implementation files, not independent runtime verification.</p>
+<p>- <strong>S1</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/README.md">README.md</a>.<br>- <strong>S2</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/package.json">package.json</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/index.ts">src/index.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/index.d.ts">index.d.ts</a>.<br>- <strong>S3</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/build.ts">build.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/tsconfig.json">tsconfig.json</a>.<br>- <strong>S4</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/registry.ts">src/pipelines/registry.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/pipeline_utils.ts">src/pipelines/pipeline_utils.ts</a>.<br>- <strong>S5</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/loaders/registry.ts">src/loaders/registry.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/flux2/checkpoints.ts">src/pipelines/flux2/checkpoints.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/qwenimage21/checkpoints.ts">src/pipelines/qwenimage21/checkpoints.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/modular_pipelines/flux3/checkpoints.ts">src/modular_pipelines/flux3/checkpoints.ts</a>.<br>- <strong>S6</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/kernels/pinned-kernel.ts">src/kernels/pinned-kernel.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/kernels/revisions.ts">src/kernels/revisions.ts</a>.<br>- <strong>S7</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/loaders/hub.ts">src/loaders/hub.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/loaders/hf-hub-cache.ts">src/loaders/hf-hub-cache.ts</a>.<br>- <strong>S8</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/io/http-byte-source.ts">src/utils/io/http-byte-source.ts</a>.<br>- <strong>S9</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/io/byte-range-cache.ts">src/utils/io/byte-range-cache.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/io/resource-url.ts">src/utils/io/resource-url.ts</a>.<br>- <strong>S10</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/streamed-pipeline.ts">src/pipelines/streamed-pipeline.ts</a>.<br>- <strong>S11</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/availability.ts">src/pipelines/availability.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/pipeline-runtime.ts">src/pipelines/pipeline-runtime.ts</a>.<br>- <strong>S12</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/flux2/flux2-klein-pipeline.ts">src/pipelines/flux2/flux2-klein-pipeline.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/flux2/pipeline-gpu.ts">src/pipelines/flux2/pipeline-gpu.ts</a>.<br>- <strong>S13</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/io/file-io.ts">src/utils/io/file-io.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/io/file-io.browser.ts">src/utils/io/file-io.browser.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/raw-image.ts">src/utils/raw-image.ts</a>.<br>- <strong>S14</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/io/hub-url.ts">src/utils/io/hub-url.ts</a>.<br>- <strong>S15</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/gpu-resources.ts">src/utils/gpu-resources.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/loaders/resident-weights.ts">src/loaders/resident-weights.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/session-cache.ts">src/utils/session-cache.ts</a>.<br>- <strong>S16</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/LICENSE">LICENSE</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/utils/gguf/LICENSE.ggml">src/utils/gguf/LICENSE.ggml</a>.<br>- <strong>S17</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/wan/checkpoints.ts">src/pipelines/wan/checkpoints.ts</a>.<br>- <strong>S18</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/loaders/gguf-weights.ts">src/loaders/gguf-weights.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/loaders/gguf-pack.ts">src/loaders/gguf-pack.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/quantizers/bnb/nf4.ts">src/quantizers/bnb/nf4.ts</a>; <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/models/flux2/mlx-quant.ts">src/models/flux2/mlx-quant.ts</a>.<br>- <strong>S19</strong>: <a href="https://github.com/huggingface/diffusers.js/blob/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/src/pipelines/callable.ts">src/pipelines/callable.ts</a>.<br>- <strong>M1</strong>: <a href="https://api.github.com/repos/huggingface/diffusers.js">public metadata/tree</a>.<br>- <strong>M2</strong>: <a href="https://registry.npmjs.org/@huggingface%2fdiffusers">public metadata/tree</a>.<br>- <strong>M3</strong>: <a href="https://api.github.com/repos/huggingface/diffusers.js/releases">public metadata/tree</a>.<br>- <strong>M4</strong>: <a href="https://api.github.com/repos/huggingface/diffusers.js/tags">public metadata/tree</a>.<br>- <strong>M5</strong>: <a href="https://api.github.com/repos/huggingface/diffusers.js/actions/runs">public metadata/tree</a>.<br>- <strong>M6</strong>: <a href="https://api.github.com/repos/huggingface/diffusers.js/commits/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6/check-runs">public metadata/tree</a>.<br>- <strong>M7</strong>: <a href="https://github.com/huggingface/diffusers.js/tree/a2c0d11b62848cece045ff0f681ba96fdcb4a0f6">public metadata/tree</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Options</td><td><table><tbody><tr><td>Option</td><td>Best fit</td><td>Tradeoff</td></tr><tr><td><a href="https://github.com/huggingface/diffusers">Python Diffusers</a></td><td>Broad PyTorch diffusion and native/server workflows</td><td>Broader ecosystem; Python/native execution, not this browser API</td></tr><tr><td><a href="https://github.com/huggingface/transformers.js">Transformers.js</a></td><td>Browser NLP, vision, audio and multimodal tasks via ONNX Runtime</td><td>Complementary, not a diffusion substitute; RawImage layout is intentionally compatible</td></tr><tr><td><a href="https://github.com/mlc-ai/web-stable-diffusion">MLC Web Stable Diffusion</a></td><td>Compiler-driven browser diffusion</td><td>TVM compile/deploy workflow rather than this checkpoint/component API; not asserted a current drop-in model equivalent</td></tr></tbody></table>
+<p>Alternative positioning was checked against public metadata/READMEs, not installed or benchmarked. No speed/maturity ranking is implied.</p></td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Host over HTTPS. Pin exact package and all component snapshots; budget download and persistent storage before loading. Audit remote kernels: hosting the app alone does not make it air-gapped. Mirrors require compatible CORS/ranges and redistribution rights.</p>
+<p>Limit dimensions/frames/duration and parallelism, report progress/residency, provide cancellation/disposal and a failed-device recovery route. Use browser Blob/PNG output rather than assuming Node filesystem save works. Keep credentials out of public bundles. Promote to a deploy candidate only after platform-specific tests and complete model-license/pinning review.</p><p>Anonymous accessibility/canonical identity were verified; no matching prior public review/index entry was found. This is a static preview-source review, not an external-kernel security audit, model provenance audit, tarball comparison or benchmark. Metadata can change after retrieval. Artifact checks cover citations, markup/template, links, redaction and task-only publication—not inference correctness.</p>
+<p><strong>Attribution:</strong> Hugging Face, huggingface/diffusers.js (Apache-2.0); ggml-derived components, ggml authors (MIT). Model/adapter terms separate. No source code or model weights redistributed.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Substantive browser-generation architecture, not full Python Diffusers parity. Prototype with pinned checkpoints; production fit needs GPU, memory, output-parity and recovery tests. Static only: no installs, inference or model downloads.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/huggingface/diffusers.js">huggingface/diffusers.js</a> · Apache-2.0 + MIT; separate model terms</span>
+    <span><a href="diffusers-js.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
