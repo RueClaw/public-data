@@ -2,111 +2,126 @@
 
 **Repo:** https://github.com/malik-na/hypr-computer
 **Author:** Naeem Malik (malik-na)
-**License:** MIT; retain copyright and permission notice when redistributing substantial portions. External tools retain their own licenses.
-**Reviewed:** 2026-11-22 (UTC)
-**Revision:** `ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d` (main); entire tracked source tree, especially server, installers, plugin manifests and tests. Plugin manifest version 0.3.0; no public releases or tags returned at retrieval.
-**Verification:** Static review plus Python syntax parsing and seven synthetic pure-helper assertions passed in a network-isolated, secret-free sandbox. Upstream pytest suite and desktop integration were not run.
-**Stack:** Python 3.11+, MCP Python SDK / FastMCP, uv, Bash, Hyprland, grim, ydotool/uinput, wtype.
-**What it is:** A small local stdio MCP adapter that gives an AI client screenshot-based control of an existing Hyprland desktop—not a model, autonomous agent, remote desktop service or macOS automation layer.
+**License:** MIT; preserve copyright and permission notices for substantial redistribution. Dependencies retain their own terms.
+**Reviewed:** 2026-12-16 (UTC)
+**Revision:** 943d2a3332bb0a5674074736632e872db2f11cb7, annotated tag v1.5.1 (peeled commit verified); release published 2026-12-15 22:42:55 UTC. Scope: Rust workspace, installer, documentation, CI, test/spec definitions and public metadata.
+**Verification:** Static review only; no source execution, builds, installs, desktop access, live probes, model calls or upstream tests run.
+**Stack:** Rust 2024 / 1.100.0, Smithay, Tokio, rmcp, Chromium DevTools, AT-SPI2, systemd user sockets.
+**What it is:** A local MCP service giving each agent a separate Wayland screen, with optional Hyprland live views. Not an LLM, hosted desktop or OS sandbox.
 
----
+## Update Notes
+
+This refresh supersedes the 2026-11-22 review of ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d (plugin 0.3.0). The Python adapter controlling the existing desktop was replaced by a Rust daemon and per-agent Smithay compositor. Current code adds takeover/stop controls, app/site limits, profiles, accessibility and workflow replay; release artifacts, a lockfile, extensive tests and TLA+ models now exist. The old whole-desktop capture, uinput installation and missing-uninstaller findings must not be applied to v1.5.1. Earlier helper assertions are historical, not tests of this revision.
 
 ## Verdict
 
-⚠️ **Interesting — compact Hyprland integration, not a safe unattended desktop boundary.** The coordinate transforms, direct compositor cursor placement and split typing paths are useful, understandable engineering. However, client approval is the only action-consent layer; capture covers all monitors, input reaches the active desktop, and installation persists broad input authority. Consider only a deliberately isolated desktop with explicit client approvals, not a sensitive everyday session.
+⚠️ **Interesting — substantial desktop separation, not a hostile-agent sandbox.** The separate compositor and centralized input guard are useful engineering. Consider supervised evaluation with disposable data, not unrestricted access to a sensitive login session. Same-user filesystem/process authority, cooperative network limits and incomplete aggregate resource controls remain decisive boundaries.
 
 ## What It Is
 
-The client supplies the agent loop and model. This server exposes nine tools: screenshot, click, move, drag, scroll, type_text, key, cursor_position and list_windows. It uses local subprocesses to capture and control a running Hyprland session, including session discovery when started from SSH or tmux. “Omarchy Mac” describes Linux running on Apple hardware, not macOS support. The README reports development on an M3 Max MacBook Pro with Omarchy/Arch Linux ARM; that is upstream testimony, not compatibility independently established here. [1][2]
+An MCP client starts a stdio shim connected to a socket-activated local daemon. Each connection gets its own compositor and apps. The agent receives that compositor’s pixels, not an all-monitor host screenshot. Optional live-view windows appear on Hyprland workspace 10; clicking one transfers control to the human, and double Escape hands it back. The client supplies the model, approvals UX and reasoning loop. [1][2]
 
-Image-capable MCP clients can receive a JPEG; actual client/model image support remains a prerequisite. There is no accessibility tree, semantic element selector, per-window input channel, built-in LLM or workflow planner. Extensive client configuration examples are documentation, not proof that every listed integration works. [1]
+The current registry has 17 tools, including screenshots, pointer/keyboard actions, app launch, browser navigation, accessibility text/controls, batching and saved workflow replay. Native accessibility uses a private AT-SPI bus; Chromium uses its DevTools pipe. App accessibility quality remains a prerequisite. The old nine-tool pixel-only description is obsolete. [3][4]
 
 ## Stack
 
-| Layer | Technology / boundary |
+| Layer | Implementation |
 |---|---|
-| Protocol | FastMCP local stdio; caller owns model and approval UX |
-| Runtime | Python >=3.11, inline dependency `mcp>=1.10,<2`, launched by uv |
-| Capture | grim JPEG, quality 80, default maximum long edge 1456 pixels |
-| Pointer | Hyprland >=0.55 Lua cursor dispatch; ydotool button/wheel events |
-| Keyboard | ydotool evdev keycodes, wtype for non-ASCII/non-US typing |
-| Installation | Bash, pacman, udev uaccess, modules-load, user systemd service |
-| Storage/auth | No application database or application credential store; local process/session permissions |
+| Transport | MCP stdio shim → Unix socket → rmcp daemon |
+| State | Pure domain state machines; owner task and message passing |
+| Desktop | Per-agent Smithay compositor; GLES with Pixman fallback |
+| Browser | Chromium-family browser, dedicated profile/home, DevTools pipe |
+| Accessibility | Chromium AX tree and native AT-SPI2 |
+| Persistence | Private action logs, optional screenshots, profiles and workflows |
+| Build | Cargo.lock, pinned Rust 1.100.0, native graphics/keymap libraries |
 
-## Key Features
+## Key Features and Claim Checks
 
-### Coordinate handling is explicit, but freshness is only advice
+### Separate screen, not a separate security principal
 
-`Layout` converts logical monitor rectangles into screenshot coordinates, including scale, negative offsets and rotated outputs. Cursor motion goes through Hyprland rather than accelerated relative mouse motion. These transformations have focused unit tests; our synthetic checks corroborate basic arithmetic. But actions recompute the current layout: no saved screenshot identity, frame token, expiration, target-window binding or changed-screen rejection exists. A layout/focus/content change between capture and click can misdirect input. Coordinates are not bounded to the captured image. [2][3]
+Capture renders the agent compositor and caches unchanged PNGs; input is delivered within its seat. App launches replace display/runtime paths, strip several host-session variables and force Wayland toolkit backends. This is materially better than global input-device control. It is not a portal permission grant over the host desktop, and the implementation does not require the old uinput setup. [4][5]
 
-### Typing pragmatism, not semantic targeting
+Ordinary apps still inherit the parent environment except selected removals: the launcher does not clear it to a minimal allowlist. They run under the same Unix user with normal filesystem/process permissions. A replacement runtime path does not prevent malicious programs locating same-user sockets or files. Environment-held secrets may remain available if present in the daemon environment. The browser gets a replacement HOME and XDG paths, not a filesystem jail. Documentation explicitly admits an agent with a shell can change its limits. Interpret isolation as normal-operation desktop routing, not containment of adversarial code. [2][5]
 
-ASCII on a US layout uses ydotool; other runs use wtype, prefixed with a Shift tap to address an upstream-reported Chromium first-key issue. Text follows the currently focused window. Shortcuts use physical US-layout keycodes. Argument arrays and `--` before text avoid shell interpolation and option interpretation; this is a useful narrow defense, not protection against an agent deliberately opening a terminal and typing executable commands. [2]
+### Human arbitration is implemented
 
-### Session discovery reduces setup friction and weakens explicit targeting
+One registry guard checks admission/limits; composed batch/workflow steps re-enter it. Per-session calls are serialized. Stop checks and input-release coordination exist; takeover queues agent calls. The stop response warns that part of an action may already have happened. These are meaningful controls, not per-action approvals, rollback or exactly-once effects. Stopping input does not freeze apps, undo submissions or revoke established connections. [3][6]
 
-The server copies its environment, finds Wayland sockets, selects a recent live Hyprland instance and assumes the user runtime ydotool socket. This makes non-desktop launch contexts practical, but separate socket-selection heuristics need not identify the same intended session when several are available. There is no interactive session-selection or ownership-confirmation step inside tool execution. [2]
+### Policies are cooperative guardrails
 
-## Architecture
+The loopback HTTP proxy checks the request-target host before DNS/connect, including CONNECT destinations. Chromium uses it with loopback bypass disabled, QUIC disabled and restrictive WebRTC UDP policy. Known password-manager windows are vetted before mapping and killed; launch/input rules check app identity/name. [5][7]
 
-`server.py` is 324 lines: pure layout/key/text helpers, session/subprocess helpers, nine nested FastMCP tools, then a self-check and entry point. Each subprocess has a 30-second timeout and captured output; failures become runtime errors. There is no generic shell-execution tool and no HTTP listener configured in the entry point. Authentication/CORS for a network API are therefore not the relevant boundary: launching the stdio process with access to the desktop is the grant of authority. A downstream network wrapper would require a separate security review. [2]
+Other programs can ignore proxy variables; same-user apps can alter limits; unknown password-manager names/app IDs evade the fixed blocklist. Site rules cover subdomains and any port. Established CONNECT tunnels survive policy changes. Resolved IPs are not generally excluded for private/loopback ranges, so hostname policy is not an SSRF/network boundary. The reviewed proxy handler has no per-client authentication: loopback is not per-UID isolation on a shared host. MCP/control Unix sockets rely on filesystem permissions, not independently authenticated agent identities. There is no supplied remote MCP HTTP endpoint; CORS is not the relevant protection. [2][7][8]
 
-The server is largely stateless. `drag` attempts button release in `finally`, which is a good exception-path precaution, but cannot guarantee release after abrupt process death or a failing release subprocess. There is no transaction log, action idempotency, undo, durable task checkpoint, input watchdog or server-enforced human takeover switch. Concurrent client actions and human activity have no explicit application-level arbitration. Click counts have a lower bound but no upper bound; scroll amounts and text size are not operationally capped. Per-subprocess timeout is not a whole-tool budget. [2]
+Timed allow rules expire to unrestricted operation, not deny-all. Read-only protects desktop input, not all disk mutation: controls/read_screen are look operations, while save/forget-workflow use Effect::Unchecked. The design text saying only screenshot is read-only is stale relative to code. [2][3]
 
-## Permissions, Consent and Security
+## Privacy and Secrets
 
-- **Install consent is not action consent.** The installer prints a plan and prompts (default yes); `--yes` skips it. README instructions ask agents to obtain permission first, but prose is not enforcement. The server has no per-action confirmation, per-app allowlist, sensitive-window masking or read-only mode. Client tool-approval settings are decisive. [1][4]
-- **Persistent input authority is broad.** System setup installs packages, writes an active-seat uaccess rule for `/dev/uinput`, persists module loading, loads the module, reloads/triggers udev and enables the ydotool user service. This is not an application-scoped permission or a portal-mediated capture/input consent session. It need not make the server root, but it gives the authorized desktop user powerful virtual input capability. The two fixed `/etc` files are overwritten rather than merged. [5]
-- **Visible content is untrusted.** Screenshots and window titles may contain prompt injection. No source-side instruction/content isolation or policy engine mediates the agent response. The server cannot distinguish harmless typing from financial, destructive or credential-bearing UI actions. [2]
-- **Local execution still matters.** Helper executables are resolved through inherited PATH and receive an inherited environment. Do not confuse lack of shell interpolation with a sandbox or minimal privilege. No executable integrity check or environment secret scrubbing is present. [2]
+“No account/no telemetry” is narrower than “nothing leaves your machine”: the README says the client can send screenshots to its model provider; browsers/apps access the network. Page/accessibility content can prompt-inject the agent. No local guard infers whether typing into a terminal, payment form or delete dialog is authorized. [1][2]
 
-## Privacy, Credentials and Egress
+Action logging redacts typed arguments to lengths; screenshot logging is opt-in and retention defaults to three days. However, recording retains up to 1,000 actions with **unredacted arguments in memory** and small target image patches. Saving a workflow turns typed text/URLs into inputs by default; explicitly fixed values are written literally, while declared secrets remain required inputs. Other action arguments and reference patches require review before persistence. “Typed text is never stored” describes the action log, not every memory/persistence path. Named profiles deliberately retain cookies/authenticated state; fresh profiles are default. [9]
 
-Capture includes every monitor, with no selectable-region or redaction option. JPEGs use a temporary file, are read into memory, and normally unlink on context exit; abnormal termination may leave a temporary file. Returned image bytes and window titles leave the server through MCP. Client/model providers may store or transmit them: the absence of a direct HTTP client in this server does **not** mean end-to-end local privacy. `list_windows` enumerates Hyprland clients with workspace, application class, title and geometry, not just the focused window. [2]
+Accessibility skips known password fields and known vault applications are blocked, but this is not general secret detection or pixel redaction. Plain-text secrets in editors, terminals, websites or command output remain possible. Clipboard sharing is limited to takeover by design, itself a deliberate information transfer. [2][4][7]
 
-No explicit clipboard read/write API, telemetry sender, secret vault, credential extraction routine or persistent screenshot database appears in the reviewed code. UI shortcuts can nevertheless paste clipboard contents or expose secrets onscreen. Typed text is passed as subprocess arguments, creating possible exposure through process inspection; captured subprocess errors may flow back to the client. The server inherits the launching process environment. Do not type secrets through this interface merely because it has no credential field. [2]
+## Architecture, Budgets and Recovery
 
-The advertised “read-only” `--check` does not click/type, but **does capture a real screenshot** into a temporary file and queries session/input metadata. It is not privacy-neutral. We did not run it. Installation/update also contacts package/repository infrastructure, and uv resolves/downloads Python dependencies; client model egress is a separate boundary. [2][4][5]
+The domain/ports/adapters/tools split and pure lifecycle functions make rules inspectable. Workspace lints forbid project unsafe code and deny several panic/placeholder patterns; this does not audit dependencies. TLA+ models cover lifecycle, stop, takeover, notices, profiles and limits. Models check modeled rules, not the entire running compositor/OS. [6][10]
 
-## Installation, Updates and Removal
+Concrete bounds include 50 batch steps, 1,000 recorded steps, 64 MiB screen replies, 10-second screen startup/answer deadlines, 20-second browser-load waits, and accessibility limits of 500 nodes, depth 32, 16 KiB text and a three-second walk deadline. App output tails retain 2,000 bytes. Proxy heads are capped at 64 KiB with 30-second header/connect budgets. [4][5][7][9][11]
 
-This is an assessment, not an installation recommendation. The README advertises a mutable hosted curl-to-shell bootstrap without an explicit URL scheme; it is not a pinned, authenticated release artifact recipe. The hosted bootstrap itself was not acquired or executed. The checked-in installer clones the current default branch, pulls existing checkouts with `--ff-only`, or downloads a main-branch archive without a checksum/signature gate. An existing checkout is updated without verifying its origin first. There is no dependency lockfile: the MCP SDK is range-constrained, not reproducibly pinned. Version 0.3.0 in plugin metadata is not evidence of a tagged or signed release. [1][4][6]
+These are not aggregate resource controls. Four is the **live-view** cap, not an agent/session cap. The owner uses an unbounded channel; session/proxy accept paths spawn tasks without a visible aggregate semaphore. CONNECT copying has no lifetime/byte ceiling there. Generated systemd units set no explicit CPUQuota, MemoryMax or TasksMax. No RAM/CPU/latency benchmark was reproduced. Screen size is currently a compile-time 1280×800 constant, despite design prose describing configurability. [5][7][8][11]
 
-Positive details: config updates preserve unrelated JSON keys; existing configs get `.bak-hypr-computer` backups; replacement uses a temporary file and rename; non-plain JSON is refused rather than silently stripped. Codex registration skips an existing named block rather than reconciling a stale path. Backups use a fixed name and can be overwritten. Newly created replacement files use ordinary process umask rather than explicitly preserving restrictive file modes; if a client config contains credentials, review resulting permissions and backup handling. This is a code-level risk, not a demonstrated leak. [4]
+Disconnect cancels session work and triggers teardown; protocol failure kills the screen process group. Cleanup also scans processes for the screen’s inherited runtime-directory marker to catch ordinary detached children. This is pragmatic recovery, not an adversarial process cage: an escaping process can change its marker. Saved-profile browsers get bounded graceful-close time; daemon shutdown has bounded grace periods. Systemd can restart the service, not restore a durable task checkpoint. Re-observe after interruption rather than repeating possibly completed external actions. [5][6][8]
 
-Installation is not transactional: system changes can remain after self-check or client-registration failure. Some client failures are reported as manual setup warnings. No uninstaller or automatic rollback is included. Removal needs deliberate reversal of client entries/plugin registration, the installed checkout, applicable ydotool service enablement, uinput rules/module-loading changes and optional packages/caches/backups; shared dependencies and pre-existing rules must not be blindly deleted. [4][5]
+## Hyprland / Wayland and Self-Hosting Notes
+
+- Linux x86-64/ARM64 and systemd are documented targets. README reports Hyprland 0.57.2 testing; architecture notes mention 0.56/0.57 on Apple Silicon Linux, not macOS. [1][2]
+- Host Hyprland supplies live views/watch integration and fallback notice; headless agent screens do not require that integration. GNOME/KDE live-view parity is unestablished. [2]
+- X11-only apps are unsupported: no X server is provided. Chromium-family browsers are supported for open_url, not arbitrary Firefox integration. Native toolkit/graphics compatibility needs machine-specific validation. [2][5]
+- Installer changes user binaries, systemd socket/service and client registrations without sudo. Update/uninstall and recovery now exist. The checked-in bootstrap downloads/extracts binaries and executes their version command without a separate checksum/signature gate; HTTPS/release-account trust is not artifact attestation. The hosted bootstrap was not executed or independently audited. [12]
+- Evaluate under a dedicated low-privilege OS user or disposable VM with no valuable data/tokens. Prefer browser-specific automation when desktop access is unnecessary. Separate HOME, user-service installation and site allowlists are not sandboxing.
 
 ## Maturity and Verification
 
-Public unauthenticated GitHub metadata on 2026-11-22 reported creation on 2026-11-21, last push 2026-11-22 00:57:00 UTC, one star, zero forks and zero open issues/PRs in the aggregate counter. Releases and tags endpoints returned empty arrays. The reviewed commit is dated 2026-11-22 00:56:58 UTC. These are a very early project snapshot, not reliability metrics. The source clone was shallow; historical development breadth was not established. [7]
+Anonymous metadata retrieved 2026-12-16 UTC reported 29 stars, 3 forks, 7 open issues and last push 2026-12-15 22:42:35 UTC. v1.5.1 matches the checked-out commit and workspace/plugin versions. Popularity is not quality proof. Open reports include possible negative-size surface-damage crashes in debug builds (#146), missing GPU-startup-probe coverage (#148), and no-network follow-ups (#163); these are upstream reports, not reproduced findings. [13]
 
-The tracked tree contains 11 pytest test functions (13 cases including parametrization) for layout conversion, chord parsing/order, text splitting, keyboard detection and UTF-8 environment handling. No CI workflow, installer tests or live MCP/desktop integration tests are tracked. Upstream hardware/version claims and the Chromium workaround were not reproduced. [3]
+Tests now span lifecycle, input isolation, limits/proxy, privacy, profiles, takeover, install/update and accessibility. Rust CI defines locked tests, formatting and Clippy on x86-64/ARM64, but rust.yml is manual-dispatch, not push/PR-triggered. The old ci.yml is also manual and runs Python tests. Binaries/TLA run on main pushes. The exact-head actions query returned successful binaries, TLA and tests-untouched-selftest runs, **not an exact-head Rust test run**. Those observations support only those specific conclusions. [10][14]
 
-**Actually run:** Python AST parsing plus seven reviewer-authored assertions for HiDPI forward/reverse conversion, chord parsing, release order, text argument delimiter, non-US typing command selection and multi-monitor geometry. All passed inside a network-isolated sandbox with a cleared environment, synthetic runtime directory, no home/session sockets and no host desktop devices. Only pure helpers were called; no source subprocess, capture, installer or MCP startup ran. These checks are not the upstream pytest suite (pytest was unavailable and was not installed), and do not validate actual input delivery, capture accuracy, focus races, SDK compatibility or cross-client behavior.
+The live suite is separately gated, ignored by ordinary cargo test, requires authenticated Claude Code and can incur model charges. Its README describes nested fake host/Hyprland fixtures for views even when run on real hardware; it is not broad compositor compatibility proof. No live result was independently reproduced. [15]
+
+**Actually verified:** anonymous eligibility, canonical prior-review comparison, release tag peeling, static code/doc/test/workflow inspection, and review-artifact citation/link/template/markup/redaction/diff checks. **Not verified:** compilation, runtime behavior, install/rollback correctness, real desktop delivery/capture, leak resistance, model task success, performance, dependency vulnerability status or end-to-end client compatibility. No source code ran.
 
 ## Comparison
 
 | Option | Prefer when | Tradeoff |
 |---|---|---|
-| hypr-computer | An MCP agent needs basic control of an explicitly disposable Hyprland session | Small adapter, but whole-desktop authority and visual targeting |
-| Direct [grim](https://gitlab.freedesktop.org/emersion/grim), [ydotool](https://github.com/ReimuNotMoe/ydotool), [wtype](https://github.com/atx/wtype) | A deterministic, narrow script suffices | Avoids model/tool-loop complexity; still requires careful device/session permissions |
-| [Playwright](https://github.com/microsoft/playwright) | The task is confined to a browser | DOM/locator-oriented automation and dedicated browser contexts; not general desktop control |
-| Portal-mediated remote-desktop/screencast designs | Explicit compositor-mediated session consent is required | Different integration and compositor support; not supplied by this repo |
+| hypr-computer | Supervised native Wayland use without normal host-focus interference | Dedicated-screen UX; same-user authority remains |
+| [Playwright](https://github.com/microsoft/playwright) | Browser-only work with DOM targeting | Deterministic locators; contexts are not OS isolation |
+| [cua](https://github.com/trycua/cua) | Broader computer-use or VM-oriented environments | More orchestration; assess the selected backend boundary |
+| [xdg-desktop-portal](https://github.com/flatpak/xdg-desktop-portal) designs | Compositor-mediated capture/remote-desktop consent | Different authority model, not a drop-in isolated-screen MCP server |
 
-The useful pattern to study is the separation of coordinate transforms and text-command construction from desktop I/O. Before broader adoption, prioritize explicit session/target selection, stale-frame rejection, input bounds and serialization, approval/human-takeover integration, privacy-conscious capture, reproducible dependencies and tested install/uninstall behavior. Alternatives above are scope comparisons, not tested drop-in replacements.
+These are scope comparisons, not newly benchmarked replacements. The useful patterns are centralized admission for composed tools, pure lifecycle machines and headless rendering decoupled from live-view windows. No source extraction is needed.
 
 ## Evidence
 
-All code citations pin the reviewed SHA. Public metadata is mutable and was retrieved 2026-11-22 UTC.
+Code/document links pin v1.5.1; metadata, issue and action pages are mutable observations retrieved 2026-12-16 UTC.
 
-1. [README: purpose, client requirements, limitations, upstream platform/version claims](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/README.md).
-2. [server.py: layout/text helpers L50–130, session/subprocess L136–175, tools L181–271, self-check L274–324](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/server.py).
-3. [tests/test_server.py: complete helper test scope](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/tests/test_server.py).
-4. [install.sh: download/update, configuration backups and registration](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/install.sh).
-5. [scripts/install-system.sh: persistent device/service changes](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/scripts/install-system.sh).
-6. [Plugin version/license metadata](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/.claude-plugin/plugin.json), [MIT license](https://github.com/malik-na/hypr-computer/blob/ac29d4702ffdb52e8496d6c4b97bb4f1ce6e6d5d/LICENSE). Dependencies are separately licensed (including AGPL ydotool); MIT here does not relicense those components.
-7. [Public repository metadata](https://api.github.com/repos/malik-na/hypr-computer), [releases](https://api.github.com/repos/malik-na/hypr-computer/releases), [tags](https://api.github.com/repos/malik-na/hypr-computer/tags).
+1. [README.md](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/README.md).
+2. [docs/design.md](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/docs/design.md); [docs/how-it-works.md](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/docs/how-it-works.md).
+3. [rust/crates/tools/src/registry.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/registry.rs); [rust/crates/tools/src/save_workflow.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/save_workflow.rs); [rust/crates/tools/src/forget_workflow.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/forget_workflow.rs).
+4. [rust/crates/screen/src/a11y.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/a11y.rs); [rust/crates/screen/src/compositor/capture.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/compositor/capture.rs).
+5. [rust/crates/screen/src/launch.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/launch.rs); [rust/crates/screen/src/browser.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/browser.rs); [rust/crates/screen/src/process.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/process.rs); [rust/crates/screen/src/strays.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/strays.rs); [rust/crates/screen/src/lib.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/lib.rs).
+6. [rust/crates/domain/src/lifecycle.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/domain/src/lifecycle.rs); [rust/crates/daemon/src/owner/stops.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/daemon/src/owner/stops.rs).
+7. [rust/crates/daemon/src/proxy.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/daemon/src/proxy.rs); [rust/crates/screen/src/compositor/vaults.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/screen/src/compositor/vaults.rs).
+8. [rust/crates/daemon/src/listen.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/daemon/src/listen.rs); [rust/crates/daemon/src/serve.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/daemon/src/serve.rs).
+9. [rust/crates/tools/src/type.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/type.rs); [rust/crates/tools/src/recording.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/recording.rs); [rust/crates/tools/src/workflow.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/workflow.rs); [rust/crates/daemon/src/config.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/daemon/src/config.rs).
+10. [rust/Cargo.toml](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/Cargo.toml); [.github/workflows/rust.yml](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/.github/workflows/rust.yml); [.github/workflows/tla.yml](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/.github/workflows/tla.yml); [specs/README.md](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/specs/README.md).
+11. [rust/crates/tools/src/batch.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/tools/src/batch.rs); [rust/crates/daemon/src/owner.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/daemon/src/owner.rs); [rust/crates/domain/src/view.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/domain/src/view.rs).
+12. [install.sh](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/install.sh); [rust/crates/cli/src/main.rs](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/rust/crates/cli/src/main.rs).
+13. [Metadata](https://api.github.com/repos/malik-na/hypr-computer); [v1.5.1](https://github.com/malik-na/hypr-computer/releases/tag/v1.5.1); [issues](https://github.com/malik-na/hypr-computer/issues).
+14. [.github/workflows/binaries.yml](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/.github/workflows/binaries.yml); [.github/workflows/ci.yml](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/.github/workflows/ci.yml); [exact-head binaries run](https://github.com/malik-na/hypr-computer/actions/runs/49665650076); [TLA run](https://github.com/malik-na/hypr-computer/actions/runs/49665650362).
+15. [tests/live/README.md](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/tests/live/README.md).
 
 ---
 
-**Attribution:** Naeem Malik / malik-na/hypr-computer, MIT. This review contains independent analysis, not redistributed implementation code.
+**Attribution:** Naeem Malik / malik-na/hypr-computer, [MIT](https://github.com/malik-na/hypr-computer/blob/943d2a3332bb0a5674074736632e872db2f11cb7/LICENSE). Independent analysis; no implementation code redistributed.
