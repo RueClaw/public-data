@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [reflex.md](reviews/reflex.md) [page](reviews/reflex.html) | [reflex-prover/reflex](https://github.com/reflex-prover/reflex) | MIT; imported notices | ⚠️ Interesting | Distributed-system refinement proofs; strong audit surfaces, unclosed OpenRaft assumptions and conditional host/recovery guarantees. Static review. |
 | [forkable-searchable.md](reviews/forkable-searchable.md) [page](reviews/forkable-searchable.html) | [withoneai/forkable-searchable](https://github.com/withoneai/forkable-searchable) | MIT + third-party terms | ⚠️ Interesting | Local work-tool search and MCP; broad consent, external data flows, bounded ingestion and qualified recovery. Static review. |
 | [kyber.md](reviews/kyber.md) [page](reviews/kyber.html) | [reylosql/kyber](https://github.com/reylosql/kyber) | MIT | ⚠️ Interesting | PostgreSQL live-query engine; precise invalidation, broad-grant caveat, native crash exposure and snapshot recovery. Static review. |
 | [freefall.md](reviews/freefall.md) [page](reviews/freefall.html) | [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) | MIT + optional model terms | ⚠️ Interesting | Voice-and-screen desktop agent; strong gating, unauthenticated brain boundary, qualified privacy and recovery. Static review. |
