@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kyber — Review</title>
+<meta name="description" content="Live SQL queries inside PostgreSQL—not a cryptographic KEM or durable event log.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / kyber</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">reylosql/kyber · reviewed 2026-12-16 (UTC)</div>
+    <h1>Kyber</h1>
+    <p class="one-liner">Live SQL queries inside PostgreSQL—not a cryptographic KEM or durable event log.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">C · PostgreSQL · TypeScript · optional Rust</span>
+      <span class="chip"><a href="https://github.com/reylosql/kyber">reylosql/kyber ↗</a></span>
+      <span class="chip"><a href="kyber.md">Full evidence and limitations</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">493</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">6</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Real execution-informed reactivity</h3><p>Executor read sets match WAL commits to affected queries; the server sends edits rather than every complete result. Identical SQL, parameters, role and settings share work. The application still owns browser transport and authentication.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Do not copy the blanket grant</h3><p>The production guide grants all schema functions to the app, but install SQL deliberately restricts coordinator/ring/logical APIs. Use a narrow function allowlist. RLS is only as trustworthy as the chosen role and tenant identity.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Repair is not durable replay</h3><p>Delta-built results can reach clients before full-query checking. Queue eviction or restart causes a fresh snapshot, not replay of every intermediate event. Worker crashes can restart other PostgreSQL sessions.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Engine</td><td>C/PGXS; PostgreSQL 14–19 preview, standby support from 16</td></tr><tr><td>Driver</td><td>TypeScript/Node; postgres 4.1.1; optional ORM integrations</td></tr><tr><td>Auxiliary path</td><td>Rust/Tokio proxy and patched commit ring; separate trust/capacity assumptions</td></tr><tr><td>State</td><td>Application tables persist; subscriptions and delivery queues do not</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Precise invalidation, conservative fallbacks</h4><p>The observer follows actual scans, including policy/function reads. Whole-table tracking remains the fallback; index and plan quality drive cost. <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/extension/src/observer.c">extension/src/observer.c</a> and <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/extension/src/decoder.c">extension/src/decoder.c</a>.</p><h4>Incremental maintenance with verification</h4><p>Eligible delta and aggregate paths avoid whole reruns, with periodic full checks (60 seconds by default) and idle scrubbing. A mismatch repairs clients and disables that statement’s delta path until restart. This is not proof against incorrect intermediate states. <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/docs/design.md">docs/design.md</a>.</p><h4>Qualified SQL coverage and benchmarks</h4><p>Clocks, foreign/temporary/catalog reads and other untrackable operations are refused; documented blind spots can go stale. Benchmarks include methodology and data but use earlier revisions and narrow workloads, exclude cold sync/browser rendering and differ in RTT/durability. They were not reproduced. <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/benchmarks/README.md">benchmarks/README.md</a>.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Normal path</h4><p>SQL subscription → per-database worker → executor observer / logical decoder → reruns or deltas → shared-memory delivery → application driver. The normal path needs no sidecar, but this tree also includes an auxiliary proxy and patched-core path.</p><h4>Authority mismatch</h4><p>The guide’s grant of EXECUTE on all schema functions includes APIs install SQL deliberately revokes from PUBLIC. On patched builds core_enable changes shared ring state behind that ACL boundary. This is a static least-privilege finding, not a demonstrated exploit. <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/docs/production.md">docs/production.md</a>, <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/extension/sql/kyber--0.1.1.sql">extension/sql/kyber--0.1.1.sql</a> and <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/extension/src/core_bridge.c">extension/src/core_bridge.c</a>.</p><h4>Budgets are real, not total isolation</h4><p>Defaults: 10-second rerun, 10% share per query, 100,000 rows / 8 MB result, worker memory 1/16 RAM per database, 64 MB server-wide delivery and 4,096 channel slots. Driver readers allow an estimated 256 MiB backlog each. RSS and in-flight work exceed accounted worker memory; many queries are not a tenant-wide CPU quota. Set WAL retention limits. <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/extension/src/kyber.c">extension/src/kyber.c</a>, <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/extension/src/delivery.c">extension/src/delivery.c</a> and <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/kybersql/src/live.ts">kybersql/src/live.ts</a>.</p><h4>Recovery and privacy</h4><p>Epochs, leases and digests trigger resubscription and fresh snapshots, not exactly-once replay. Optional loss windows/coalescing relax durability; unlogged rows disappear on crash. SQL text may enter logs/traces. A native worker crash can trigger cluster recovery. The auxiliary proxy rejects non-loopback listeners, takes cleartext passwords and uses NoTls upstream authentication; its internal command queues include unbounded channels. <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/proxy/src/main.rs">proxy/src/main.rs</a> and <a href="https://github.com/reylosql/kyber/blob/57afb854e19bf804e16a1bd00e59c75474cf68cb/proxy/src/auth.rs">proxy/src/auth.rs</a>.</p><h4>Revision and verification</h4><p>Reviewed main: <code>57afb854e19bf804e16a1bd00e59c75474cf68cb</code>. Latest observed release v0.1.1 (2026-12-15) is <code>9d96e6d2ef909a47b82af513620fa5b323dd2905</code>, not this snapshot. The <a href="https://github.com/reylosql/kyber/actions/runs/49717108548">upstream matrix succeeded</a>; optional proxy/core tests can skip. No local product execution, installation or live probes. Stars/forks are retrieval-time metadata, not quality evidence. Full citations and limitations are in the Markdown.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Modest freshness needs</td><td>Polling/refetch is simpler and adds no native failure surface</td></tr><tr><td>Browser/offline state</td><td>Electric or Zero; different sync/client architecture</td></tr><tr><td>Heavy incremental analytics</td><td>Materialize or Feldera; separate compute service</td></tr><tr><td>Existing GraphQL</td><td>Hasura; different API and permission model</td></tr><tr><td>Evidence boundary</td><td>Architectural comparison, not fresh competitor benchmarks</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>Pin the exact release/build and verify extension support. Start with disposable data or a dedicated PostgreSQL 16+ standby, least-privilege roles and explicitly allowed functions. Bound reruns, results, memory and WAL; monitor coarse queries, eviction and delta mismatch counters.</p><p>Test RLS, DDL, slow consumers, restart, slot loss and failover against ordinary SQL before deployment. Keep browser authorization server-side. Leave optional loss windows, coalescing and proxy paths out unless specifically needed. MIT permits reuse with notices; dependency terms remain separate.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A substantive live-query engine worth a controlled pilot, not a blind install on a shared production primary. Precise invalidation and bounded delivery are compelling; native crash exposure, incremental correctness and an overbroad grant recipe require care. Static review only; product tests and benchmarks were not run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/reylosql/kyber">reylosql/kyber</a> · MIT</span>
+    <span><a href="kyber.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

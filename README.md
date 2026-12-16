@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [kyber.md](reviews/kyber.md) [page](reviews/kyber.html) | [reylosql/kyber](https://github.com/reylosql/kyber) | MIT | ⚠️ Interesting | PostgreSQL live-query engine; precise invalidation, broad-grant caveat, native crash exposure and snapshot recovery. Static review. |
 | [freefall.md](reviews/freefall.md) [page](reviews/freefall.html) | [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) | MIT + optional model terms | ⚠️ Interesting | Voice-and-screen desktop agent; strong gating, unauthenticated brain boundary, qualified privacy and recovery. Static review. |
 | [openghost.md](reviews/openghost.md) [page](reviews/openghost.html) | [xanderchinxyz/OpenGhost](https://github.com/xanderchinxyz/OpenGhost) | MIT | ⚠️ Interesting | Pi Pepper’s Ghost display; local gesture sketches, dependency gaps and camera-thread recovery limits. Static review. |
 | [agentsmith.md](reviews/agentsmith.md) [page](reviews/agentsmith.html) | [agent-grid/agentsmith](https://github.com/agent-grid/agentsmith) | MIT + third-party terms | ⚠️ Interesting | GitHub Actions fleet control plane; real provisioning and read-only MCP, persistent-host isolation and recovery limits. Static review. |
