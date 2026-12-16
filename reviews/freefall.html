@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freefall — Review</title>
+<meta name="description" content="A voice-and-screen desktop agent with real safety engineering—and broad desktop authority.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / freefall</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">walidboulanouar/freefall · reviewed 2026-12-16</div>
+    <h1>Freefall</h1>
+    <p class="one-liner">A voice-and-screen desktop agent with real safety engineering—and broad desktop authority.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">MIT + optional model terms</span>
+      <span class="chip">Python · Swift · Rust previews</span>
+      <span class="chip"><a href="https://github.com/walidboulanouar/freefall">walidboulanouar/freefall ↗</a></span>
+      <a class="chip" href="freefall.md">Full evidence review</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">9,661</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">1,693</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Safety floors, not sandbox isolation</h3><p>Commands pass deterministic rules and model risk checks. The native app is explicitly unsandboxed; semantic mistakes and prompt injection remain relevant.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local brain identity needs work</h3><p>MCP HTTP has bearer authentication, but the separate brain WebSocket does not. The app accepts a listener on its local port without proving its identity.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Privacy is a multi-lane configuration</h3><p>Private mode masks other apps, not every secret inside the shared app. A local planner does not automatically localize speech, decision, Live or grounding requests.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Snapshot</td><td>b015caacb838178b6cb7855e0b2e413e052725a5</td></tr>
+<tr><td>Release distinction</td><td>v0.2.0 tag is a different commit; no binary inspected</td></tr>
+<tr><td>Brain</td><td>Python 3.11+, asyncio, httpx, WebSockets, MCP</td></tr>
+<tr><td>Desktop</td><td>Swift/SwiftUI on macOS 14+; Rust preview clients</td></tr>
+<tr><td>State</td><td>SQLite, local JSON memory and optional JSONL logs</td></tr>
+<tr><td>Verification</td><td>Static only; upstream CI success observed, not rerun</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <p>Freefall combines a native menu-bar companion with a Python “brain.” It supports Dry-run, Background, Drive and Guide modes; the app defaults to Background, whereas the CLI defaults to dry-run. Background means acting through the target application's accessibility/input interfaces without moving the user's pointer, <strong>not</strong> a virtual machine or an isolated desktop. Guide refuses acting commands. Drive needs explicit opt-in and uses real input. The README's “#1” and “any model” language is positioning, not a measured ranking or universal compatibility guarantee. <a href="#evidence-s1">S1</a><a href="#evidence-s2">S2</a></p>
+<p>The source contains real provider adapters, local instant-command parsing, a distinct realtime Live agent, and an MCP interface. Live mode is not the same thing as the CLI's <code>--live</code> flag: the former keeps an audiovisual model session open; the latter permits actual input. Documentation explicitly calls Live and the Windows/Linux builds previews and says OpenAI Realtime Live has not been exercised against its live API. <a href="#evidence-s1">S1</a><a href="#evidence-s3">S3</a></p>
+<h4>Streaming with feedback, rather than one blind macro</h4>
+<p>The planner emits one command per line and execution can start before the complete response arrives. Risk assessment can overlap generation, but final decisions are ordered and held-key state is checked again. Element-based actions reduce coordinate guessing, and the client rechecks element context before execution. Fresh frames, acknowledgments, repeat guards and “unverified” outcomes are useful distinctions from merely trusting a model's <code>done</code> claim. <a href="#evidence-s3">S3</a><a href="#evidence-s6">S6</a></p>
+<h4>Meaningful safety layers, not a security sandbox</h4>
+<p>The gate denies selected dangerous typed shell strings, confirms known send/delete/close shortcuts, risk-checks mutations, and imposes a target-name floor for labels such as Send, Delete and Pay. A narrow fast path covers ordinary named text fields; malformed risk replies ask rather than silently allow. A failed or timed-out decider can fall back to an offline keyword heuristic, which is weaker than a visual decision. Disabling confirmations generally converts “confirm” into “allow,” although close/quit shortcuts still ask at this revision. Timeout on the native confirmation pill means <strong>no</strong>, not automatic approval. <a href="#evidence-s6">S6</a></p>
+<p>These controls cannot prove that every app's button labels, keyboard shortcuts or screen content are honest. Untrusted app text is marked as such in prompts, but prompt injection and semantic misclassification remain relevant. Regex deny lists are not shell isolation. The macOS entitlement file explicitly sets App Sandbox to false; granted Accessibility/Screen Recording capabilities are powerful user-session privileges. <a href="#evidence-s6">S6</a><a href="#evidence-s7">S7</a></p>
+<h4>Private capture is concrete; “local” still needs qualification</h4>
+<p>Private mode chooses one app, binds capture to its process instance, masks other windows and refuses capture rather than falling back to the display when the target is unavailable. AX traversal avoids secure-field values. This is worthwhile data minimization, <strong>not</strong> universal screenshot secret redaction: a visible API key, revealed password, document or message inside the shared app is still pixels. Whole-display capture remains the default. <a href="#evidence-s1">S1</a><a href="#evidence-s8">S8</a></p>
+<p>A local planner alone does not make the system offline. Decision, speech recognition, Live, grounding and optional Dexter pointer models have their own routing. Defaults include cloud decision/STT/Live/grounding choices; selected keys and configuration affect fallback behavior. Audio-only local STT does not keep its resulting transcript local when the planner is remote. Strict loopback Whisper handling rejects non-loopback destinations, redirects and proxies; ordinary local provider HTTP clients bypass proxy settings. <a href="#evidence-s2">S2</a><a href="#evidence-s8">S8</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <ol><li>The native client streams frame/audio events and AX context to <code>/v1/session</code> over a local WebSocket by default.</li><li>Python maintains session state, selects planner/decider adapters, parses bounded commands and sends permitted commands back.</li><li>The native executor enforces mode/target constraints, posts input and acknowledges results. Stop/disconnect cleanup cancels work and releases resources; an action already delivered to another app cannot thereby be undone.</li><li>MCP uses a separate control channel to the current app session. No app means its local fallback is dry-run for actions, but observation still captures screen data. <a href="#evidence-s3">S3</a><a href="#evidence-s4">S4</a><a href="#evidence-s5">S5</a><a href="#evidence-s9">S9</a></li></ol>
+<h4>Local authentication is the most important deployment caveat</h4>
+<p>The WebSocket server restricts the path and uses <code>origins=[None]</code>, blocking ordinary browser-origin handshakes. <strong>That is not client authentication:</strong> no bearer token or peer identity check appears in the inspected session admission; modes and Drive consent arrive as client-supplied fields. The CLI also exposes <code>--host</code>, defaulting to loopback. Do not expose this brain to a network or assume a non-browser local program is rejected. This is a static boundary finding, not a demonstrated remote exploit or proof that an arbitrary connection controls an already-connected app. <a href="#evidence-s4">S4</a></p>
+<p>Conversely, MCP HTTP explicitly requires 127.0.0.1 and a 32+-character bearer token with constant-time comparison. POSIX control lives in an owner-private directory; Windows uses a per-run token and endpoint file. These are real protections for <strong>that</strong> interface, not authentication for the separate WebSocket. <a href="#evidence-s4">S4</a><a href="#evidence-s5">S5</a></p>
+<p>On the native side, <code>BrainProcess.ensure</code> treats a successful TCP connection to the configured local port as an already-running brain. It does not establish the listener's identity before using it. A malicious local listener could therefore be mistaken for a brain; source inspection alone does not establish a full attack chain. Keys are only read/passed when starting or owning the child, so this finding must not be misstated as automatic Keychain key forwarding to a stranger. Screens and command trust still deserve attention. <a href="#evidence-s10">S10</a></p>
+<h4>Secrets and outbound traffic</h4>
+<p>The app stores supplied provider keys in the login Keychain and passes selected keys to its own child process environment. CLI keys come from environment variables. Provider-error redaction scrubs configured values and common token shapes, while untrusted working-directory config is forbidden from changing endpoints, key mappings, logging destinations or safety settings. These are strong practical controls, not a guarantee against every future logging path or compromised same-user process. <a href="#evidence-s2">S2</a><a href="#evidence-s10">S10</a></p>
+<p>The Codex provider is more constrained than a general coding-agent invocation: trusted executable resolution, trimmed environment, read-only sandbox, no approvals, ephemeral threads, disabled extra tools/MCP servers and one command-return tool. That contains the <strong>planner subprocess</strong>, not Freefall's desktop executor. <a href="#evidence-s11">S11</a></p>
+<p>No analytics sink was identified in the inspected paths. Nevertheless model requests, GitHub update/catalog-related traffic and optional model downloads are network activity. Do not equate “no telemetry” with “no network.” Remote custom base URLs are trusted destinations; TLS prevents cleartext transport, not an endpoint operator from reading supplied data. <a href="#evidence-s1">S1</a><a href="#evidence-s2">S2</a><a href="#evidence-s12">S12</a></p>
+<h4>Resource Budgets, Persistence and Recovery</h4>
+<ul><li><strong>Useful local bounds:</strong> default capture configuration is 1280-pixel max edge, 4 fps, an eight-frame ring and change gating. Regular tasks default to six planning turns (ten for Drive), 120 seconds and 600 output tokens per planner call. Risk calls have a 2.5-second timeout; WebSocket messages are capped at 8 MiB; push-to-talk buffers at 120 seconds. These are lane-specific defaults, not a measured resident-memory ceiling. <a href="#evidence-s2">S2</a><a href="#evidence-s3">S3</a><a href="#evidence-s4">S4</a><a href="#evidence-s6">S6</a></li><li><strong>Not a financial quota:</strong> multiple planner, decision, transcription, grounding and realtime requests can incur separate costs. No hard session-wide dollar cap was established in the inspected paths. The continuously connected Live lane must not be assumed to inherit the regular task's total 120-second budget. Model sizes and local inference needs vary; README lists roughly 250 MB–1.1 GB optional speech downloads plus an approximately 121 MB engine. <a href="#evidence-s1">S1</a><a href="#evidence-s2">S2</a><a href="#evidence-s3">S3</a></li><li><strong>Local storage can contain content:</strong> JSONL telemetry stores typed text, not screenshot images; new run files are 0600 and directories 0700, but existing directory permissions are preserved. Server session logging defaults off. Disk task databases, app notes and app memory may retain task text. App memory is bounded to 12 tasks and 12 preferences, with up to 1,500 characters sent as planner context. “Stored locally” does not mean “never included in prompts.” <a href="#evidence-s2">S2</a><a href="#evidence-s9">S9</a></li><li><strong>Recovery is not transactional:</strong> server tasks use an in-memory TaskStore and disappear with the session; CLI disk history is different. Cancellation, fresh-frame requirements and disconnect cleanup are present, but there is no general rollback of UI effects or durable exactly-once transaction across app/server crashes. A retry after an ambiguous send/payment needs human inspection, not blind replay. No automatic disk-retention quota was established for run logs/history. <a href="#evidence-s3">S3</a><a href="#evidence-s9">S9</a></li></ul>
+<h4>Maturity, Tests and Supply Chain</h4>
+<p>Anonymous GitHub metadata reported creation on 2026-12-15, last push 2026-12-16T04:05:30Z, 9,661 stars, 1,693 forks and 697 open issues/PRs at retrieval. These fast-moving counters establish neither longevity nor quality. Recent open items included local brain-port identity and cost-accounting work; pending proposals are not fixes in this pinned snapshot. <a href="#evidence-m1">M1</a><a href="#evidence-m2">M2</a></p>
+<p>The exact reviewed SHA has an upstream <strong>successful CI run</strong>: Python on macOS/Ubuntu/Windows, Rust on all three, Swift, installation, Linux E2E, schema, lint, secret/leak scans, dependency audit, workflow checks and MSI all reported success; dependency-review was skipped on this push. CodeQL and Scorecard runs also reported success. Workflow actions are commit-pinned with read-only default permissions and checkout credential persistence disabled. This is observed upstream metadata, not a local rerun, audit attestation or confirmation that every optional API works. Mypy is explicitly report-only. <a href="#evidence-c1">C1</a><a href="#evidence-s13">S13</a></p>
+<p>Tests include safety-floor regression scenarios, malformed decisions, privacy, refusal/retry, timeout and disconnect cleanup. The floor tests document earlier low-risk-score misclassifications and replay them with fakes: valuable regression evidence, not a proof that the entire semantic risk problem is solved. Published speed tables transparently use simulated STT/models/apps and injected delays; they measure pipeline changes, not independently measured production task success or universal latency. <a href="#evidence-s14">S14</a></p>
+<p>Distribution deserves separate scrutiny. The README says macOS downloads are not Developer-ID signed/notarized and Windows MSI is unsigned. The one-line installer verifies SHA256SUMS from the <strong>same release</strong> and then clears quarantine: corruption detection is not independent publisher authentication. A more careful Ed25519 update verifier exists, but the reviewed <code>update_keys.json</code> contains an empty key list, so this source tree cannot establish trusted signed updates from a built-in key. Release binaries, signatures, manifests and build reproducibility were not independently verified. <a href="#evidence-s12">S12</a></p>
+<h4>Evidence and Verification Limits</h4>
+<p>All source links below are pinned to the reviewed commit. File-level citations cover implementation context; this is a targeted review, not a line-by-line audit of every provider or Rust backend. Only public metadata endpoints and repository files were accessed. No private source, user memory, live service probe or paid API call was used. No source tests were executed. Artifact validation checks documentation structure/citations, trusted-template integrity and publication bytes; it does not validate Freefall at runtime.</p>
+<a id="evidence-s1"></a><p><strong>S1:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/README.md">README</a>.</p>
+<a id="evidence-s2"></a><p><strong>S2:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/pyproject.toml">package/dependencies</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/config.py">configuration and defaults</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/providers/_http.py">HTTP transport</a>.</p>
+<a id="evidence-s3"></a><p><strong>S3:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/brain/loop.py">planner loop</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/server/session.py">session orchestration</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/live/agent.py">Live agent</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/server/dispatch.py">dispatch</a>.</p>
+<a id="evidence-s4"></a><p><strong>S4:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/server/__init__.py">WebSocket/control server</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/cli.py">CLI host selection</a>.</p>
+<a id="evidence-s5"></a><p><strong>S5:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/mcp/__init__.py">MCP authentication and tools</a>.</p>
+<a id="evidence-s6"></a><p><strong>S6:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/safety/gate.py">safety gate</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/ClientSession.swift">client confirmation policy</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/UI/BuddyModel.swift">confirmation timeout</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/Executor.swift">executor</a>.</p>
+<a id="evidence-s7"></a><p><strong>S7:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Resources/Freefall.entitlements">entitlements</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/brain/prompt.py">planner prompt</a>.</p>
+<a id="evidence-s8"></a><p><strong>S8:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/Capture.swift">capture</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/AX.swift">AX secure fields</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/Elements.swift">element traversal</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/audio/stt.py">local STT</a>.</p>
+<a id="evidence-s9"></a><p><strong>S9:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/tasks/__init__.py">task store</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/telemetry.py">JSONL logging</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallCore/Memory.swift">app memory</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/app_notes.py">app notes</a>.</p>
+<a id="evidence-s10"></a><p><strong>S10:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallClient/BrainProcess.swift">brain process and port detection</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/app/Sources/FreefallCore/BrainLaunch.swift">child environment</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/redact.py">redaction</a>.</p>
+<a id="evidence-s11"></a><p><strong>S11:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/providers/chatgpt.py">Codex provider restrictions</a>.</p>
+<a id="evidence-s12"></a><p><strong>S12:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/update.py">update verifier</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/src/freefall/update_keys.json">empty trusted-key list</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/docs/install.sh">first-install checksum/quarantine behavior</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/LICENSE">license</a>.</p>
+<a id="evidence-s13"></a><p><strong>S13:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/.github/workflows/ci.yml">CI workflow</a>.</p>
+<a id="evidence-s14"></a><p><strong>S14:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/BENCHMARKS.md">benchmarks and methodology</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/tests/test_gate_floor.py">safety-floor tests</a>, <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/tests/test_disconnect_cleanup.py">disconnect cleanup tests</a>.</p>
+<a id="evidence-s15"></a><p><strong>S15:</strong> <a href="https://github.com/walidboulanouar/freefall/blob/b015caacb838178b6cb7855e0b2e413e052725a5/clients/README.md">Rust preview client documentation</a>.</p>
+<a id="evidence-m1"></a><p><strong>M1:</strong> <a href="https://api.github.com/repos/walidboulanouar/freefall">anonymous repository metadata</a>, <a href="https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0">v0.2.0 release</a>.</p>
+<a id="evidence-m2"></a><p><strong>M2:</strong> <a href="https://github.com/walidboulanouar/freefall/pull/882">brain identity proposal #882</a>, <a href="https://github.com/walidboulanouar/freefall/pull/881">cost accounting proposal #881</a>. Observed open, not credited as merged behavior.</p>
+<a id="evidence-c1"></a><p><strong>C1:</strong> <a href="https://github.com/walidboulanouar/freefall/actions/runs/49715359499">CI for reviewed SHA</a>, <a href="https://github.com/walidboulanouar/freefall/actions/runs/49715359229">CodeQL</a>, <a href="https://github.com/walidboulanouar/freefall/actions/runs/49715359251">Scorecard</a>.</p>
+<p><strong>Attribution:</strong> walidboulanouar/freefall; copyright 2026 Freefall contributors, MIT. Optional NVIDIA speech weights are described upstream as CC BY 4.0; optional Dexter model/server as Apache-2.0. Verify exact model/dependency terms before redistribution; the application's MIT license does not relicense them. No upstream source code or model weights are redistributed in this review.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Need</td><td>Freefall</td><td>Alternative / tradeoff</td></tr>
+<tr><td>Voice desktop tasks</td><td>Open-ended multimodel planning</td><td>Voice Control / Shortcuts for known workflows</td></tr>
+<tr><td>Repeatable browser task</td><td>Visible desktop operation</td><td>Playwright locators and assertions</td></tr>
+<tr><td>Research</td><td>Integrated voice and screen</td><td>Open Interpreter; evaluate separately, not presumed safer</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a local desktop application plus a local brain, not a conventional web service to deploy publicly. For a later authorized evaluation, prefer a separate low-value test user/session, Dry-run or Guide, Private capture of a disposable target, confirmations enabled, and an explicitly inventoried planner/decider/STT/Live/grounder/pointer route. Use provider-side spending limits and avoid enabling Live until its continuous data exposure is acceptable. Do not forward the unauthenticated brain port.</p>
+<p>For Linux/Windows, treat preview status seriously. The Linux documentation distinguishes X11 fixture-backed tests from Wayland portals not yet run at runtime; Wayland private-window ownership is the user's portal selection, not a verified process identity. This review did not test a compositor, native permissions, packaged binaries or device access. <a href="#evidence-s15">S15</a></p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>Worth supervised experimentation, not unattended sensitive work. Strong streamed execution and private-app capture do not replace authenticated brain connections, a sandbox or end-to-end privacy configuration.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/walidboulanouar/freefall">walidboulanouar/freefall</a> · MIT + optional model terms</span>
+    <span><a href="freefall.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
