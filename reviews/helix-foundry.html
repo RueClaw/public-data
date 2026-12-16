@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helix Foundry — Review</title>
+<meta name="description" content="An ontology-building application over company data—not the HelixDB database itself.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--interesting);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / helix-foundry</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">HelixDB/helix-foundry · reviewed 2026-12-16</div>
+    <h1>Helix Foundry</h1>
+    <p class="one-liner">An ontology-building application over company data—not the HelixDB database itself.</p>
+    <div class="verdict-pill">⚠️ Interesting</div>
+    <div class="chips">
+      <span class="chip">Apache-2.0 + third-party terms</span>
+      <span class="chip">Next.js · Go · MySQL · HelixDB</span>
+      <span class="chip"><a href="https://github.com/HelixDB/helix-foundry">HelixDB/helix-foundry ↗</a></span>
+      <span class="chip"><a href="helix-foundry.md">Full review and evidence</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">2,672</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">363</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Product, engine and storage are different layers</h3><p>Foundry coordinates connectors, reviewed ontologies, graph loads and cited answers. The separate ontology sidecar and HelixDB image are not fully audited by reading the application repository.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Local does not mean offline or least-authority</h3><p>Personal mode is owner-authorized; usage telemetry is on by default. Optional Codex tools and Slack relay add distinct data and authority boundaries.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Bounded work is not a global bill or recovery guarantee</h3><p>Model budgets are separate, work limits are large, and sidecar retries lack a response store. Restore needs five consistent volumes; the exact revision has a failed backend test job.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Revision</td><td>fa1d9c133ac87b514891e3caa144bf6a4d1a3698 · local-0.1.10</td></tr><tr><td>Verification</td><td>Static only; no installs, execution, provider calls or live probes.</td></tr><tr><td>Layer</td><td>Technology and responsibility</td></tr><tr><td>Browser/application</td><td>Next.js/React, React Query, React Flow, charts and same-origin API proxy</td></tr><tr><td>Backend</td><td>Go service, REST/gRPC contracts, connectors, API authorization and background workers</td></tr><tr><td>Durable control state</td><td>MySQL with embedded migrations, queued jobs, leases and usage accounting</td></tr><tr><td>Source storage</td><td>S3-compatible synced tables and documents; SeaweedFS locally</td></tr><tr><td>Ontology execution</td><td>External ontology-agent over loopback gRPC; contract 4.40.0 in this source</td></tr><tr><td>Graph</td><td>HelixDB, distinct from the Foundry application</td></tr><tr><td>Optional inference/helper</td><td>Commercial APIs, OpenAI-compatible endpoints, Ollama/LM Studio; host-side Claude Code/Codex helper</td></tr>
+
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>What It Is</h4><p>HelixDB describes Foundry as an open-source alternative to Palantir Foundry's ontology. That is a product-positioning claim, not demonstrated enterprise feature parity. The actual workflow is connect sources → sync tables/documents → draft and review an ontology → load it into HelixDB → explore records or ask the Analyst for cited answers. Founder, the conversational assistant, can prepare operations; automations and optional Slack integration add operational surfaces. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/README.md">[1]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/README.md">[2]</a></p>
+<p>Foundry is the application/control plane, <strong>HelixDB is the graph storage/query engine</strong>, and the <strong>ontology-agent is a separately supplied sidecar</strong>. The repository contains its Go clients, schemas and contract tests, not that image's complete implementation or build recipe. The README calls that image Apache-2.0, but an image-license claim is not a source audit of its internals. Hosted service behavior is likewise not proven by the existence of local source. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/README.md">[1]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/ontologyagent/contract.go">[4]</a></p>
+<p>Public metadata at retrieval reported 2,672 stars, 363 forks, eight open issues/PRs and a last push at 2026-12-15T21:43:41Z. The public release listing contained <code>local-0.1.10</code>, published 2026-12-15T17:44:09Z, whose tag resolves to the reviewed commit. These are snapshot metadata, not quality evidence. <a href="https://api.github.com/repos/HelixDB/helix-foundry/releases">[15]</a></p>
+<h4>Key Features and Claim Checks</h4><h4>A coherent data-to-ontology workflow</h4>
+<p>Connector breadth, versioned drafts, provenance, review decisions, graph browsing and cited Analyst answers form a useful integrated product rather than just a chat box. API/worker implementations, schemas and UI tests substantiate that these are developed surfaces. A citation locates supporting data; it does not prove that a generated ontology, extracted fact, relationship or answer is correct. We did not validate connector correctness against external services or run a representative extraction benchmark. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/README.md">[1]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/README.md">[2]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/ontologyagent/contract.go">[4]</a></p>
+<h4>Access follows sources—but depends on the application and engine</h4>
+<p>The Go access package distinguishes trusted host callers, restricted grantees and readers. Source grants and row-sharing rules are real implementation, including fail-closed behavior for unknown sharing and a 1,000-held-item bound. This is not arbitrary database-level row security: connector-specific rules and load coverage matter. Unmarked internal contexts default to a trusted Host, so correct authentication/actor construction by the embedding host is part of the security boundary. The README explicitly says HelixDB has no per-user permissions of its own. Never expose the underlying graph as an equivalent authorized API. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/access/access.go">[6]</a></p>
+<h4>Confirmation is implemented, not universal</h4>
+<p>Founder normally prepares operations for a person to execute; limited grantee turns cannot acquire that authority. There are deliberate exceptions: preapproved automation steps, and creation of an unpublished/unpinned dashboard when a site message contains the word “dashboard” or “dashboards.” The latter is a word-match heuristic, not semantic proof of consent. It does not apply in Slack. This is a bounded exception, not evidence that every tool action always needs a fresh click. Untrusted documents can still influence model behavior and read choices. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/agent/sink.go">[7]</a></p>
+<h4>Maturity, Tests and CI</h4><p>The checkout has broad Go unit/integration tests, frontend Vitest/Playwright tests, helper fake/real-CLI isolation tests and engine-contract checks. CI declares frozen JS installs, type/lint checks, browser shards, Go build/vet/lint/generated-code checks, database-backed backend tests and image builds. Some actions are commit-pinned, while cache actions still use major tags. Mocks and contract checks do not establish real provider quality or production connector behavior. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/.github/workflows/ci.yml">[16]</a></p>
+<p>Public Actions metadata for this exact commit showed successful CI, Backend check, Agent host, Chart and Zapier runs, <strong>but Backend failed</strong>: its image job passed and its test job failed at <code>go test -timeout 80m ./...</code>. The job metadata does not establish the failing assertion or root cause; do not turn the successful image build into a clean-test claim. No repository tests were run for this review. <a href="https://github.com/HelixDB/helix-foundry/actions/runs/49606097315">[17]</a></p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Architecture</h4><p>The site proxies allowed API routes after session/local-mode and CSRF checks. Go workers sync sources into object storage, coordinate ontology generation and graph loads, and persist task state in MySQL. The sidecar receives structured requests, source files under a shared work root and per-call provider keys via gRPC metadata. Its transport is deliberately plaintext within a shared loopback network namespace; moving it across hosts requires a new secure boundary. The client caps messages at 32 MiB and checks the versioned engine contract. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/ontologyagent/contract.go">[4]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/src/server/local.ts">[8]</a></p>
+<p>Local Compose is more than two containers: site, backend, namespace holder, ontology sidecar, object store, MySQL, HelixDB, secret initializer and sample PostgreSQL, plus optional Ollama. At this revision the pinned application images are site <strong>0.1.11</strong>, backend <strong>0.1.10</strong>, ontology-agent <strong>0.1.7</strong> and HelixDB <strong>v0.0.22</strong>, each with a digest. The release tag is not a uniform version for every service. Default Compose runs these released images, not necessarily every behavior of the latest checkout; source findings and deployed-image findings must not be conflated. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a></p>
+<h4>Security, Privacy and Authority</h4><ul><li><strong>Local mode is owner mode, not team authentication.</strong> The site publishes on loopback and accepts its configured host. Its local proxy supplies the owner's token after host/origin/CSRF checks. These are useful browser defenses, not authentication for people sharing a computer or a tunnel. The MCP/HTTP Ask listener also publishes on loopback; use scoped service credentials rather than the unrestricted owner token for agents. Do not reverse-proxy the personal install into a multi-user service. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/src/server/local.ts">[8]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/README.md">[9]</a></li><li><strong>Secrets are sealed, not all data encrypted.</strong> The keyring uses AES-256-GCM, random nonces and context/key-ID-associated data. Local secret files live in a dedicated volume. This protects stored credentials against some database-only disclosures, not a compromised running backend or theft of both data and key volumes; it does not imply graph/documents are encrypted at rest. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/pkg/secretbox/secretbox.go">[10]</a></li><li><strong>Outbound network controls are credible but deployment-specific.</strong> The connector guard vets DNS results, dials the vetted IP, disables proxies and refuses redirects in its standard HTTP client. Local configuration permits private model/source reachability intentionally. Hosted SSRF protections should not be assumed to constrain the personal deployment's access to its own network. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/connector/guard.go">[11]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a></li><li><strong>Self-hosted is not automatically offline.</strong> Data selected for drafting, extraction and answers goes to the chosen model endpoint. Site usage reporting is enabled unless disabled; the forwarder sends validated events, anonymous/session IDs and browser User-Agent to Databuddy. The docs also disclose HelixDB query-shape telemetry. Disable reporting explicitly if required; telemetry opt-out does not disable provider traffic or Slack relay. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/src/server/telemetry.ts">[12]</a></li><li><strong>Ambient credentials broaden the container boundary.</strong> Compose forwards shell AI keys for discovery and also GH_TOKEN/GITHUB_TOKEN to the site for its optional star action. The star is click-gated, but possession of a broadly scoped token by a container is still additional exposure. Launch with only intentionally selected credentials; the star feature does not need access to an unrelated operator account. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/src/server/telemetry.ts">[12]</a></li><li><strong>Host helpers are a separate trust decision.</strong> Claude's helper configuration excludes built-in tools and other MCP/settings sources. Codex merges the user's own setup; its read-back checks and denied approvals are valuable, but existing MCP/plugin/app tools that do not ask can still read or send data. An injected document could steer those tools. CLI transcripts also retain graph/document content outside Docker. Subscription limits/terms still apply, and Claude environment keys may switch billing to an API account. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/agent-host/README.md">[13]</a></li><li><strong>Slack adds a relay and audience boundary.</strong> Linked local installs send replies derived from data through Helix to Slack; the relay attests click identity. “Approve changes from Slack” changes that authority. Local documentation says other allowed people read and ask as the owner, so do not assume per-source person-level isolation for that mode. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/README.md">[9]</a></li></ul>
+<p>No exploit was attempted and these observations are not a complete security audit.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>Prefer it when</td><td>Tradeoff against Foundry</td></tr><tr><td><a href="https://www.palantir.com/platforms/foundry/">Palantir Foundry</a></td><td>Procurement, enterprise integration and operational governance dominate</td><td>Commercial platform; no parity or cost comparison established here</td></tr><tr><td><a href="https://github.com/neo4j/neo4j-graphrag-python">Neo4j GraphRAG</a></td><td>You want to compose graph retrieval in an existing Neo4j application</td><td>A library is not Foundry's ready ontology-review/UI/control-plane workflow</td></tr><tr><td><a href="https://github.com/microsoft/graphrag">Microsoft GraphRAG</a></td><td>Document-centric graph indexing and retrieval experiments are the goal</td><td>Different scope from operational connectors, grants, versioned loads and user workflows</td></tr><tr><td>HelixDB directly</td><td>You already own schema, ingestion and application authorization</td><td>Avoids the Foundry product layer but leaves its UI, provenance and operations to you</td></tr>
+<tr><td colspan="3">Scope comparison only; no head-to-head performance or pricing tests.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <h4>Provider Costs and Resource Budgets</h4><p>Local defaults include $20 per load, $10 per draft, $100/month for loads/drafts, $0.50 per question and $30/month for questions, $30/month for Founder turns, $20/month for workflow assistant steps and a separate $10/month review-advice budget. These are separate accounting lanes, <strong>not one $100 global bill ceiling</strong>. The docs say local UI does not show spend. Provider-console controls remain necessary: custom compatible endpoints configured through environment can be counted at zero cost, and those spending caps then cannot stop paid use. Manual continuation can obtain fresh draft caps. Helper subscription turns are outside the install's provider budget. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/README.md">[9]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/agent-host/README.md">[13]</a></p>
+<p>The defaults allow three concurrent loads with 12 documents each, 36 model calls in flight, three syncs, six-hour load/sync attempts, 100 GiB work limits, 4 GiB retained caches per load/draft subsystem and 4 GiB per synced table. These are application caps—not an aggregate disk or container-memory reservation. Source files, graph, MySQL and concurrent work add up. Analyst defaults allow 12 graph reads/20 steps, up to one million matches per read and 150-second read/Helix timeouts; more permissive settings increase memory and latency exposure. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/compose.yaml">[3]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/README.md">[9]</a></p>
+<p>The optional Ollama guide reports 5.7 GB for its 4B candidate with a 65,536-token window and recommends at least 10 GB for Docker; it also warns that small models may pass a capability check yet stop drafts early. Those are upstream sizing claims, not our measurements. Local inference avoids per-token provider invoices but not hardware, power or quality costs. Source vendors can charge for warehouse reads, API quotas, storage and egress independently. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/README.md">[9]</a></p>
+<h4>Persistence and Recovery</h4><p>Durability is more thoughtful than an in-memory queue: ontology tasks renew leases, cancel on lost ownership, bound attempts and retry recording a paid result. Graceful shutdown has explicit settling time. However, the request contract notes that Foundry's sidecar runs <strong>without a response store</strong>: a stable request ID alone does not guarantee a failed/retried model turn will avoid another bill. This is bounded at-least-once work, not end-to-end exactly-once paid execution. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/ontologyagent/contract.go">[4]</a><a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/backend/workers/foundry-ontology-worker/task.go">[14]</a></p>
+<p>Recovery requires a consistent set of five volumes: MySQL, object storage, HelixDB, work and secrets, copied with the stack stopped and restored with the corresponding images. Losing the secret volume loses the ability to open connector credentials. The documented HelixDB storage upgrade is one-way for older binaries; migrations are forward-only, so changing back an image tag is not rollback. The guide provides backup/restore instructions, but we did not perform a restore drill or verify availability guarantees. Protect and encrypt backups, test restoration, and budget upgrade downtime. <a href="https://github.com/HelixDB/helix-foundry/blob/fa1d9c133ac87b514891e3caa144bf6a4d1a3698/local/README.md">[9]</a></p>
+<h4>Self-Hosting Notes</h4><p>Start with synthetic data and a dedicated least-privilege source account. Pin the release and image digests together, set explicit provider/telemetry choices, remove unrelated ambient credentials, lower concurrency to fit the machine, and isolate the personal listener. Before team use, validate the team/host identity integration, source revocation, mixed-source answers, public sharing and helper/Slack boundaries. Reproduce and resolve the backend test failure; run connector and model-quality evaluations plus a full backup/restore drill. The Apache license makes a fork feasible, but this is a multi-service data product to operate—not a tiny embedded graph utility.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">⚠️ Interesting</div>
+      <p>A substantial ontology workflow with provenance, scoped access and explicit limits. Pilot before sensitive deployment: engine boundaries, helper authority, separate model budgets and a failed backend test job remain material.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/HelixDB/helix-foundry">HelixDB/helix-foundry</a> · Apache-2.0 + third-party terms</span>
+    <span><a href="helix-foundry.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
