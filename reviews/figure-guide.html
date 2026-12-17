@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure &amp; Table Guide — Review</title>
+<meta name="description" content="An illustrated ML-paper style guide: useful clarity checks, not universal visualization laws.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / figure-guide</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Zhuang Liu · figure-guide · reviewed 2026-12-17</div>
+    <h1>Figure &amp; Table Guide</h1>
+    <p class="one-liner">An illustrated ML-paper style guide: useful clarity checks, not universal visualization laws.</p>
+    <div class="verdict-pill">📚 Good reference</div>
+    <div class="chips">
+      <span class="chip">No standard license; own-use adaptation invited</span>
+      <span class="chip">Scientific communication · lab guide</span>
+      <span class="chip"><a href="https://github.com/zlab-princeton-internal/figure-guide">Zhuang Liu · figure-guide ↗</a></span>
+      <a class="chip" href="https://github.com/zlab-princeton-internal/figure-guide/tree/26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd">Pinned source</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">2</div><div class="lbl">Languages</div></div>
+      <div class="stat"><div class="num">11</div><div class="lbl">Example images</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Clarity habits worth adopting</h3><p>Check the assembled PDF at final size, compare methods with consistent structure, and show real samples. MoCo and Wanda make these recommendations concrete.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Defaults need counterexamples</h3><p>MoCo itself uses gray arrows. Fractional ticks and square axes can be scientifically necessary; visual variety should never require filler figures.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Add missing safeguards</h3><p>Check uncertainty, sample selection, color accessibility, and actual PDF content separately. Dropbox sync is premium, and third-party image rights are not settled by the invitation to adapt.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Audience, claims, evidence, and limitations.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Provenance</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Claims &amp; strengths</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Limits &amp; evidence</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Author</td><td>Zhuang Liu</td></tr><tr><td>Revision</td><td>26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd</td></tr><tr><td>Updated commit</td><td>2026-12-16 22:37:49 UTC; publication date unstated</td></tr><tr><td>Scope</td><td>Both complete READMEs and all 11 example PNGs</td></tr><tr><td>Verification</td><td>Anonymous public acquisition; static text and image inspection; primary landing pages checked. No source execution or measured readability tests.</td></tr><tr><td>Reuse</td><td>No standard license. Own-use adaptation invited; third-party image rights separate. No image or code extraction.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Summary</h4>
+<p>The guide asks figures and tables to carry a paper's central story before a reader studies the prose. It pairs that ambitious goal with detailed captions, legible fonts, vector-oriented export, and deliberate page composition. Its explicitly stated audience is Zhuang Liu's group; the computer-vision/ML examples make it most useful for students and collaborators in that community, rather than every scientific discipline. [1]</p>
+<p>Its practical strengths are inspection habits: check the compiled PDF at 100%, keep labels near caption size, simplify the central diagram, compare methods side by side, include actual samples, and place figures near their discussion. The MoCo comparison and Wanda numerical illustration demonstrate concrete alternatives to a sprawling pipeline diagram. [1, 3, 4]</p>
+<p>The workflow favors matplotlib for plots and editable HTML/CSS or Python for diagrams, with manual slide tools as a fallback. Keeping source files with exports is a useful reproducibility habit. The repository itself, however, contains only the bilingual guide and screenshots—not the editable sources, data, plotting environment, or export tests needed to reproduce those examples. [1, 2]</p>
+<p>The evidence is expert editorial judgment plus selected research-paper examples, not controlled reader studies or comparative tool benchmarks. The guide's claims that bold text looks worse, gray arrows look insufficiently academic, or Google Slides output is generally poor are preferences/assertions, not demonstrated general results. Its popularity (612 stars, 56 forks at retrieval), zero open issues reported by the API, and absence of published releases describe reach/state, not validation. [8]</p>
+<h4>Key Claims</h4>
+<p>- <strong>Make the main claim visible and comparisons explicit.</strong> Strong practical advice. MoCo's repeated encoder structure and Wanda's weights/activations comparison make the distinction inspectable. However, an image cannot replace assumptions, uncertainty, or experimental conditions in the caption and text. [1, 3, 4]<br>- <strong>Use readable labels and a disciplined visual hierarchy.</strong> The final-PDF check is actionable. Arial/Helvetica, no bold category labels, black borders, and black arrows are house-style defaults rather than universal necessities. The guide's own MoCo figures use gray arrows and borderless colored boxes: useful examples need not obey every listed rule. [1, 3]<br>- <strong>Prefer vector output.</strong> Correct for text and ordinary line geometry, but PDF is a container, not proof of vector-only content or selectable text. Embedded images/canvas remain raster; dense plots may intentionally combine raster data layers and vector labels. Matplotlib explicitly supports this tradeoff. Chrome print-to-PDF does not magically vectorize source pixels. [1, 6]<br>- <strong>Use simple, round tick marks.</strong> Readable intervals are helpful; integers are not intrinsically better. Probability axes with 0.2 increments and measurements below one are obvious counterexamples. The Chinese version says ticks must be integers more explicitly than the English wording about round values. Choose units and precision based on the data, not cosmetic integer conversion. [1, 2]<br>- <strong>Vary layout and visual content.</strong> Useful for an empirical vision paper, but a rule against two figure-free pages is unsuitable for many proofs, derivations, or methodological discussions. Do not invent filler panels just to fill a row or obey a visual quota. The guide itself qualifies variety with “do not force variety for its own sake.” [1]</p>
+<h4>Strengths</h4>
+<p>1. <strong>Concrete exemplars, not just adjectives.</strong> DyT shows a before/after block replacement; MoCo illustrates a queue and repeated comparison structure; Wanda shows actual matrix values and a compact algorithm. WorldBench supplies qualitative sample cards and a labeled heatmap. All 11 local examples were inspected, including split-box boundaries, sparse page layout, and awkward decimal ticks. [1, 3, 4, 5]<br>2. <strong>Good separation of overview and detail.</strong> A simple teaser, detailed caption, numerical results, and qualitative samples have complementary roles. The guide does not suggest replacing empirical results with generated artwork. [1]<br>3. <strong>Useful authoring habits.</strong> Compare several layouts early, inspect the assembled paper rather than isolated assets, reference every figure/table, and retain editable sources. These are easy to adopt without changing tools or purchasing services. [1]<br>4. <strong>Bilingual access and explicit audience.</strong> Both language versions cover the same main themes. They are not perfectly identical: besides the tick wording, the English tools section more strongly prioritizes code-based diagrams and explains when to fall back to manual arrangement. [1, 2]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Gaps &amp; Limitations</h4>
+<h4>Accessibility and measurement integrity need more attention</h4>
+<p>The red-yellow-green heatmap is offered as a palette reference, not assessed for color-vision deficiencies or perceptual uniformity. Its numeric annotations help, but do not eliminate the need to test contrast and grayscale behavior. Matplotlib's colormap documentation instead ties map choice to data semantics and lightness behavior. Use sequential maps for ordered magnitudes; use diverging maps when a meaningful midpoint exists, and never encode essential categories solely by color. [1, 7]</p>
+<p>There is no systematic treatment of uncertainty intervals, repeated trials, sample sizes, axis truncation, log scales, consistent comparison scales, or representative versus cherry-picked samples. Beautiful figures can still mislead. Captions should state units, population, aggregation, uncertainty, and selection criteria where applicable. These are reviewer recommendations, not claims that the guide supplies them.</p>
+<h4>Shape and layout rules have valid counterexamples</h4>
+<p>Equal-aspect spatial plots or predicted-versus-observed comparisons can need square axes; a landscape-only preference can distort geometry. Fonts must cover mathematical notation and languages as well as match a style. Caption position, font size, full-width figures, wrapfigures, and manual spacing must defer to the publication template; the guide explicitly acknowledges venue overrides for caption placement, but not every layout instruction carries that qualifier. [1]</p>
+<p>MoCo's gray arrows are a direct counterexample inside the guide to a rigid black-arrow rule. Likewise, simple figures still need enough labeling to explain the scientific claim: removing complexity is beneficial only if it does not remove essential conditions. [3]</p>
+<h4>Workflow has costs and untested assumptions</h4>
+<p>The recommended Overleaf–Dropbox integration is a <strong>premium feature</strong>, per Overleaf's documentation, and involves linking accounts and synchronizing project content. It is not a universally free prerequisite. Use it only when entitlement and the project's sharing/data policy allow; an ordinary local export/upload workflow remains viable. No accounts were linked in this review. [9]</p>
+<p>Cropping can clip labels if padding is inadequate; font substitution, embedded raster content, and print/export differences still require inspection. The guide provides no pinned Chrome, matplotlib, font, or TeX versions and no reproducible export fixture. Its PNG examples are appropriate documentation screenshots, but cannot verify the vector quality of original paper assets. [1, 2, 6]</p>
+<h4>Evidence and reuse are bounded</h4>
+<p>The cited research papers establish the identity and scientific context of the examples, not that a font, border, or page rhythm causally improves comprehension. DyT, MoCo, Wanda, WorldBench, and Cambrian-1 landing pages were checked; this review does <strong>not</strong> audit their scientific results or independently validate every screenshot against every original PDF. Cambrian-1 is recommended by the guide for whole-paper arrangement; its full layout was not independently assessed here. [3, 4, 5, 10]</p>
+<p>The full tree contains no license file, source plotting scripts, package manifests, or CI. The invitation to adopt/adapt is meaningful but limited in specificity; ask for clearer terms before redistributing a derivative guide or its third-party images. No reusable image/code extraction accompanies this review. [1, 2]</p>
+<h4>Practical Use</h4>
+<p>Use this as a final visual-edit pass after scientific content is correct:</p>
+<p>1. Identify the claim each figure must support; remove unrelated panels, not necessary caveats.<br>2. Inspect the final-size PDF for labels, captions, clipping, and consistent comparisons.<br>3. Check units, scales, uncertainty, sample-selection policy, grayscale, and color accessibility separately.<br>4. Retain editable sources and data provenance; inspect actual PDF content rather than trusting the extension.<br>5. Follow the venue's template and permissions; treat aesthetic prescriptions as defaults you may justify overriding.</p>
+<p>For detailed color selection and mixed raster/vector output, the official matplotlib documentation is a better technical reference than the guide's short rules. For paper-specific formatting, the target venue's author instructions take precedence. These complement the guide rather than replace its concise editorial checklist. [6, 7]</p>
+<h4>Sources &amp; Verification</h4>
+<p>1. <a href="https://github.com/zlab-princeton-internal/figure-guide/blob/26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd/README.md">Pinned English guide</a>: all sections, including Font, Format, Layout, Plots, Tools, and AI Usage.<br>2. <a href="https://github.com/zlab-princeton-internal/figure-guide/tree/26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd">Pinned complete tree</a> and <a href="https://github.com/zlab-princeton-internal/figure-guide/blob/26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd/README_CN.md">Chinese guide</a>. Chinese README SHA-256: c4b24345413220a29a27e5293bf4a43e504b58c5a3942a4210ffa967a3a7dac8.<br>3. <a href="https://arxiv.org/abs/1911.05722">MoCo paper</a>; inspected <a href="https://github.com/zlab-princeton-internal/figure-guide/blob/26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd/examples/moco_fig1.png">overview</a> and <a href="https://github.com/zlab-princeton-internal/figure-guide/blob/26efd48245f8265dc2e8fe7f25e5e66acdbf0ffd/examples/moco_fig2.png">comparison</a> images.<br>4. <a href="https://arxiv.org/abs/2306.11695">Wanda paper</a>; guide examples wanda_fig1.png and wanda_algo.png.<br>5. <a href="https://arxiv.org/abs/2503.10622">DyT paper</a> and <a href="https://arxiv.org/abs/2606.06538">WorldBench paper</a>; guide examples dyt_diagram.png, colorbox_example.png, and heatmap_example.png.<br>6. <a href="https://matplotlib.org/stable/gallery/misc/rasterization_demo.html">Matplotlib rasterization documentation</a>.<br>7. <a href="https://matplotlib.org/stable/users/explain/colors/colormaps.html">Matplotlib colormap selection documentation</a>.<br>8. <a href="https://api.github.com/repos/zlab-princeton-internal/figure-guide">Public repository metadata</a> and <a href="https://api.github.com/repos/zlab-princeton-internal/figure-guide/releases">releases</a>, observed 2026-12-17; mutable counts are not quality evidence.<br>9. <a href="https://www.overleaf.com/learn/how-to/Dropbox_Synchronization">Overleaf Dropbox synchronization documentation</a>, checked for entitlement and data-sharing constraints only.<br>10. <a href="https://arxiv.org/abs/2406.16860">Cambrian-1 paper</a>, landing-page identity checked; whole-paper layout not assessed.</p>
+<p><strong>Verification result:</strong> Complete relevant repository content inspected statically. No chart-generation code, HTML-to-PDF command, TeX build, AI service, or scientific experiment was executed; no measured readability/accessibility test was performed.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Good reference</div>
+      <p>Adopt final-size label checks, focused comparisons, and editable sources. Treat aesthetic absolutes as lab preferences; add accessibility, statistical-integrity, venue, and export checks. Static review only; no export workflow or scientific result was reproduced.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/zlab-princeton-internal/figure-guide">Zhuang Liu · figure-guide</a> · No standard license; own-use adaptation invited</span>
+    <span><a href="figure-guide.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
