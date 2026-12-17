@@ -52,7 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
-| [berry.md](reviews/berry.md) [page](reviews/berry.html) | [turing-machines/berry](https://github.com/turing-machines/berry) | Apache-2.0 + third-party terms | ⚠️ Interesting | Agent execution runtime; real grants and durable receipts, language-specific isolation and qualified spending/recovery. Static review. |
+| [berry.md](reviews/berry.md) [page](reviews/berry.html) | [turing-machines/berry](https://github.com/turing-machines/berry) | Apache-2.0 + third-party terms | ⚠️ Interesting | Agent runtime; placement-aware recovery and queued Shell updates checked; isolation/spending caveats remain. Static refresh 2026-12-17. |
 | [neptune-memory.md](reviews/neptune-memory.md) [page](reviews/neptune-memory.html) | [aws/neptune-memory](https://github.com/aws/neptune-memory) | Apache-2.0 | ⚠️ Interesting | AWS-backed MCP memory and decision graph; local episodes, trust boundaries, raw-copy privacy and multi-store recovery limits. Static review. |
 | [diffusers-js.md](reviews/diffusers-js.md) [page](reviews/diffusers-js.html) | [huggingface/diffusers.js](https://github.com/huggingface/diffusers.js) | Apache-2.0 + MIT; model terms separate | ⚠️ Interesting | Browser WebGPU diffusion preview; selected pipelines, model pinning, Node filesystem and GPU recovery limits. Static review. |
 | [helix-foundry.md](reviews/helix-foundry.md) [page](reviews/helix-foundry.html) | [HelixDB/helix-foundry](https://github.com/HelixDB/helix-foundry) | Apache-2.0 + third-party terms | ⚠️ Interesting | Ontology data product over HelixDB; scoped access, helper/relay trust, separate budgets and qualified recovery. Static review. |
