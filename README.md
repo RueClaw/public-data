@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [writing-guide.md](reviews/writing-guide.md) [page](reviews/writing-guide.html) | [Writing Guide — Zhuang Liu Lab](https://github.com/zlab-princeton-internal/writing-guide) | No formal license; adaptation invited | 📚 Good reference | ML-paper checklist; strong evidence discipline, house-style limits and corrected arXiv timing. Static review. |
 | [figure-guide.md](reviews/figure-guide.md) [page](reviews/figure-guide.html) | [Figure & Table Guide](https://github.com/zlab-princeton-internal/figure-guide) | No standard license; own-use adaptation invited | 📚 Good reference | Illustrated ML-paper checklist; clarity wins, aesthetic exceptions, accessibility gaps and export caveats. Static review. |
 | [virtax.md](reviews/virtax.md) [page](reviews/virtax.html) | [boxd-sh/virtax](https://github.com/boxd-sh/virtax) | PolyForm NC + exception; Apache-2.0; GPL-2.0-only | ⚠️ Interesting | Integrated KVM platform; root VMM authority, unfinished tenant hardening and non-durable guest flushes. Static review. |
 | [rocq4all.md](reviews/rocq4all.md) [page](reviews/rocq4all.html) | [MetaRocq/Rocq4All](https://github.com/MetaRocq/Rocq4All) | MIT | 📚 Study | Shared Lean/Rocq checker; conditional proofs, guard/model limits and unverified extraction/native optimizations. Static review. |

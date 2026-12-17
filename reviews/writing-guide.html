@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Guide — Zhuang Liu Lab — Review</title>
+<meta name="description" content="A practical ML-paper checklist: strong evidence discipline, opinionated house style.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / writing-guide</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">Zhuang Liu · Princeton · reviewed 2026-12-17</div>
+    <h1>Writing Guide — Zhuang Liu Lab</h1>
+    <p class="one-liner">A practical ML-paper checklist: strong evidence discipline, opinionated house style.</p>
+    <div class="verdict-pill">📚 Good reference</div>
+    <div class="chips">
+      <span class="chip">No formal license; adaptation invited</span>
+      <span class="chip">Guide · English / Chinese</span>
+      <span class="chip"><a href="https://github.com/zlab-princeton-internal/writing-guide">Zhuang Liu · Princeton ↗</a></span>
+      <a class="chip" href="https://github.com/zlab-princeton-internal/writing-guide/blob/9216597b3b7d542db455af96fed345bd7e59dcfa/README.md">Pinned English guide</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">2</div><div class="lbl">Guide files</div></div>
+      <div class="stat"><div class="num">Static</div><div class="lbl">Review method</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Scientific meaning comes first</h3><p>The most useful advice links explicit contributions to evidence, asks for failure cases and rejects exaggerated or unsupported claims. Citation existence checks are stronger than stylistic polishing.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>House rules need exceptions</h3><p>Reference floors, fixed line counts and exactly filling 8/9 pages are not universal quality tests. The cited paper examples check out, but demonstrate a style rather than prove its superiority.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Verify scheduling and data sharing</h3><p>Official arXiv documentation lists 20:00 Eastern announcements Sunday–Thursday, unlike the guide’s approximate 21:00 claim. Full-source uploads to proofreading services need consent and confidentiality review.</p></div></div>
+
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Claims, evidence and practical limitations.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Scope</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Claims &amp; strengths</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Limits &amp; sources</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Author</td><td>Zhuang Liu; Zhuang Liu Lab at Princeton University</td></tr><tr><td>Audience</td><td>Students and researchers writing short ML/CV papers</td></tr><tr><td>Revision</td><td>9216597b3b7d542db455af96fed345bd7e59dcfa</td></tr><tr><td>Scope</td><td>Complete README.md and README_CN.md; retrieved 2026-12-17 UTC</td></tr><tr><td>Date</td><td>No stated publication date; reviewed commit 2026-12-16</td></tr><tr><td>Reuse</td><td>Adoption/adaptation explicitly invited; no formal license</td></tr><tr><td>Checks</td><td>Anonymous public access; both guides read; two exemplar PDFs and official arXiv schedule checked</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>Summary</h4>
+<p>The guide starts with readers, core contributions and evidence, rather than grammar. It asks authors to state the contribution in a few sentences, spend experiments on substantiating that contribution, avoid exaggerated conclusions and allocate enough detail to the central method or analysis. These are useful editorial checks, not a substitute for sound research design. [1]</p>
+<p>It then mixes narrative advice with a detailed house style: related work near the end by default, short descriptive headings, one point per paragraph, concise abstracts, careful citation syntax, consistent terminology and restrained precision. Later sections cover collaborative LaTeX projects, appendices, model-assisted proofreading, conference/arXiv submission, code release and outreach. Figures are delegated to a separate guide rather than taught here. [1]</p>
+<p>The intended audience is explicitly the author&#x27;s own group, though outsiders are invited to adapt it. The reliance on Overleaf, LaTeX, OpenReview, 8/9-page submissions, ML model names and CV examples makes that scope concrete. It is not a general style manual for humanities, clinical reporting, long dissertations or journal-specific reporting standards. The Chinese companion provides the same broad checklist and workflow, rather than an independent validation of the recommendations. [1,2]</p>
+<p>Evidence is mostly author experience and selected examples. The opening&#x27;s estimate of at least five full-time days to polish a draft is attributed to past students, not a measured study. The guide links ConvNeXt for late related work and a dataset-bias paper for compact abstract/citation formatting; these are examples of successful papers using a style, not experiments showing the style caused success. [1,3,4]</p>
+<h4>Key Claims</h4>
+<ul><li><strong>Clarity and evidence should organize the paper.</strong> Focus G.2–G.4, S.10 and L.10 make a coherent case for explicit contributions, representative baselines, visible failures and qualified claims. These are actionable checks, but the guide gives no controlled evaluation of comprehension or acceptance outcomes. Experiments must also challenge the claim, not merely support it. [1]</li><li><strong>A late related-work section can preserve narrative flow.</strong> S.1 includes a sensible exception when background is necessary. ConvNeXt v2 actually has section 5, Related Work, followed by section 6, Conclusions. That verifies the example, not a universal optimum: theory papers and unfamiliar problem settings may require early positioning. [1,3]</li><li><strong>Concrete length targets improve readability.</strong> S.2/S.3 specify paragraph and abstract line budgets; S.3&#x27;s cited dataset-bias paper v2 has a ten-line abstract in its PDF text layout. Line counts depend on font, column width and template. Single-point paragraphs are the transferable principle; mandatory merging of every short paragraph is not. [1,4]</li><li><strong>References must be relevant and real.</strong> C.1 and C.11–C.13 offer strong checks for syntax, duplicates, mistaken identities and fabricated bibliography entries. C.10&#x27;s 60-plus-reference floor is a lab preference with no evidence given; a narrow paper can be complete with fewer, while a survey can need far more. C.4&#x27;s removal of page/volume metadata must yield to the target venue&#x27;s bibliography requirements. [1]</li><li><strong>Several LLM proofreading passes can help.</strong> The LLM Use section insists on judgment and discourages copying whole paragraphs, but provides no measured error-recall rate, stopping rule or cost comparison. Agreement among models is not independent verification. Uploading full PDFs and source files requires collaborator consent, confidentiality checks and an approved provider policy. [1]</li></ul>
+<h4>Strengths</h4>
+<p><strong>The best rules protect scientific meaning.</strong> Avoid overclaiming, make unsupported conventional-wisdom statements explicit, present failures and verify that cited papers exist. Together these are more valuable than simply making prose sound polished. The conclusion rule also asks for implications or interpretation rather than a second abstract. [1: Focus, S.8, S.10, C.13, L.10]</p>
+<p><strong>It catches real final-mile mistakes.</strong> Recheck captions after last-minute edits; synchronize OpenReview/arXiv abstracts with the PDF; remove private author comments and irrelevant source files before public release; make the active manuscript obvious to collaborators. These checklist items can prevent avoidable submission and disclosure errors. They still require a backup and a reviewed release bundle, rather than indiscriminate deletion. [1: P.5–P.6, SUB.1, SUB.6–SUB.8, A.2, A.6]</p>
+<p><strong>Some examples are small and usable.</strong> The grammatical deletion test for choosing citation commands, specific-versus-generic section titles, and the rewrite of an unsupported “commonly assumed” claim show how to apply a rule. The two paper exemplars are publicly identifiable and the particular abstract/section-order claims checked here match their v2 PDFs. [1,3,4]</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <h4>Gaps &amp; Limitations</h4>
+<h4>House style is not venue policy</h4>
+<p>A fixed reference minimum, 1–4-word headings, a ban on subsubsections, an almost-total dash ban and exactly filling 8/9 pages should not become universal acceptance criteria. A short paper should not be padded; a long technical appendix may need deeper hierarchy; a meaningful compound modifier may need a hyphen. Match precision to uncertainty and meaningful differences, not merely N.1&#x27;s one-decimal example. The guide does not supply a statistical reporting checklist covering uncertainty intervals, variability across runs or multiple comparisons. [1: S.4, C.10, L.9, N.1, SUB.5]</p>
+<p>Deferring page-limit concerns until the last 24 hours (S.5), then submitting only 30 minutes before deadline (SUB.9), leaves little room for collaborator review or upload failures. Prefer early compliant drafts and a checked submission well before the deadline. This is a practical counterproposal, not an experimentally established optimum. [1]</p>
+<h4>One scheduling claim is stale or incomplete</h4>
+<p>A.5 says arXiv has a daily 2 pm Eastern deadline and appearance around 9 pm. The official availability page checked on 2026-12-17 specifies 14:00 cutoffs with scheduled announcements at <strong>20:00 Eastern</strong>, Sunday–Thursday, not every day. It also warns of moderation checks taking one to four days or longer and holiday deferrals. Do not schedule dissemination assuming the guide guarantees same-day publication. [1,5]</p>
+<h4>Tool convenience is not a prerequisite for good writing</h4>
+<p>The single-file LaTeX prescription suits some teams, but modular files and version control can be more maintainable for long or concurrently edited manuscripts. Dropbox synchronization, browser proofreading extensions and multiple commercial models add service, privacy and potentially subscription dependencies. These integrations were not tested, and no paid tool is needed to apply the guide&#x27;s central ideas. The linked Colab plotting template and related repositories were not audited in this review. [1: P.1–P.6, L.8, LLM Use]</p>
+<h4>Examples and instructional packaging remain unfinished</h4>
+<p>The TODO explicitly asks for more bad/good examples, split compound rules and dissemination examples; that limits its value as a self-contained writing course. Rule identifiers repeat across sections (G.* and C.*), so cite both section and rule when giving feedback. The final LaTeX snippets are prose fragments, including an apparently incomplete paragraph redefinition; they are not a tested, compilable template. No compilation was attempted. [1,2]</p>
+<h4>Reuse permission is informal</h4>
+<p>The repository contains only two Markdown files and no formal license. Its invitation to adopt/adapt is meaningful and should not be erased by saying there is no permission at all; however, it does not spell out broad redistribution, sublicensing or attribution terms. Link to the guide and write an original, attributed checklist; seek clarification before repackaging the full text as a distributable product. This review reproduces no guide files or reusable code. [1,2,6]</p>
+<h4>How to Use It</h4>
+<ul><li><strong>Start with scientific integrity:</strong> write the contribution and scope, map each claim to evidence, add counterevidence/failure cases and verify references against primary publications.</li><li><strong>Revise for a specific reader:</strong> check section flow, paragraph purpose, introductions, captions and terminology; treat line counts as warning signals rather than correctness tests.</li><li><strong>Apply the actual venue requirements:</strong> use its current template, page limit, citation format, disclosure rules and submission schedule before applying local preferences.</li><li><strong>Run a human-owned release check:</strong> obtain coauthor approval, inspect both PDF and source bundle, verify metadata and links, and use only approved proofreading services. Keep a versioned backup.</li></ul>
+<p>This guide complements—not replaces—the venue&#x27;s author instructions and official arXiv documentation. Its distinct value is concrete lab workflow advice, not authoritative formatting or empirical evidence that its exact thresholds improve outcomes.</p>
+<h4>Provenance &amp; Verification Limits</h4>
+<p>At retrieval the public GitHub API reported 1,158 stars, 81 forks, zero open issues and no releases; last push was 2026-12-16. These are mutable metadata, not quality evidence. Canonical source deduplication found no prior review for this repository/scope. The complete pinned tree contains only the English and Chinese guides, with no application, dependency manifest, test suite or CI to assess. [6]</p>
+<p>Both guide files were read in full. Primary-reference checks were narrowly scoped to the cited papers&#x27; abstract/layout examples, not reproduction of their research results. Official arXiv availability documentation was checked; a supplementary Overleaf search-help URL returned 404, so no current Overleaf search-functionality conclusion is asserted. No user study, proofreading benchmark, third-party account workflow, figure template execution or LaTeX build was run. The Chinese README SHA-256 is <code>dee660d36d8ed646a2959f378e0791719350175b8f2cc8f7ee1a0027785191a3</code>.</p>
+<h4>Sources</h4>
+<ol><li><a href="https://github.com/zlab-princeton-internal/writing-guide/blob/9216597b3b7d542db455af96fed345bd7e59dcfa/README.md">English guide, pinned revision</a>. Section names and rule IDs above refer to this file.</li><li><a href="https://github.com/zlab-princeton-internal/writing-guide/blob/9216597b3b7d542db455af96fed345bd7e59dcfa/README_CN.md">Chinese companion, same revision</a>.</li><li><a href="https://arxiv.org/pdf/2201.03545v2">Liu et al., A ConvNet for the 2020s, v2 PDF</a>, sections 5–6; <a href="https://arxiv.org/abs/2201.03545v2">record</a>.</li><li><a href="https://arxiv.org/pdf/2403.08632v2">Liu and He, A Decade&#x27;s Battle on Dataset Bias: Are We There Yet?, v2 PDF</a>, abstract on page 1; <a href="https://arxiv.org/abs/2403.08632v2">record</a>, ICLR 2025.</li><li><a href="https://info.arxiv.org/help/availability.html">arXiv: Availability of submissions</a>, checked 2026-12-17.</li><li><a href="https://api.github.com/repos/zlab-princeton-internal/writing-guide">Public repository metadata</a> and <a href="https://github.com/zlab-princeton-internal/writing-guide/tree/9216597b3b7d542db455af96fed345bd7e59dcfa">pinned complete tree</a>.</li></ol>
+<p><strong>Attribution:</strong> Zhuang Liu, Zhuang Liu Lab at Princeton University, <a href="https://github.com/zlab-princeton-internal/writing-guide">writing-guide</a>. No formal license specified; informal adoption/adaptation invitation noted above.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Good reference</div>
+      <p>Adopt the contribution, evidence, citation and release-hygiene checks. Treat numerical quotas and tool prescriptions as local preferences; consult current venue rules and official arXiv scheduling. No writing-outcome study or tool workflow was reproduced.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/zlab-princeton-internal/writing-guide">Zhuang Liu · Princeton</a> · No formal license; adaptation invited</span>
+    <span><a href="writing-guide.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
