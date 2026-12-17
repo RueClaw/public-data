@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocq4All — Review</title>
+<meta name="description" content="A shared Lean/Rocq proof checker with explicit formal assumptions and unfinished executable trust boundaries.">
+<style>
+  :root {
+    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
+    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
+    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
+    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
+    --verdict: var(--study);
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--sans);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--accent-soft); }
+
+  /* ── Nav ─────────────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
+    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
+  nav a {
+    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
+    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
+  }
+  nav a:hover { color: var(--text); background: var(--bg-card); }
+  nav a.active { color: var(--accent); background: var(--accent-soft); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
+  section { padding-top: 72px; margin-top: -40px; }
+
+  /* ── Hero ────────────────────────────────────────── */
+  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--text-faint); margin-bottom: 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
+  .verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
+    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
+    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip {
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
+  }
+  .chip a { color: var(--accent); text-decoration: none; }
+  .stats { display: flex; gap: 40px; margin-top: 32px; }
+  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Section headers ─────────────────────────────── */
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
+
+  /* ── Key points walkthrough ──────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
+  .step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
+  }
+  .step.revealed { opacity: 1; transform: none; }
+  .step .n {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
+  }
+  .step h3 { font-size: 17px; margin-bottom: 6px; }
+  .step p { color: var(--text-dim); font-size: 15px; }
+  .step code, dd code, p code, li code {
+    font-family: var(--mono); font-size: .88em; background: var(--bg);
+    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
+  }
+
+  /* ── Deep dive tabs ──────────────────────────────── */
+  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+  .tabbar button {
+    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
+    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+  }
+  .tabbar button:hover { color: var(--text); }
+  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel[hidden] { display: none; }
+  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
+  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
+  .panel ul { padding-left: 22px; }
+  .panel li { margin-bottom: 6px; }
+  .panel pre {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; overflow-x: auto; margin: 12px 0;
+  }
+  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+
+  /* ── Verdict ─────────────────────────────────────── */
+  .verdict-block {
+    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
+    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
+    border-radius: 16px; padding: 32px;
+  }
+  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
+  .verdict-block p { color: var(--text-dim); }
+
+  footer {
+    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .step { grid-template-columns: 1fr; }
+    .stats { gap: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="brand">review / rocq4all</span>
+  <a href="#overview">Overview</a>
+  <a href="#key-points">Key points</a>
+  <a href="#deep-dive">Deep dive</a>
+  <a href="#verdict">Verdict</a>
+</nav>
+
+<main>
+
+  <section class="hero" id="overview">
+    <div class="kicker">MetaRocq/Rocq4All · reviewed 2026-12-17</div>
+    <h1>Rocq4All</h1>
+    <p class="one-liner">A shared Lean/Rocq proof checker with explicit formal assumptions and unfinished executable trust boundaries.</p>
+    <div class="verdict-pill">📚 Study</div>
+    <div class="chips">
+      <span class="chip">MIT</span>
+      <span class="chip">Rocq · Equations · OCaml</span>
+      <span class="chip"><a href="https://github.com/MetaRocq/Rocq4All">MetaRocq/Rocq4All ↗</a></span>
+      <span class="chip"><a href="https://github.com/MetaRocq/Rocq4All/commit/5a7e2c017a41666c6ecc6e737de90dec853f730f">Revision 5a7e2c017a41</a></span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">28</div><div class="lbl">Stars</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">Forks</div></div>
+    </div>
+  </section>
+
+  <section id="key-points">
+    <h2>Key points</h2>
+    <p class="section-sub">What matters most, in order.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Read the theorem premises</h3><p>Acceptance soundness takes a kernel certificate containing normalization, injectivity and guard requirements. Source read-back additionally depends on input admissibility.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Safe and fast are different trust stories</h3><p>Standard extraction and runtime glue remain trusted. The native fast checker adds explicitly unproved optimizations; Rocq self-checking retains a shape-only guard.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Evidence is static, not a green proof build</h3><p>No public check runs were observed for the exact reviewed SHA. Latest returned build-workflow runs were older failures. No source code, proof checks or tests were executed for this review.</p></div></div>
+      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
+    </div>
+  </section>
+
+  <section id="deep-dive">
+    <h2>Deep dive</h2>
+    <p class="section-sub">Into the repo itself.</p>
+    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
+      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
+      <table><tbody>
+        <tr><td>Layer</td><td>Technology and role</td></tr>
+<tr><td>Formal core</td><td>Rocq PCUIC syntax, typing, conversion, normalization/injectivity interfaces</td></tr>
+<tr><td>Checker</td><td>Typed, Template, almost-untyped and locally nameless algorithms; environment/nested positivity checks</td></tr>
+<tr><td>Model</td><td>Relative consistency over intuitionistic set theory with universes; core, mutual and nested layers</td></tr>
+<tr><td>Interchange</td><td>Rocq-defined NDJSON parser/printer, Lean translation and back-translation</td></tr>
+<tr><td>Executable</td><td>Standard Rocq extraction to OCaml, trusted primitive realizations and shell; Zarith and Rocq runtime</td></tr>
+<tr><td>Build</td><td>Rocq development version 9.4+alpha, Equations main, OCaml 4.14; Make and source-coverage tooling</td></tr>
+<tr><td>Service infrastructure</td><td>No database, web authentication or CORS layer in the reviewed checker entry points; not applicable to its batch interface</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
+      <h4>File-level specifications, not just abstract syntax</h4>
+<p><code>run_unified_main_sound</code> connects acceptance to an imported and kernel-checked environment. <code>run_unified_roundtrip</code> additionally states canonical printing and read-back relations. Crucially, the latter's source reconstruction clauses sit behind <code>admitted d f = true</code>: this is an input-admissibility predicate, <strong>not</strong> Rocq's <code>Admitted.</code> escape hatch. The runtime reports admissibility separately from its verdict, and incremental Lean checking explicitly says source read-back is not claimed. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/pipeline/TemplateNestedExportPipeline.v#L1-L157">S3</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a></p>
+<h4>A visible assumption boundary</h4>
+<p><code>direct_kernel_assumptions</code> requires deep type-constructor injectivity, deep normalization and declarative comparison injectivity for well-formed environments. Its enclosing certificate also packages checker flags, PCUIC guard correctness, Template guard coincidence and guard obligations. These are theorem premises, not values the executable obtains or checks at runtime. The README distinguishes injectivity for soundness from normalization for completeness/termination, but the concrete unified theorem inspected takes the stronger bundled certificate. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/template-typechecker/TemplateDirectInductiveCorrectness.v#L272-L297">S4</a></p>
+<p>A literal static search of tracked Rocq source found no <code>Admitted.</code> or <code>admit.</code> strings. This is not an assumption audit or evidence that all proofs compiled: hypotheses, abstract module signatures and extraction realizations still carry trust. The CI grep gate itself explicitly excludes the <code>MRUtils.todo</code> extraction stub. No <code>Print Assumptions</code>, <code>coqchk</code> or equivalent was run. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/template-typechecker/TemplateDirectInductiveCorrectness.v#L272-L297">S4</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/.github/workflows/build.yml">S9</a></p>
+<h4>Consistency is relative and fragment-specific</h4>
+<p>The set model is parameterized by <code>IZFU</code>, a module signature for intuitionistic set theory with countably many Grothendieck universes and W-type closure. Its <code>Axiom</code> declarations specify the assumed model rather than silently establishing an absolute consistency proof. Separate variants add excluded middle and choice. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/setmodel/README.md">S7</a></p>
+<p>The published consistency interfaces require supported environments and either an axiom-free condition (with designated quotient exceptions) or explicitly permitted axiom shapes. The documented limits include cofixpoints, primitive values, mixed Prop/Type mutual blocks, and incomplete acceptance of real nested environments. This is not a claim that every environment accepted by every runtime mode has a discharged model certificate, nor that arbitrary source axioms become true. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/setmodel/README.md">S7</a></p><h4>Maturity and Verification Evidence</h4>
+<p>Public metadata observed on 2026-12-17 reported 28 stars, 2 forks and 17 open issues/PRs combined; last push 2026-12-17T17:46:09Z. These are activity counters, not quality guarantees. The public releases API returned an empty list. Review scope is the exact snapshot above, not later main changes. <a href="https://api.github.com/repos/MetaRocq/Rocq4All">M1</a> <a href="https://api.github.com/repos/MetaRocq/Rocq4All/releases">M2</a></p>
+<p>The build workflow configures Rocq <code>dev</code>, OCaml <code>4.14-flambda</code> and Equations <code>main</code>, then invokes <code>make ci</code>. Root CI includes tooling unit tests, <code>all-local</code> and build-artifact coverage verification. The separate <code>make -C pipeline test</code> target contains additional runtime/differential/negative fixtures; it is not explicitly invoked by root <code>ci</code>. Mutable toolchain branches and action tags weaken exact reproducibility; pin them for a controlled experiment. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/.github/workflows/build.yml">S9</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/Makefile">S10</a></p>
+<p><strong>Observed GitHub results:</strong> the exact reviewed SHA had zero public check runs at inspection. The latest five runs returned by the build-workflow endpoint were all failures dated 2026-10-23, not this revision. Latest returned build run 39925030428 lists failed <code>checktodos</code> and <code>build</code> jobs with empty step arrays; that metadata does not establish the failure cause. Recent successful Website runs are publication jobs, not proof validation. No current green proof build was observed. <a href="https://api.github.com/repos/MetaRocq/Rocq4All/commits/5a7e2c017a41666c6ecc6e737de90dec853f730f/check-runs">M3</a> <a href="https://github.com/MetaRocq/Rocq4All/actions/runs/39925030428">M4</a> <a href="https://github.com/MetaRocq/Rocq4All/actions/workflows/build.yml">M5</a></p>
+<p>Static inspection covered README/license/build configuration, key theorem signatures and certificates, consistency interfaces, extraction driver, CLI/snapshot handling and the fast-checker guide/benchmark. It did not audit every proof, generated OCaml module, dependency, native optimization or exporter. No source code was executed; local work was limited to reading/searching source and validating the review artifacts.</p>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
+      <ul><li><strong>Specification:</strong> <code>common/</code> and <code>pcuic/</code> define universes, environments, annotated typing and conversion.</li><li><strong>Algorithms:</strong> <code>safechecker/</code> develops conversion, type/declaration checking, positivity and whole-environment checking, with soundness/completeness statements under explicit resources.</li><li><strong>Interchange:</strong> <code>export/</code> parses each dialect, translates Lean, normalizes representations and provides round-trip statements.</li><li><strong>Pipeline:</strong> Rocq-level <code>pipeline/Driver.v</code> selects guards and modes; OCaml <code>main.ml</code> forces extracted partial computations and handles files/verdicts.</li><li><strong>Semantics:</strong> <code>setmodel/</code> separately connects supported typing judgments to an interpretation, including nested-to-mutual compilation.</li><li><strong>Acceleration:</strong> <code>prototype/fast-checker/</code> and native runtime helpers optimize conversion, indices, sharing and replay. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/README.md">S2</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/pipeline/TemplateNestedExportPipeline.v#L1-L157">S3</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/template-typechecker/TemplateDirectInductiveCorrectness.v#L272-L297">S4</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/environment-checker/TemplateDirectKernelCompleteness.v#L1-L57">S5</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/setmodel/README.md">S7</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/tools/benchmarks/unified-fast-20261217/README.md">S8</a></li></ul>
+<h4>Guard and extraction boundaries</h4>
+<p>Both executables select a structural Lean guard from the detected dialect even without <code>--lean</code>. The extra constructor-path/list-eliminator cases still need a general typing certificate. Detected Rocq input instead uses a shape-only compatibility guard for self-checking; the README calls that self-check unsafe. Consequently, “the checker checked its own proofs” is not a closed bootstrap argument. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/README.md">S2</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/tools/benchmarks/unified-fast-20261217/README.md">S8</a></p>
+<p>Standard Rocq extraction is unverified here; the README explicitly says MetaRocq's verified erasure/extraction has not been ported. The OCaml compiler/runtime, Rocq proof checker used to validate the development, extraction mappings, primitive representations, shell and sharing/index implementations belong in the practical trust story. <code>Driver.v</code> names these boundaries, and the Makefile also transforms generated OCaml before compiling it. A verified parser in Rocq is valuable, but does not certify every native parser shortcut or the resulting machine code. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/README.md">S2</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/Makefile">S10</a></p>
+<p>The fast-checker guide explicitly says its experimental native LN worker and carried index have no correctness proof; the current benchmark notes also leave end-to-end native optimization correctness open. Do not transfer a safe-path theorem to the fast executable by name alone. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/tools/benchmarks/unified-fast-20261217/README.md">S8</a></p><h4>Security, Resources and Recovery</h4>
+<ul><li><strong>Input consistency:</strong> <code>Byte_string.with_snapshot</code> copies input to a private temporary file, unlinks it after opening, and uses protected descriptor cleanup; mapping/buffered access then share stable bytes. This prevents later edits from changing the already captured input between validation and diagnostics. It does not guarantee that a concurrently changing original was copied atomically. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/byte_string.ml#L242-L273">S11</a></li><li><strong>Availability is not proved:</strong> the pipeline is a partial computation; divergence produces no verdict. The shell maps stack exhaustion, out-of-memory and file errors to DECLINED, not ACCEPT. No top-level CPU deadline or input-size quota is visible in the inspected CLI. Use external CPU/RAM/disk limits and an unprivileged sandbox for adversarial exports; a host OOM kill can bypass language-level handling. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/safechecker/theories/pipeline/TemplateNestedExportPipeline.v#L1-L157">S3</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a></li><li><strong>Filesystem authority:</strong> caller-selected output and diagnostic paths are opened directly. Output publication is not an atomic rename/transaction, so interruption can leave a partial file. Keep output separate and promote it only after a successful checking verdict. <code>--reprint</code> exits successfully without type checking; exit code zero alone is insufficient if a wrapper permits this mode. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a></li><li><strong>Recovery:</strong> bisection and mismatch explanations are useful diagnostics. Incremental checking and phase “checkpoints” describe prefix processing/progress, not a demonstrated durable restart protocol. The inspected entry points expose no resume operation. After interruption, rerun the same immutable export and pinned binary; do not treat progress logs as acceptance certificates. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/tools/benchmarks/unified-fast-20261217/README.md">S8</a></li><li><strong>Scale:</strong> project-reported December 17 fast runs use 12.98 GiB for CSLib, 34.58 GiB for Mathlib and 26.10 GiB for GRH, with roughly 20, 50 and 36 minutes wall time. These are upstream measurements of a different commit, <code>ec85116ee98fdc598ef0c402cb8a6654a24efbda</code>, not measurements reproduced at this review SHA. Input hashes, tool versions and declaration counts improve traceability, but do not close the proof gaps. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/tools/benchmarks/unified-fast-20261217/README.md">S8</a></li></ul>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
+      <table><tbody>
+        <tr><td>Option</td><td>When to prefer it</td><td>Tradeoff against Rocq4All</td></tr>
+<tr><td><a href="https://github.com/MetaRocq/metarocq">MetaRocq</a></td><td>Rocq metaprogramming and existing certified-erasure research</td><td>Rocq4All adds a shared typed/extensional Lean/Rocq theory; its inherited certified extraction is not yet ported</td></tr>
+<tr><td><a href="https://github.com/digama0/lean4lean">Lean4Lean</a></td><td>Lean-focused independent kernel research</td><td>Less cross-system translation surface; verify that project's current proof coverage separately</td></tr>
+<tr><td><a href="https://github.com/leanprover/con-leche">con-leche</a></td><td>Lean-only model-based checking</td><td>Compare consistency, specification soundness and completeness as distinct guarantees, not a single “verified” checkbox</td></tr>
+<tr><td>Native Lean/Rocq kernels</td><td>Normal proof development and ecosystem compatibility</td><td>Independent Rocq4All rechecking can add diversity, but its supported features and trust boundary differ</td></tr>
+      </tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
+      <p>This is a source-built local checker, not a turnkey hosted service. A controlled trial should pin the repository and exact Rocq/Equations/OCaml dependencies, start with a small supported export, select the required dialect and Prop/SProp configuration, record input hashes and full verdicts, and separate safe versus experimental fast results. The documented development toolchain is a maintenance commitment. <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/README.md">S2</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/main.ml">S6</a> <a href="https://github.com/MetaRocq/Rocq4All/blob/5a7e2c017a41666c6ecc6e737de90dec853f730f/pipeline/Makefile">S10</a></p>
+<p>For higher-assurance use, first require a reproducible green proof build at the chosen commit, inspect the instantiated kernel/guard certificate and theorem assumptions, establish input admissibility and allowed source axioms, then determine whether the desired consistency fragment applies. Keep standard extraction and native optimization trust explicitly in the acceptance policy. No deployment or proof-validation commands were run for this review.</p>
+    </div>
+  </section>
+
+  <section id="verdict">
+    <h2>Verdict</h2>
+    <p class="section-sub">The call, and why.</p>
+    <div class="verdict-block">
+      <div class="big">📚 Study</div>
+      <p>Strong research architecture, not an unconditional verified binary. Kernel certificates, dialect admissibility, restricted consistency fragments, standard extraction and unproved fast-path optimizations prevent treating every ACCEPT as an end-to-end guarantee. Static review only; no proofs, builds or benchmarks run.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Attribution: <a href="https://github.com/MetaRocq/Rocq4All">MetaRocq/Rocq4All</a> · MIT</span>
+    <span><a href="rocq4all.md">full markdown review</a> · generated from the review skill</span>
+  </footer>
+
+</main>
+
+<script>
+  // Tabs
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(btn) {
+    tabs.forEach(b => {
+      const on = b === btn;
+      b.setAttribute('aria-selected', on);
+      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener('click', () => selectTab(b));
+    b.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+  // Hide tabs whose panel ended up empty (optional sections)
+  tabs.forEach(b => {
+    const p = document.getElementById(b.getAttribute('aria-controls'));
+    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
+  });
+
+  // Scroll-reveal for steps
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.step').forEach(s => io.observe(s));
+
+  // Scrollspy nav
+  const navLinks = [...document.querySelectorAll('nav a')];
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+</script>
+</body>
+</html>

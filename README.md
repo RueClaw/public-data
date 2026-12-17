@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [rocq4all.md](reviews/rocq4all.md) [page](reviews/rocq4all.html) | [MetaRocq/Rocq4All](https://github.com/MetaRocq/Rocq4All) | MIT | 📚 Study | Shared Lean/Rocq checker; conditional proofs, guard/model limits and unverified extraction/native optimizations. Static review. |
 | [berry.md](reviews/berry.md) [page](reviews/berry.html) | [turing-machines/berry](https://github.com/turing-machines/berry) | Apache-2.0 + third-party terms | ⚠️ Interesting | Agent runtime; placement-aware recovery and queued Shell updates checked; isolation/spending caveats remain. Static refresh 2026-12-17. |
 | [neptune-memory.md](reviews/neptune-memory.md) [page](reviews/neptune-memory.html) | [aws/neptune-memory](https://github.com/aws/neptune-memory) | Apache-2.0 | ⚠️ Interesting | AWS-backed MCP memory and decision graph; local episodes, trust boundaries, raw-copy privacy and multi-store recovery limits. Static review. |
 | [diffusers-js.md](reviews/diffusers-js.md) [page](reviews/diffusers-js.html) | [huggingface/diffusers.js](https://github.com/huggingface/diffusers.js) | Apache-2.0 + MIT; model terms separate | ⚠️ Interesting | Browser WebGPU diffusion preview; selected pipelines, model pinning, Node filesystem and GPU recovery limits. Static review. |
