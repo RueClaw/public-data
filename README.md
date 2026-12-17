@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [neptune-memory.md](reviews/neptune-memory.md) [page](reviews/neptune-memory.html) | [aws/neptune-memory](https://github.com/aws/neptune-memory) | Apache-2.0 | ⚠️ Interesting | AWS-backed MCP memory and decision graph; local episodes, trust boundaries, raw-copy privacy and multi-store recovery limits. Static review. |
 | [diffusers-js.md](reviews/diffusers-js.md) [page](reviews/diffusers-js.html) | [huggingface/diffusers.js](https://github.com/huggingface/diffusers.js) | Apache-2.0 + MIT; model terms separate | ⚠️ Interesting | Browser WebGPU diffusion preview; selected pipelines, model pinning, Node filesystem and GPU recovery limits. Static review. |
 | [helix-foundry.md](reviews/helix-foundry.md) [page](reviews/helix-foundry.html) | [HelixDB/helix-foundry](https://github.com/HelixDB/helix-foundry) | Apache-2.0 + third-party terms | ⚠️ Interesting | Ontology data product over HelixDB; scoped access, helper/relay trust, separate budgets and qualified recovery. Static review. |
 | [reflex.md](reviews/reflex.md) [page](reviews/reflex.html) | [reflex-prover/reflex](https://github.com/reflex-prover/reflex) | MIT; imported notices | ⚠️ Interesting | Distributed-system refinement proofs; strong audit surfaces, unclosed OpenRaft assumptions and conditional host/recovery guarantees. Static review. |
