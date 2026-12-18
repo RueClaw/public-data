@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [modular-geometric-brain.md](reviews/modular-geometric-brain.md) [page](reviews/modular-geometric-brain.html) | [Modular Geometric Brain](https://jacksonjp0311-gif.github.io/cortex-artificial-cognition/modular-geometric-brain.html) | N/A | ⚠️ Interesting | Implemented geometric-core transfer; synthetic tasks and overlapping retention anchors limit universal claims. |
 | [origami-oss.md](reviews/origami-oss.md) [page](reviews/origami-oss.html) | [facebookincubator/origami-oss](https://github.com/facebookincubator/origami-oss) | Apache-2.0 + third-party terms | ⚠️ Interesting | Native editor, C++ engine and iOS Viewer; default-on MCP, import recovery and resource-limit caveats. Static review. |
 | [writing-guide.md](reviews/writing-guide.md) [page](reviews/writing-guide.html) | [Writing Guide — Zhuang Liu Lab](https://github.com/zlab-princeton-internal/writing-guide) | No formal license; adaptation invited | 📚 Good reference | ML-paper checklist; strong evidence discipline, house-style limits and corrected arXiv timing. Static review. |
 | [figure-guide.md](reviews/figure-guide.md) [page](reviews/figure-guide.html) | [Figure & Table Guide](https://github.com/zlab-princeton-internal/figure-guide) | No standard license; own-use adaptation invited | 📚 Good reference | Illustrated ML-paper checklist; clarity wins, aesthetic exceptions, accessibility gaps and export caveats. Static review. |
