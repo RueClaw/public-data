@@ -13,6 +13,13 @@ web = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(web)
 
 class WebTest(unittest.TestCase):
+    def test_legacy_key_points(self):
+        source = '<head><style>.step{opacity:0}</style></head><div class="step">Finding</div><script>reveal()</script>'
+        page = web.sanitize_guide(source).decode()
+        self.assertIn('class="step">Finding', page)
+        self.assertGreater(page.find('.step{opacity:1!important'), page.index('opacity:0'))
+        self.assertNotIn('reveal()', page)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / 'repo'
@@ -172,6 +179,17 @@ class WebTest(unittest.TestCase):
             self.assertIn("script-src 'none'",csp)
             self.assertIn('sandbox;',csp)
             self.assertIn("connect-src 'none'",csp)
+    def test_guide_theme_and_native_interaction(self):
+        (self.root/'reviews/demo.html').write_text(
+            '<head></head><details name="event"><summary>Approve</summary>Send</details>')
+        url = '/content/reviews/demo.html'
+        paper = self.call(url+'?theme=paper')[1]
+        default = self.call(url)[1]
+        self.assertIn(b'color-scheme:light', paper)
+        self.assertIn(b'color-scheme:dark', default)
+        self.assertIn(b'<details name="event">', paper)
+        self.assertEqual(default, self.call(url+'?theme=%3Cscript%3E')[1])
+
     def test_gateway_token_is_required_when_configured(self):
         self.server.gateway_token='test-only-secret'
         self.assertEqual(self.call('/api/catalog')[0],403)

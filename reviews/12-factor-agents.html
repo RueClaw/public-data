@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>12-Factor Agents · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+section{padding:clamp(40px,6vw,84px) 0;border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3%;align-items:center}
+.hero strong{color:var(--accent)}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.step{border-top:3px solid var(--tone,var(--blue));padding-top:16px}
+.step:nth-child(2){--tone:var(--accent)}
+.step:nth-child(3){--tone:var(--green)}
+.step h3{color:var(--tone,var(--blue));margin-bottom:10px}
+.step p,td{font-size:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){.hero,.steps{grid-template-columns:1fr;gap:26px}td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* The three layers carry the same colors from the cutaway to the key points. */
+.machine{position:relative;isolation:isolate;aspect-ratio:1.12;container-type:inline-size;background:radial-gradient(ellipse,var(--wash),transparent 69%)}
+.machine:before{content:"";position:absolute;inset:0;background:radial-gradient(var(--rule) 1px,transparent 1px) center/16px 16px;mask-image:radial-gradient(ellipse,#000 35%,transparent 75%)}
+.deck{position:absolute;width:44%;aspect-ratio:1;left:28%;border:2px solid var(--ink);border-radius:12%;transform:scaleY(.54) rotate(45deg);background:linear-gradient(135deg,color-mix(in srgb,var(--ink) 36%,var(--panel)),var(--panel));box-shadow:1.4cqw 1.4cqw 0 -.3cqw var(--panel),1.4cqw 1.4cqw 0 var(--ink),4cqw 4cqw 5cqw #0003}
+.deck:before{content:"";position:absolute;inset:7%;border:1px dashed var(--ink);border-radius:10%}
+.deck:after{content:"";position:absolute;bottom:-6%;left:17%;width:28%;height:3%;background:repeating-linear-gradient(90deg,var(--ink) 0 10%,transparent 10% 20%)}
+.base{--ink:var(--green);top:49%}
+.middle{--ink:var(--accent);top:28%}
+.top{--ink:var(--blue);top:7%;background:repeating-linear-gradient(0deg,transparent 0 8%,var(--wash) 8% 9%),linear-gradient(135deg,color-mix(in srgb,var(--blue) 35%,var(--panel)),var(--panel))}
+.mail{position:absolute;left:40%;top:13%;width:20%;height:14%;background:var(--blue);border-radius:6%;transform:skewY(-15deg);box-shadow:-.8cqw .8cqw 0 var(--panel);animation:float 4s ease-in-out infinite}
+.mail:after,.mail:before{content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,50% 67%);background:var(--panel)}
+.mail:after{background:var(--blue);transform:translateY(-8%)}
+@keyframes float{50%{translate:0 -6%}}
+.pin{position:absolute;font:700 2.5cqw var(--mono);letter-spacing:.06em;color:var(--ink);text-transform:uppercase}
+.pin:after{content:"";height:1px;background:currentColor;width:21cqw;display:block;margin-top:5px}
+.p1{--ink:var(--blue);left:1%;top:27%}
+.p2{--ink:var(--accent);right:1%;text-align:right;top:48%}
+.p3{--ink:var(--green);left:1%;top:69%}
+.pin:before{content:"";position:absolute;background:currentColor;width:1.5cqw;height:1.5cqw;border-radius:50%;bottom:-.7cqw;right:0}
+.p2:before{left:0}
+.lab{margin-top:28px;display:grid;grid-template-columns:2fr 3fr;background:var(--panel);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.choices,.trace{padding:clamp(18px,3vw,40px)}
+.choices details:last-child{border:none}
+.choices p{font-size:15px}
+.trace{display:grid;align-content:center;gap:20px;background:radial-gradient(var(--rule) 1px,transparent 1px) center/18px 18px,var(--wash)}
+.trace .row{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px;position:relative}
+.trace .row+.row:before{content:"↓";position:absolute;top:-25px;left:50%;color:var(--muted);font-weight:800}
+.trace b{font-family:var(--mono)}
+.result{color:var(--gold)}
+.lab:has(.yes[open]) .result{color:var(--green)}
+.lab:has(.no[open]) .result{color:var(--red)}
+.variant{display:none}
+.lab:has(details[open]) .initial{display:none}
+.lab:has(.yes[open]) .ok,.lab:has(.edit[open]) .changed,.lab:has(.no[open]) .stop,.lab:has(.restart[open]) .saved{display:inline}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:32px}
+.map article{border-left:3px solid var(--tone);padding-left:20px}
+.map article:nth-child(1){--tone:var(--blue)}
+.map article:nth-child(2){--tone:var(--accent)}
+.map article:nth-child(3){--tone:var(--green)}
+.map article:nth-child(4){--tone:var(--gold)}
+.map h3,.map b{color:var(--tone)}
+.map b{font:700 14px var(--mono);margin-right:12px}
+.map p{font-size:16px}
+.chart{margin:28px 0;display:grid;gap:14px}
+.bar{height:22px;border-radius:4px;background:var(--raised);overflow:hidden}
+.bar span{display:block;height:100%;background:repeating-linear-gradient(110deg,transparent 0 6px,#0002 6px 8px),var(--gold)}
+.five{width:10.6383%}.forty-seven{width:100%}
+@media(max-width:760px){.lab,.map{grid-template-columns:1fr}.machine{width:min(100%,430px);margin:auto}.trace .row{gap:6px;font-size:15px}.trace .k{width:100%}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Agent architecture</span><span class="offline-theme"></span></header>
+<main>
+<section class="hero">
+  <div>
+    <span class="tag">Study · Architecture handbook</span>
+    <h1>12-Factor<br><strong>Agents</strong></h1>
+    <p class="lead">A model drafts a reply. Who decides whether it gets sent?</p>
+    <p>HumanLayer’s twelve principles give you a way to draw that boundary before choosing a framework.</p>
+    <a href="#lab" class="cta">Try the approval flow ↓</a>
+  </div>
+  <figure>
+    <div class="machine" aria-label="Three layers of an agent sending a message">
+      <div class="deck base"></div><div class="deck middle"></div><div class="deck top"></div>
+      <div class="mail"></div>
+      <span class="pin p1">01 Model</span><span class="pin p2">02 State</span><span class="pin p3">03 Code</span>
+    </div>
+    <figcaption>The model proposes a message. State preserves the decision. Application code controls delivery.</figcaption>
+  </figure>
+</section>
+<section id="key-points">
+  <span class="k">01 / The architecture</span>
+  <h2>Key points</h2>
+  <div class="steps">
+    <div class="step"><h3>01 · Propose</h3><p>Factor 4 treats a tool call as structured data. Your code can inspect the recipient and draft ID before anything leaves the system.</p></div>
+    <div class="step"><h3>02 · Remember</h3><p>Factors 5 and 6 keep the draft and the pending decision together. A restart can recover the exact version under review.</p></div>
+    <div class="step"><h3>03 · Enforce</h3><p>Factors 7 and 8 make human approval an explicit event. Your application checks that event before it sends the message.</p></div>
+  </div>
+</section>
+<section id="lab">
+  <span class="k">02 / Interactive example</span>
+  <h2>Would you send it?</h2>
+  <p class="lead">Draft 42 is waiting for approval. Choose an event to see what the application should do next.</p>
+  <figure>
+    <div class="lab">
+      <div class="choices">
+        <span class="k">Choose one event</span>
+        <details name="event" class="yes"><summary>Approve version 3</summary><p>The reviewer approved the exact text still on file. Delivery can proceed.</p></details>
+        <details name="event" class="edit"><summary>Edit after approval</summary><p>The reviewer saw version 3. Version 4 needs a fresh decision, even if the conversation still says “approved.”</p></details>
+        <details name="event" class="no"><summary>Decline the reply</summary><p>Record the refusal and explain it to the model. An automatic retry would bypass the decision.</p></details>
+        <details name="event" class="restart"><summary>Restart while waiting</summary><p>Reload the thread. A restart supplies no approval, so the original request stays pending.</p></details>
+      </div>
+      <div class="trace">
+        <div class="row"><span class="k">Draft 42</span><b><span class="initial">v3</span><span class="variant ok stop saved">v3</span><span class="variant changed">v4 · edited</span></b></div>
+        <div class="row"><span class="k">Decision on file</span><b><span class="initial">Pending</span><span class="variant ok changed">Approved · v3</span><span class="variant stop">Declined</span><span class="variant saved">Pending · restored</span></b></div>
+        <div class="row result"><span>Application</span><b><span class="initial">Wait</span><span class="variant ok">Send v3</span><span class="variant changed">Ask again</span><span class="variant stop">Stop</span><span class="variant saved">Keep waiting</span></b></div>
+      </div>
+    </div>
+    <figcaption>Approval belongs to a specific version. This illustrative workflow demonstrates the design principles locally. It never sends a message.</figcaption>
+  </figure>
+</section>
+<section>
+  <span class="k">03 / Design review</span>
+  <h2>Twelve factors, four questions</h2>
+  <p>Open a factor to see how it applies to the same draft. Numbers follow <a href="https://github.com/humanlayer/12-factor-agents/tree/d20c728368bf9c189d6d7aab704744decb6ec0cc/content">HumanLayer’s original sequence</a>.</p>
+  <div class="map">
+    <article><h3>What does the model see?</h3>
+      <details><summary><b>01</b>Language to tool calls</summary><p>Translate “send this reply” into a proposal with a recipient, draft ID and version. Ask for missing information before proceeding.</p></details>
+      <details><summary><b>02</b>Own the prompts</summary><p>Version the drafting instructions with the application. When a reply surprises you, identify the instructions that produced it.</p></details>
+      <details><summary><b>03</b>Own the context</summary><p>Include the relevant thread and draft. Keep unrelated customer conversations out of the model’s input.</p></details>
+    </article>
+    <article><h3>What survives a pause?</h3>
+      <details><summary><b>05</b>Unify state</summary><p>Save the pending operation alongside the draft it concerns. A generic “waiting” flag cannot tell a reviewer which text they saw.</p></details>
+      <details><summary><b>06</b>Launch, pause, resume</summary><p>Persist the pending request before waiting. Resume it by thread ID when the reviewer responds.</p></details>
+      <details><summary><b>12</b>Stateless reducer</summary><p>Derive the next decision from the saved thread and the incoming event. The worker can restart without losing the decision history.</p></details>
+    </article>
+    <article><h3>Who can act?</h3>
+      <details><summary><b>04</b>Structured outputs</summary><p>Validate the proposed recipient and draft version. Ignore any approval flag supplied by the model itself.</p></details>
+      <details><summary><b>07</b>Contact a human</summary><p>Give the agent a tool to request review. Record the reviewer’s response as a separate event.</p></details>
+      <details><summary><b>08</b>Own control flow</summary><p>Enforce the version check in application code. An edit after approval returns the draft to review.</p></details>
+    </article>
+    <article><h3>How does work continue?</h3>
+      <details><summary><b>09</b>Compact errors</summary><p>Tell the model “draft changed after approval.” Keep the full diagnostic log available for debugging.</p></details>
+      <details><summary><b>10</b>Focused agents</summary><p>Restrict the drafting agent to proposing text. Keep delivery credentials with the component that enforces approval.</p></details>
+      <details><summary><b>11</b>External triggers</summary><p>A webhook or a click in a review queue can resume the same saved request. Both paths should enforce the same version check.</p></details>
+    </article>
+  </div>
+</section>
+<section>
+  <span class="k">04 / Evidence · 23 May 2026</span>
+  <h2>What was actually tested?</h2>
+  <p class="lead">The generator passed its tests. The live workshop stopped at a provider call. Both dependency audits raised concerns.</p>
+  <figure class="chart">
+    <div class="row"><strong>Generator · npm audit</strong><b>5 findings</b></div>
+    <div class="bar"><span class="five"></span></div>
+    <div class="row"><strong>Workshop · pip-audit</strong><b>47 findings</b></div>
+    <div class="bar"><span class="forty-seven"></span></div>
+    <figcaption>Historical vulnerability counts at the reviewed commit. The scanners cover different dependency trees, so the bars cannot tell you which project is riskier today.</figcaption>
+  </figure>
+  <table>
+    <caption>Verification by component</caption>
+    <thead><tr><th>Scope</th><th>Passed</th><th>Limits</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/humanlayer/12-factor-agents/tree/d20c728368bf9c189d6d7aab704744decb6ec0cc/packages/walkthroughgen">Generator</a></td><td>20 tests</td><td>1 low, 2 moderate and 2 high severity findings.</td></tr>
+      <tr><td><a href="https://github.com/humanlayer/12-factor-agents/tree/d20c728368bf9c189d6d7aab704744decb6ec0cc/workshops/2025-07-16">Workshop</a></td><td>Dependency sync and Python compilation</td><td>47 findings across 14 packages. The live notebook lacked a valid API key.</td></tr>
+    </tbody>
+  </table>
+  <details><summary>Source and reuse notes</summary><p>The original review identified short duplicate files beside the canonical zero-padded factor files and a tracking pixel in the upstream README. This guide loads no remote assets. The <a href="https://github.com/humanlayer/12-factor-agents/tree/d20c728368bf9c189d6d7aab704744decb6ec0cc">reviewed revision</a> was d20c728368bf9c189d6d7aab704744decb6ec0cc.</p></details>
+</section>
+<section class="verdict-block">
+  <span class="tag">Verdict · Study</span>
+  <h2>Trace one action before you build.</h2>
+  <p class="lead">Pick an action that matters. Identify who proposes it, where the decision lives and which code enforces it. Use the handbook for that design review. Recheck dependencies before borrowing workshop code.</p>
+</section>
+</main>
+<footer><span>Adapted from <a href="https://github.com/humanlayer/12-factor-agents">HumanLayer / 12-Factor Agents</a> · Apache-2.0 code · CC BY-SA 4.0 content</span><a href="12-factor-agents.md">Full review</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>

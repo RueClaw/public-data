@@ -2,16 +2,31 @@
 from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
+from guide_themes import reader_palette
 
 GUIDE_CSP = ("sandbox; default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; "
              "img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; "
              "frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'")
 
+READER_STYLE = """<style>
+.panel,.tab-panel,.tab-content,.tab-pane,[role="tabpanel"]{display:block!important}
+.step{opacity:1!important;transform:none!important;transition:none!important}
+.tabbar,button,[role="tablist"]{display:none!important}
+body{overflow-wrap:anywhere}
+.stats{flex-wrap:wrap}
+@media(max-width:640px){td:first-child{white-space:normal}td,th{padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+.offline-theme{display:none!important}
+body:before{content:"Safe reading mode · scripts and external resources disabled";display:block;padding:10px 20px;font:12px system-ui;background:var(--panel);color:var(--muted)}
+</style>"""
+
+
 class SafeGuide(HTMLParser):
     tags = set('html head body title style main header footer nav section article aside div span p h1 h2 h3 h4 h5 h6 a ul ol li dl dt dd table thead tbody tfoot tr th td caption pre code blockquote strong em b i small sup sub br hr details summary figure figcaption'.split())
     void = {'br', 'hr', 'img', 'input', 'meta', 'link', 'embed', 'source', 'wbr'}
     blocked_tags = {'script', 'iframe', 'object', 'embed', 'svg', 'math', 'form', 'template', 'video', 'audio', 'canvas'}
-    def __init__(self):
+    def __init__(self, theme):
+        self.theme = theme
         super().__init__(convert_charrefs=True)
         self.output = ['<!doctype html>']
         self.blocked = []
@@ -28,7 +43,9 @@ class SafeGuide(HTMLParser):
         clean = []
         for name, value in attrs:
             if value is None: continue
-            if name in {'class', 'id', 'title', 'lang', 'dir', 'colspan', 'rowspan', 'aria-label'}:
+            if tag == 'details' and name == 'name':
+                clean.append((name, value))
+            elif name in {'class', 'id', 'title', 'lang', 'dir', 'colspan', 'rowspan', 'aria-label'}:
                 clean.append((name, value))
             elif name == 'href' and tag == 'a':
                 try:
@@ -48,14 +65,14 @@ class SafeGuide(HTMLParser):
         if tag == 'button': tag = 'span'
         if tag in self.tags and tag not in self.void:
             if tag == 'head':
-                self.output.append('<style>.panel,.tab-panel,.tab-content,.tab-pane,[role="tabpanel"]{display:block!important}html{scroll-behavior:smooth}body:before{content:"Safe reading mode · scripts and external resources disabled";display:block;padding:10px 20px;font:12px system-ui;background:#252536;color:#cdd6f4}button,[role="tablist"]{display:none!important}</style>')
+                self.output.append(reader_palette(self.theme) + READER_STYLE)
             self.output.append('</' + tag + '>')
         if tag == 'style': self.in_style = False
     def handle_data(self, data):
         if not self.blocked: self.output.append(data if self.in_style else escape(data))
 
-def sanitize_guide(source):
-    parser = SafeGuide()
+def sanitize_guide(source, theme="catppuccin"):
+    parser = SafeGuide(theme)
     parser.feed(source)
     parser.close()
     return ''.join(parser.output).encode()

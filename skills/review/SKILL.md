@@ -2,12 +2,16 @@
 name: review
 description: >
   Review repositories, articles, guides, papers, and tools submitted for review by an authorized user.
-  Also handles review refreshes and check-ins. In a configured research channel, an authorized user's
+  Also handles review refreshes, field guide improvements and collection audits. In a configured research channel, an authorized user's
   source link is a review request. Produces a public Markdown review, standalone HTML page, and chat
   summary; private vault notes are optional and never loaded in shared conversations.
 ---
 
 # Review Skill
+
+## Local maintenance
+
+For a guide-only request or collection audit, follow [the maintenance procedure](references/guide-maintenance.md). Use the existing public review as evidence, skip publication and messaging, and report local changes and limitations. For an explicitly local source refresh follow the source analysis and artifact checks below within that scope. Only admitted publication requests proceed to section 6.
 
 ## 1. Admit the request
 
@@ -46,7 +50,7 @@ For documents compare publication/update date, canonical URL, hash, and changed 
 
 Material change includes meaningful releases, architecture changes, license/hosting/install changes, security changes, changed verdict, valuable new extracted patterns, or stale facts that mislead readers.
 
-If unchanged: return the existing review link and a checked/current summary; no duplicate files, README rows, or commit. If an authorized private log is configured, a private check-in record is optional.
+If the source is unchanged, check for a separate guide assessment request or a rendering defect. Route those to guide maintenance without redating the review. For an unchanged duplicate submission return the existing review link and a checked/current summary; no duplicate files, README rows, or commit. If an authorized private log is configured, a private check-in record is optional.
 
 If changed: update the existing review and HTML in place. Add Update Notes with date checked, previous reviewed date/ref, current ref, and concise material changes. Update README when rating/description/license/filename changes. Update extracted patterns only if the pattern changes.
 
@@ -76,9 +80,9 @@ Write reviews/<slug>.md using [public-review-template.md](references/public-revi
 
 ### Standalone HTML
 
-Write reviews/<slug>.html using [review-page-template.html](references/review-page-template.html). Replace every token and remove the template comment header. Include hero/verdict, 3–5 key points, relevant deep-dive tabs, and verdict block. Adapt labels for articles/guides; do not invent stars/forks/stack. Leave optional comparison/self-hosting panels empty when inapplicable.
+Write reviews/<slug>.html using [review-page-template.html](references/review-page-template.html) and apply the [field guide rubric](references/guide-maintenance.md). Lead with a qualified verdict and 3–5 concrete Key points. Choose the visual around the reader’s decision. Trace a real example and a failure case. Adapt labels for documents, omit unsupported metrics and remove empty panels and their links. Avoid pasting the Markdown into an architecture section.
 
-Single file, zero external assets/CDNs/fonts/tracking. Use only trusted template CSS/JS; escape source text/attributes and validate links rather than copying source markup or scripts. Apply the same public-only rules to hidden HTML comments and metadata. Verify no unresolved placeholders and standalone rendering or markup before commit.
+Keep one file with no external assets, fonts or tracking. Keep the shared theme picker and palette intact. Author original, scoped CSS for the subject illustration and interaction. Use only the trusted template JavaScript. Escape source text and attributes, validate links and apply the public-only rules to hidden comments and metadata. Replace every token. Use the shell for typography and colors. Design the main illustration and interactive example afresh for each subject. Verify standalone and sanitized rendering before publication.
 
 ### Index and optional extractions
 

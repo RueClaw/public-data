@@ -32,7 +32,7 @@ Write reviews/<slug>.md and reviews/<slug>.html; update one matching README revi
 
 Public outputs must contain only public-source facts and independent analysis: no private projects, personal context, credentials, local paths, infrastructure addresses, private notes, or channel metadata. This applies to all generated files, HTML comments/metadata, commit messages, and Discord summaries. Attribute public authors normally. Private vault notes are optional, require a private session and configured destination, and never live in this checkout.
 
-HTML: escape untrusted text and attributes; allow only safe public HTTP(S) links; never interpolate source HTML/scripts/event handlers. Use only the trusted local template's inline CSS/JS, no external assets or tracking. Replace all placeholders, inspect links, and verify standalone rendering or markup. Review the complete staged diff for accidental disclosure, unsupported claims, and unrelated changes.
+HTML: escape untrusted text and attributes; allow only safe public HTTP(S) links; never interpolate source HTML/scripts/event handlers. Use the trusted local template’s palette and inline JavaScript plus original subject-specific inline CSS, no external assets or tracking. Replace all placeholders, inspect links, and verify both standalone and sanitized rendering against the [field guide rubric](guide-maintenance.md). Review the complete staged diff for accidental disclosure, unsupported claims, and unrelated changes.
 
 Done: Markdown/HTML/index consistent, citations and license checked, redaction and HTML checks passed.
 

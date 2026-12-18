@@ -18,7 +18,7 @@ import re
 import threading
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = ('reviews', 'patterns', 'prompts', 'agents', 'tools', 'notes', 'ai-patterns', 'inbox')
@@ -31,8 +31,8 @@ MAX_CATALOG_ITEMS = 20000
 STATIC_FILES = {'index.html', 'app.js', 'styles.css', 'favicon.svg'}
 
 @lru_cache(maxsize=8)
-def guide_bytes(path, modified, size):
-    return sanitize_guide(Path(path).read_text(errors='replace'))
+def guide_bytes(path, modified, size, theme):
+    return sanitize_guide(Path(path).read_text(errors='replace'), theme)
 
 
 def now():
@@ -288,7 +288,11 @@ class Handler(BaseHTTPRequestHandler):
         kind = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
         if target.suffix == '.md':
             kind = 'text/plain'
-        body = guide_bytes(str(target), target.stat().st_mtime_ns, target.stat().st_size) if target.suffix == '.html' and path.startswith('/content/') else target.read_bytes()
+        if target.suffix == '.html' and path.startswith('/content/'):
+            theme = parse_qs(urlsplit(self.path).query).get('theme', ['catppuccin'])[0]
+            body = guide_bytes(str(target), target.stat().st_mtime_ns, target.stat().st_size, theme)
+        else:
+            body = target.read_bytes()
         self.respond(200, body, kind + '; charset=utf-8', guide=target.suffix == '.html' and path.startswith('/content/'))
     def do_POST(self):
         self.mutate()
