@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [nomodem.md](reviews/nomodem.md) [page](reviews/nomodem.html) | [jonathanmuller/NoModem](https://github.com/jonathanmuller/NoModem) | AGPL-3.0-or-later + upstream terms | 📚 Study | ESP32-S3 software LTE and receive-only scanner; tiny packets, short sessions, SoftSIM and lab-only RF boundaries. Static review. |
 | [crane-casa-crane.md](reviews/crane-casa-crane.md) [page](reviews/crane-casa-crane.html) | [crane-casa/crane](https://github.com/crane-casa/crane) | MIT + third-party terms | ⚠️ Interesting | Zig/V8 headless platform with native MCP/CDP; approximate layout, control-plane and recovery limits. Static review. |
 | [agent-trace.md](reviews/agent-trace.md) [page](reviews/agent-trace.html) | [Siddhant-K-code/agent-trace](https://github.com/Siddhant-K-code/agent-trace) | MIT | ⚠️ Interesting | Local agent evidence review; incomplete capture, unsigned notes and collector/privacy boundaries. Static review. |
 | [jev-decision-models.md](reviews/jev-decision-models.md) [page](reviews/jev-decision-models.html) | [TypeSafe AI: System One models and Jev](https://typesafe.ai/blog/introducing-system-one-models-and-jev) | Mixed (Apache-2.0, OpenMDW 1.1, CC BY-NC 4.0) | 📚 Good reference | Jev is closed, but 12 open-weight models implement /v1/systemone locally; OpenAI has a native Decisions API, xAI and Anthropic none. Interactive visual guide. |
