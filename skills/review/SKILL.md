@@ -9,9 +9,9 @@ description: >
 
 # Review Skill
 
-## Local maintenance
+## Maintenance
 
-For a guide-only request or collection audit, follow [the maintenance procedure](references/guide-maintenance.md). Use the existing public review as evidence, skip publication and messaging, and report local changes and limitations. For an explicitly local source refresh follow the source analysis and artifact checks below within that scope. Only admitted publication requests proceed to section 6.
+For guide-only requests and collection audits, follow [the maintenance procedure](references/guide-maintenance.md). Use the existing public review as evidence for presentation work. For source refreshes follow the analysis and artifact checks below. Authorized changes, including scheduled updates and guide-only repairs, proceed to section 6 unless the user explicitly holds publication. Keep audit records private. Report results in the requesting conversation and use external messaging only when separately authorized.
 
 ## 1. Admit the request
 

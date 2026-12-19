@@ -38,6 +38,15 @@ Done: Markdown/HTML/index consistent, citations and license checked, redaction a
 
 ## 4. Commit, publish, and report
 
+Authorized development and documentation changes, review refreshes and
+guide-only repairs follow the same Git procedure, including scheduled work.
+For presentation-only repairs, preserve the existing review date, evidence,
+verdict and index row. Commit only the changed guide. After pushing, fetch
+`origin main` and verify `git merge-base --is-ancestor <published-commit> origin/main`
+succeeds before reporting completion. Include the GitHub commit link.
+Respect explicit publication holds and the separate authorization boundary
+for web adapters. No deployment or external messaging is implied.
+
 ### Automatic publication and recovery
 
 - An admitted review includes publication authorization; publish immediately after validation without a second request. An explicit user hold is different from a technical failure and must never be auto-released.

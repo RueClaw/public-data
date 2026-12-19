@@ -1,8 +1,9 @@
 # Field guide maintenance
 
 Read the [publication policy](publication-policy.md) for trust and redaction.
-Work locally unless publication was explicitly authorized. Read the matching
-Markdown, HTML and [template](review-page-template.html). Preserve source links,
+Publish authorized guide repairs under the [publication policy](publication-policy.md#4-commit-publish-and-report). Verify inclusion on GitHub before reporting completion. Honor explicit publication holds. A private audit pass alone requires no push.
+
+Read the matching Markdown, HTML and [template](review-page-template.html). Preserve source links,
 attribution, dates, revision, qualifications and verdict on a guide-only pass.
 Route misleading or unsupported factual claims to a source refresh.
 
