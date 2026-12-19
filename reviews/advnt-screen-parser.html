@@ -1,280 +1,144 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Advnt Screen Parser — Review</title>
-<meta name="description" content="Local CPU perception for iOS social-app screenshots: icons, OCR, and heuristic element geometry.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advnt Screen Parser · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+section{padding:clamp(40px,6vw,84px) 0;border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3%;align-items:center}
+.hero strong{color:var(--accent)}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.step{border-top:3px solid var(--tone,var(--blue));padding-top:16px}
+.step:nth-child(2){--tone:var(--accent)}
+.step:nth-child(3){--tone:var(--green)}
+.step h3{color:var(--tone,var(--blue));margin-bottom:10px}
+.step p,td{font-size:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){.hero,.steps{grid-template-columns:1fr;gap:26px}td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+.scan{display:grid;grid-template-columns:38% 1fr;gap:8%;align-items:center;background:var(--panel);padding:6%;border:1px solid var(--rule);border-radius:22px}
+.phone{border:3px solid var(--muted);border-radius:22px;padding:10% 7%;text-align:center}
+.phone:before{content:"";display:block;background:var(--muted);width:35%;height:6px;margin:0 auto 16%;border-radius:5px}
+.image{aspect-ratio:1;background:linear-gradient(140deg,transparent 50%,var(--accent) 50% 65%,transparent 65%),linear-gradient(40deg,var(--blue) 42%,var(--wash) 42%)}
+.boxes{display:flex;justify-content:space-between;align-items:center;margin:16% 0;font:700 clamp(12px,1.4vw,17px) var(--mono)}
+.boxes span,.boxes b{padding:3%;border:2px dashed currentColor;color:var(--blue)}
+.boxes b{color:var(--green);font-size:1.4em}
+.paths{font-size:15px}
+.paths p{padding:8px 0 8px 10px;border-left:3px solid var(--blue)}
+.paths p+p{border-color:var(--green)}
+.paths p:last-child{border-color:var(--accent);background:var(--wash)}
+.trace{padding:18px;background:var(--panel);border-left:4px solid var(--gold);margin:20px 0}
+.trace span{display:none}
+.trial:has(.same[open]) .match,.trial:has(.moved[open]) .stop{display:block}
+.trial:has(details[open]) .initial{display:none}
+.bars{margin-top:26px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font:700 15px var(--mono)}
+.bars div{background:var(--raised);border-right:1px solid var(--muted)}
+.bars i{display:block;height:18px;background:var(--blue);width:98.15%}
+.bars .x{width:87.71%;background:var(--accent)}
+@media(max-width:480px){.scan{padding:4%;gap:5%;grid-template-columns:43% 1fr}.paths{font-size:14px}.phone{padding:10% 4%}}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / advnt-screen-parser</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Mobile perception</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">arthuryeti/advnt-screen-parser · reviewed 2026-11-26</div>
-    <h1>Advnt Screen Parser</h1>
-    <p class="one-liner">Local CPU perception for iOS social-app screenshots: icons, OCR, and heuristic element geometry.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">MIT code / AGPL-3.0 weights</span>
-      <span class="chip">Python · ONNX CPU · RapidOCR · OpenCV</span>
-      <span class="chip"><a href="https://github.com/arthuryeti/advnt-screen-parser">arthuryeti/advnt-screen-parser ↗</a></span>
-      <span class="chip"><a href="https://huggingface.co/arthuryeti/advnt-screen-parser/tree/e1e3a667ea344d3bd10a59964aa43540b1b1bb94">Pinned model evidence ↗</a></span>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">12</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">3</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>99 classes, not universal screen understanding</h3><p>Parallel OCR and a portrait YOLOv11m detector feed geometric recovery. Output is a flattened, capped element list; IDs are per-frame and the elements omit raw detector confidence.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Promising reported accuracy, uneven evidence</h3><p>The author reports 95.32% weighted AP@50, but X scores 87.71% and the evaluation records 45 false positives across 46 hard-negative frames. No inference or benchmarks were run for this static review.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Local inference still needs operational boundaries</h3><p>Authentication is optional and absent by default; model downloads are unpinned. The MIT wrapper does not make the AGPL model weights permissive, and cached models alone do not prove offline operation.</p></div></div>
-      <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
-        <tr><td>Runtime</td><td>Python 3.10+, NumPy, OpenCV, ONNX Runtime CPU</td></tr>
-<tr><td>OCR</td><td>RapidOCR PP-OCRv6-tiny, English</td></tr>
-<tr><td>Interfaces</td><td>Python, CLI, optional FastAPI/Uvicorn</td></tr>
-<tr><td>State</td><td>Model caches; optional CLI JSON/overlays; no database</td></tr>
-<tr><td>License</td><td>MIT wrapper; AGPL-3.0 weights</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <h4>Learned icons plus geometric recovery</h4><p>Class-aware NMS, per-class thresholds, dominant-app voting and recovery of low-confidence bottom-tab candidates target four social apps and iOS chrome. Geometry adds glyphs and three-column grids; these assumptions need testing against app redesigns.</p><h4>Accuracy and latency: author reports only</h4><p>Pinned model metadata lists 834 validation frames and 6,377 boxes; 92.73% macro AP@50 and 72.06% AP@50–95. Summary precision/recall (92.55%/95.00%) differ slightly from card figures (92.47%/94.93%). Threshold calibration uses validation data; an untouched final test set is not demonstrated.</p><p>The v5 summary lists 75.4 ms median and 78.7 ms p95 without CPU/thread/sample provenance. The older v3 release timing cannot be carried over. No model, dataset or device access was performed.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>Source c689a1491c50c653ff042cdec58866be6216b872; model documentation e1e3a667ea344d3bd10a59964aa43540b1b1bb94. OpenCV decoding precedes parallel OCR and icon inference; separate locks serialize each engine. Geometric fusion returns at most 140 elements.</p><p>Both /v1/parse and /v1/ocr run the full parser. Missing API-token environment variables permit requests. A 5 MB byte check does not cap decoded pixels, and missing Content-Length permits whole-body buffering first. No rate limiter, bounded admission queue, TLS, or tenant isolation is implemented.</p><p>No screenshot upload was found in application inference code; this is not a measured egress guarantee. Model initialization is network-capable, and OCR initialization is not disabled by the icon auto_download flag. Outputs contain sensitive recognized text.</p><p>Nine test functions were inspected, not run; one integration test requires local weights. No checked-in GitHub Actions workflow was found. Training calibration references an absent services/ocr module path. Readiness can remain true with an unavailable explicitly configured local detector; no durable job recovery or cross-frame tracking exists.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
-        <tr><td>Approach</td><td>Benefit</td><td>Tradeoff</td></tr>
-<tr><td>Accessibility/DOM</td><td>Native semantics and state</td><td>Prefer when available; needs platform access</td></tr>
-<tr><td>RapidOCR alone</td><td>Simpler text extraction</td><td>No learned icon semantics</td></tr>
-<tr><td>OmniParser</td><td>Broader screenshot understanding</td><td>Different models, compute, and licensing; not benchmarked here</td></tr>
-<tr><td>Vision-language model</td><td>Broader scene reasoning</td><td>Potential latency/privacy costs; coordinates still need validation</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>Use a private single-user pilot, not the default exposed Docker port mapping. Pin source, dependencies, icon model plus matching metadata, and OCR files. Default acquisition follows moving model revisions; Docker does not consume uv.lock.</p><p>Set a token, restrict network access, enforce streaming/pixel/time/concurrency limits, and avoid retaining screen-derived data unnecessarily. Validate offline behavior under denied egress, semantic health, rollback, per-class negatives, and full-pipeline p95 on consented fixtures.</p><p>Code is MIT and credits Henry Yuan for tree heuristics. Weights are declared AGPL-3.0; notices still mention v3/YOLOv11s while the current model is v5/YOLOv11m. Clarify licensing for the intended deployment. Source tests, dependency vulnerabilities, model binaries, and production behavior were not verified.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>Useful specialist perception, not an authoritative accessibility tree or safe public API out of the box. Pilot only after pinning models, enforcing authentication and resource limits, checking AGPL obligations, and independently measuring action accuracy.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/arthuryeti/advnt-screen-parser">arthuryeti/advnt-screen-parser</a> · MIT code / AGPL-3.0 weights</span>
-    <span><a href="advnt-screen-parser.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+<section class="hero" id="overview"><div><span class="tag">Interesting · isolated pilot</span><h1>Advnt Screen Parser</h1><p class="lead">Can a screenshot tell you where to tap? Advnt can locate likely controls in iPhone images. Prefer native accessibility when you need to know what a control does or whether it is enabled.</p></div>
+<figure><div class="scan">
+<div class="phone"><div class="image"></div><div class="boxes"><span>Save</span><b>♡</b></div></div>
+<div class="paths"><div class="k">One frame · two passes</div>
+<p>RapidOCR<br><b>Text “Save”</b></p>
+<p>ONNX detector<br><b>Heart icon</b></p>
+<p>↓ Geometry merges boxes<br><strong>Heart near “Save”</strong></p></div></div><figcaption>Illustrative frame. The text and icon sit side by side. Geometry preserves proximity, so calling the heart a Save button would add meaning the pixels never established.</figcaption></figure></section>
+<section id="key-points"><h2>Key points</h2><div class="steps"><article class="step"><h3>Check the app first</h3><p>The <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/README.md">v5 README</a> describes 99 classes covering Instagram, TikTok, X, YouTube and iOS icons. Test unfamiliar screens separately. For text alone, RapidOCR may suffice.</p></article>
+<article class="step"><h3>IDs last one frame</h3><p>The <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/src/advnt_screen_parser/uitree.py">geometry code</a> flattens candidates into reading order and keeps up to 140. Match the target again after a scroll. A missing row can also mean the list was trimmed.</p></article>
+<article class="step"><h3>Probe a known image</h3><p>The <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/src/advnt_screen_parser/server.py">server</a> can report ready with an unavailable icon detector. Check for a known label and location before trusting a warmed service.</p></article></div></section>
+<section id="deep-dive"><div class="trial"><span class="k">Worked example · invented IDs and centers</span>
+<h2>Where did the heart go?</h2>
+<p>Frame A places the heart at ID 8, centered 80% across and 60% down. A caller wants to highlight it. Choose what the caller sees in frame B.</p>
+<details class="same" name="frame"><summary>The same heart remains at (80%, 60%)</summary><p>The label and position agree with the first frame. Draw a tentative highlight there. Ask for confirmation before changing the liked state.</p></details>
+<details class="moved" name="frame"><summary>A scroll puts a different icon at ID 8</summary><p>The heart now appears at ID 5, centered at (80%, 35%). Following ID 8 would highlight the wrong control. Check the surrounding post before accepting even the new heart.</p></details>
+<div class="trace"><b>Caller decision</b><span class="initial">Frame A → wait for a fresh match</span><span class="match">Frame B → highlight (80%, 60%) → confirm</span><span class="stop">Frame B → discard ID 8 → verify the post again</span></div></div><details><summary>What if only generic icon labels come back?</summary><p>A metadata download can fail while the detector still runs. Stop the match if you see icon_N instead of the expected class. Verify the model and matching icons.json together. The parser itself never taps the phone.</p></details></section>
+<section><span class="k">Author-reported · v5</span><h2>What does 95.32% measure?</h2>
+<p>Weighted AP at a 0.50 overlap threshold summarizes icon detection across classes. The <a href="https://huggingface.co/arthuryeti/advnt-screen-parser/tree/e1e3a667ea344d3bd10a59964aa43540b1b1bb94">evaluation summary</a> covers 6,377 boxes in 834 validation frames. It leaves OCR quality and tap success unmeasured.</p>
+<figure><div class="bars"><span>TikTok</span><div><i></i></div><b>98.15%</b><span>X</span><div><i class="x"></i></div><b>87.71%</b></div>
+<figcaption>Weighted AP@50 by app, 0–100% scale. These two reported subsets differ by 10.44 percentage points. Evaluate the app you plan to use.</figcaption></figure>
+<table><caption>Evidence limits for a pilot decision</caption><thead><tr><th>Check</th><th>Reported evidence</th><th>What remains open</th></tr></thead><tbody>
+<tr><td>Empty targets</td><td>45 false detections across 46 hard-negative frames</td><td>Several errors could share a frame. Count affected screens separately.</td></tr>
+<tr><td>Rare icons</td><td>tt_more scored zero AP on two boxes</td><td>Collect more examples before estimating reliability.</td></tr>
+<tr><td>Calibration</td><td>The <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/scripts/train_icons.py">training script</a> tunes thresholds on validation data</td><td>Freeze a separate test set across themes, devices and app versions.</td></tr>
+<tr><td>Latency</td><td>75.4 ms median and 78.7 ms p95 in the summary</td><td>Hardware and timing scope are unclear. Measure the full parser under load.</td></tr></tbody></table></section>
+<section class="verdict-block" id="verdict"><span class="k">Verdict · interesting</span><h2>Start with a read-only pilot.</h2>
+<p>Use approved, non-sensitive fixtures on one isolated host. Pin and verify both icon files and OCR assets, then test with networking disabled. Default downloads can change. The <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/src/advnt_screen_parser/parser.py">parser</a> runs OCR and detection concurrently, and even the OCR endpoint invokes both.</p>
+<p>Bind privately and set a bearer token. With both token settings empty, requests pass authentication. Enforce upload, decoded pixel, time and concurrency limits before accepting outside images. Keep screenshots and OCR text out of logs.</p>
+<p>Static review only, 2026-11-26 UTC. No installation, inference, device access or benchmarks. The <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/tests/test_parser.py">tests</a> were read only. Reviewed package 5.0.0 at <a href="https://github.com/arthuryeti/advnt-screen-parser/blob/c689a1491c50c653ff042cdec58866be6216b872/src/advnt_screen_parser/icon_detector.py">c689a1491c50c653ff042cdec58866be6216b872</a>. The <a href="https://github.com/arthuryeti/advnt-screen-parser/releases/tag/v3.0.0">v3 release</a> describes a different model.</p></section>
 </main>
-
+<footer><p><a href="https://github.com/arthuryeti/advnt-screen-parser">Arthur Yeti · Advnt Screen Parser</a> · MIT code. Geometry credits Henry Yuan / onehumanbeing/esp32-iphone-agent (MIT). <a href="https://huggingface.co/arthuryeti/advnt-screen-parser/tree/e1e3a667ea344d3bd10a59964aa43540b1b1bb94">Model metadata e1e3a667</a> declares AGPL-3.0 weights. Clarify older v3 notices before distribution or service use.</p></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
