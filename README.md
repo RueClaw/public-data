@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [aws-agent-skills.md](reviews/aws-agent-skills.md) [page](reviews/aws-agent-skills.html) | [jhkchan/aws-agent-skills](https://github.com/jhkchan/aws-agent-skills) | Apache-2.0 | ⚠️ Interesting | Broad CloudOps prompts; high grades coexist with failed assertions and permissions require host enforcement. |
 | [omarchy-nap.md](reviews/omarchy-nap.md) [page](reviews/omarchy-nap.html) | [itscallssh/omarchy-nap](https://github.com/itscallssh/omarchy-nap) | MIT | ⚠️ Interesting | Visibility-aware cgroup freezing; strong identity-bound recovery, heuristic activity and timing limits. Static review. |
 | [frostline.md](reviews/frostline.md) [page](reviews/frostline.html) | [Crowd-Volt/frostline](https://github.com/Crowd-Volt/frostline) | GPL-3.0-only + component terms | ⚠️ Interesting | Agent-driven iOS simulator apps on arm64 Linux; dedicated-VM alpha, fidelity and trust limits. Static review. |
 | [rattle.md](reviews/rattle.md) [page](reviews/rattle.html) | [anthropics/rattle](https://github.com/anthropics/rattle) | Apache-2.0 + component terms | 📚 Study | Verified systems-language research; trusted frontend/checker, cache authority, resource and model boundaries. Static review. |
