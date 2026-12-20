@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [zword.md](reviews/zword.md) [page](reviews/zword.html) | [sai2fast/zword](https://github.com/sai2fast/zword) | Apache-2.0 | ⚠️ Interesting | Agent-facing binary evidence and decompilation; explicit partial results, local trust boundary, qualified benchmarks. |
 | [tailremote.md](reviews/tailremote.md) [page](reviews/tailremote.html) | [LewisOrton/tailremote](https://github.com/LewisOrton/tailremote) | AGPL-3.0 | ⚠️ Interesting | Native browser remote desktop; private-network trust, privileged helpers and Windows lifecycle caveats. |
 | [steveruizok-elkjs.md](reviews/steveruizok-elkjs.md) [page](reviews/steveruizok-elkjs.html) | [steveruizok/elkjs](https://github.com/steveruizok/elkjs) | EPL-2.0 / conditional GPL secondary | ⚠️ Interesting | Native-JS graph-layout rewrite; semantic/cache gaps and unverified benchmark parity. Static review. |
 | [aws-agent-skills.md](reviews/aws-agent-skills.md) [page](reviews/aws-agent-skills.html) | [jhkchan/aws-agent-skills](https://github.com/jhkchan/aws-agent-skills) | Apache-2.0 | ⚠️ Interesting | Broad CloudOps prompts; high grades coexist with failed assertions and permissions require host enforcement. |
