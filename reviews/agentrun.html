@@ -1,272 +1,132 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentRun — Review</title>
-<meta name="description" content="Typed workflow DSL with host-owned model, decision, effect and code-execution adapters.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentRun · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+section{padding:clamp(40px,6vw,84px) 0;border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3%;align-items:center}
+.hero strong{color:var(--accent)}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.step{border-top:3px solid var(--tone,var(--blue));padding-top:16px}
+.step:nth-child(2){--tone:var(--accent)}
+.step:nth-child(3){--tone:var(--green)}
+.step h3{color:var(--tone,var(--blue));margin-bottom:10px}
+.step p,td{font-size:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){.hero,.steps{grid-template-columns:1fr;gap:26px}td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+.trace{background:var(--panel);border:1px solid var(--rule);padding:5%;border-radius:14px}
+.ends,.wire{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ends{font-weight:bold;color:var(--blue)}
+.wire{font-size:15px;margin:22px 0;color:var(--green)}
+.wire span{flex:1;border-top:2px solid currentColor}
+.late{color:var(--accent)}
+.late span{border-top-style:dashed}
+.cut{border-left:4px solid var(--accent);padding-left:12px}
+td,code,footer{overflow-wrap:anywhere}
+summary:focus-visible,a:focus-visible{outline:3px solid var(--blue)}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / agentrun</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Workflow DSL</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">Parcha-ai/agentrun · reviewed 2026-10-12</div>
-    <h1>AgentRun</h1>
-    <p class="one-liner">Typed workflow DSL with host-owned model, decision, effect and code-execution adapters.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">Apache-2.0</span>
-      <span class="chip">TypeScript · Node 22.19+ · TypeBox</span>
-      <span class="chip"><a href="https://github.com/Parcha-ai/agentrun">Parcha-ai/agentrun ↗</a></span>
-      <a class="chip" href="agentrun.md">Evidence and limitations</a>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">141</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">11</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>Explicit host seams</h3><p>runNode, runJudge, runEffect and optional runCode separate orchestration mechanics from providers and policy.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Validation can execute code</h3><p>Default code validation and transforms use in-process JavaScript. Global shadowing is not a sandbox; untrusted definitions need nonexecuting inspection and isolated execution.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Unknown is not failed</h3><p>Uncertain side effects retain settlement information rather than encouraging blind retries. Hosts must persist receipts and reconcile actual outcomes.</p></div></div>
-
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
-        <tr><td>Implementation</td><td>TypeScript · Node 22.19+ · TypeBox</td></tr><tr><td>Scope</td><td>core packages/dsl in depth; root docs, manifests, spec and CI context; optional adapters not exhaustively audited</td></tr><tr><td>Revision</td><td>331e3109581528a6a433e8490be0448e77a59f87</td></tr><tr><td>Verification</td><td>Static review only; no tests or benchmarks run.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <h4>Explicit host seams</h4><p>runNode, runJudge, runEffect and optional runCode separate orchestration mechanics from providers and policy.</p><h4>Validation can execute code</h4><p>Default code validation and transforms use in-process JavaScript. Global shadowing is not a sandbox; untrusted definitions need nonexecuting inspection and isolated execution.</p><h4>Unknown is not failed</h4><p>Uncertain side effects retain settlement information rather than encouraging blind retries. Hosts must persist receipts and reconcile actual outcomes.</p><h4>Evidence</h4><p><a href="agentrun.md">Full review with revision-pinned source citations and license details</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>Typed authoring emits a JSON workflow document that the DSL validates and interprets with chain, map, parallel, bounded-loop and child-workflow composition. Host seams dispatch agent work to runNode, decisions to runJudge, effects to runEffect and optionally code to runCode. Hosts retain policy, credentials, budgets and persistence.</p><h4>Review boundary</h4><p>First revision-pinned static review. No runtime validation or dependency security audit performed.</p><h4>Source</h4><p><a href="https://github.com/Parcha-ai/agentrun/tree/331e3109581528a6a433e8490be0448e77a59f87">Inspected revision</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
-        <tr><td>Alternatives</td><td>Ordinary typed functions suit simple fixed flows; LangGraph fits existing LangChain orchestration; Temporal merits evaluation for durable long-running scheduling.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>Node 22.19+ library, not a turnkey hosted service. Enforce concurrency/time/spend limits before dispatch, use isolated runCode, require critical checkpoint persistence and test recovery against real effect providers.</p><p>Static inspection is not a deployment proof. No tests, generated pages, live providers or performance benchmarks were run.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>Interesting for controlled workflow infrastructure and its explicit uncertain-effect semantics. A valid workflow is not safe code: isolation, spending ceilings and durable effect reconciliation remain host responsibilities.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/Parcha-ai/agentrun">Parcha-ai/agentrun</a> · Apache-2.0</span>
-    <span><a href="agentrun.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+<section class="hero"><div><span class="tag">⚠ Interesting</span><h1>AgentRun</h1><p class="lead">Can you safely retry a timed-out action? AgentRun flags uncertainty. Your host needs a durable record of what the service actually did before it can decide.</p></div>
+<figure>
+<div class="trace">
+<div class="ends"><b>Host adapter</b><b>Ticket service</b></div>
+<div class="wire">Create ticket · key A<span></span>→</div>
+<div class="cut"><strong>Deadline reached</strong><br>Host sees an unknown outcome</div>
+<div class="wire late">←<span></span>Late receipt · ticket 42</div>
+<b>Match A to 42 → record success</b>
+</div><figcaption>One possible timeline. The dashed return arrives after the host stops waiting. A second create request could open a duplicate ticket.</figcaption></figure></section>
+<section id="key-points"><h2>Key points</h2><div class="steps">
+<article class="step"><h3>Keep the pending result</h3><p>When an adapter is still pending at cutoff, EffectOutcomeUnknownError retains a settlement promise. Follow it while the process lives and save the receipt for recovery.</p></article>
+<article class="step"><h3>Set limits before dispatch</h3><p>A test accepts a concurrency setting of 100,000. The runner passes along budgetUsd without enforcing a spending cap. Have the host reject work beyond its limits.</p></article>
+<article class="step"><h3>Inspect before executing</h3><p>Default validation can run JavaScript in process. Use inspectWorkflow for discovery, disable execution during untrusted validation and isolate code in a separate executor.</p></article></div></section>
+<section><h2>Would you send it again?</h2>
+<p>Suppose the service accepts ticket requests without deduplicating keys. Request A times out. Choose a response and trace what happens if ticket 42 already exists.</p>
+<details><summary>Send A again immediately</summary><p>The service may create ticket 43. Both tickets carry the same key. Forwarding that key only helps prevent duplicates when the receiver enforces it.</p></details>
+<details><summary>Wait for settlement and reconcile</summary><p>The late receipt identifies ticket 42. Persist the key and ticket number together, then resume with that result. The host sends just one create request.</p></details><details><summary>What if the host restarts before the receipt arrives?</summary><p>An in-memory promise cannot survive a restart. Look up A in durable records and check the service. If neither resolves the outcome, hold the request for investigation. For critical checkpoints select required explicitly. The default best_effort can let work continue after a checkpoint failure.</p></details></section>
+<section><h2>Evidence</h2>
+<table><caption>Static review · 12 October 2026 · packages/dsl</caption>
+<thead><tr><th>Source</th><th>What to check</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/Parcha-ai/agentrun/blob/331e3109581528a6a433e8490be0448e77a59f87/packages/dsl/src/workflow.ts#L1499-L1581">Effect cutoff</a></td><td>Pending work can settle after the deadline. Unknown outcomes bypass routine retries.</td></tr>
+<tr><td><a href="https://github.com/Parcha-ai/agentrun/blob/331e3109581528a6a433e8490be0448e77a59f87/docs/host-integration.md#L22-L36">Host contract</a></td><td>The host owns persistence and recovery.</td></tr>
+<tr><td><a href="https://github.com/Parcha-ai/agentrun/blob/331e3109581528a6a433e8490be0448e77a59f87/packages/dsl/test/no-ceilings.test.mjs#L28-L55">Limit tests</a></td><td>The large concurrency value demonstrates input acceptance. Throughput was never measured.</td></tr>
+<tr><td><a href="https://github.com/Parcha-ai/agentrun/blob/331e3109581528a6a433e8490be0448e77a59f87/packages/dsl/src/code-exec.ts#L93-L126">Transforms</a></td><td>In-process evaluation shares host privileges. Shadowing globals provides no isolation.</td></tr>
+</tbody></table>
+<p>The ticket scenario illustrates the contract. The review ran no workflows or benchmarks and did not exhaustively check optional adapters. The manifest said beta.12 while the READMEs said beta.4. Verify the installed version before integration.</p></section>
+<section class="verdict-block"><h2>Verdict · Interesting</h2><p>Consider AgentRun for controlled workflows where your host can enforce isolation, spending limits and durable reconciliation. For a simple fixed sequence, ordinary typed functions may suffice. A valid workflow alone cannot guarantee exactly-once delivery.</p></section>
 </main>
-
+<footer><a href="https://github.com/Parcha-ai/agentrun">Parcha-ai/agentrun</a> · Parcha Labs, Inc. · Apache-2.0 · <a href="https://github.com/Parcha-ai/agentrun/tree/331e3109581528a6a433e8490be0448e77a59f87">Reviewed revision 331e31095815</a> · <a href="https://github.com/RueClaw/public-data/blob/main/reviews/agentrun.md">Full review</a></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
