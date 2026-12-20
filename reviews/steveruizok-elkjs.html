@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ELK.js, rewritten · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+section{padding:clamp(40px,6vw,84px) 0;border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3%;align-items:center}
+.hero strong{color:var(--accent)}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.step{border-top:3px solid var(--tone,var(--blue));padding-top:16px}
+.step:nth-child(2){--tone:var(--accent)}
+.step:nth-child(3){--tone:var(--green)}
+.step h3{color:var(--tone,var(--blue));margin-bottom:10px}
+.step p,td{font-size:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){.hero,.steps{grid-template-columns:1fr;gap:26px}td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.layout-map{border:1px solid var(--line);background:var(--panel);padding:24px}.graph-row{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0}.vertex{border:2px solid var(--blue);padding:14px 22px;font-family:var(--mono)}.route{color:var(--green);font-size:26px}.missing{border-style:dashed;border-color:var(--red)}.boundary{border-top:1px solid var(--line);padding-top:14px}.trace{background:var(--panel);padding:18px;margin:16px 0}.trace p{padding:8px 0}.outcome{border-left:4px solid var(--gold);padding:12px;margin:12px 0}.case-diagram{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-family:var(--mono)}.case-diagram span{padding:8px;border:1px solid var(--line)}.sources li{margin:10px 0}code{font-family:var(--mono);font-size:.88em}details[open]{background:var(--soft)}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Graph layout</span><span class="offline-theme"></span></header>
+<main>
+<section class="hero"><div><span class="tag">⚠ Interesting · verify parity</span><h1>ELK.js, rewritten</h1><p class="lead">A smaller native-JavaScript engine is worth evaluating. It is not yet a verified drop-in replacement for ELK semantics.</p></div>
+<figure><div class="layout-map"><p class="k">Illustrative input · sources [a,b] → c</p><div class="graph-row"><span class="vertex">a</span><span class="route">→</span><span class="vertex">c</span></div><div class="graph-row"><span class="vertex missing">b</span><span>extra source stored,<br>not routed</span></div><p class="boundary">Importer → first-pair route → one exported section</p><p class="boundary">Coordinates are data. Your renderer draws them.</p></div><figcaption>Static trace, not a rendered engine result: extra endpoints are stored but never consumed by routing. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/engine/index.js">Inspect import and export.</a></figcaption></figure></section>
+<section id="key-points"><h2>Key points</h2><div class="steps"><article class="step"><h3>Names ≠ semantics</h3><p>Twelve dispatches and 243 option records do not prove option parity. Spline routing is explicitly missing. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/engine/options.js">Metadata</a> · <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/README.md">Caveats</a></p></article><article class="step"><h3>Cache can change meaning</h3><p>Keys omit node x/y, while fixed layout uses them. Keep caching off for coordinate-sensitive layouts. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/elk-api.js">Cache key</a></p></article><article class="step"><h3>Speed remains a claim</h3><p>The headline mixes sync and async paths. Missing model data silently yields zero cases. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/scripts/benchmark.cjs">Benchmark</a></p></article></div></section>
+<section><h2>Trace the adoption boundary</h2><p>Open a case to see which requirement changes the recommendation. Examples are illustrative static traces, not executed layouts.</p><div class="trace"><details name="cases"><summary>Simple directed graph: a → b</summary><div class="case-diagram"><span>two sized nodes</span>→<span>layered dispatcher</span>→<span>coordinates + section</span></div><p>Good evaluation candidate: the tests assert direction and a straight section for a small graph. Use the resolved graph and render it separately. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/test/mocha/testPureJsEngine.js">Assertions</a></p></details><details name="cases"><summary>One edge with sources [a,b] and target [c]</summary><div class="case-diagram"><span>a → c routed</span><span>b endpoint retained only</span></div><p>Do not substitute blindly: extraSources is populated but not read elsewhere in the engine. A plausible picture can omit required connectivity. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/engine/index.js">Data flow</a></p></details><details name="cases"><summary>Fixed layout: change a.x from 10 to 80, enable cache</summary><div class="case-diagram"><span>same IDs / sizes / options</span>→<span>same key</span>→<span>earlier snapshot</span></div><p>With otherwise identical fresh input dimensions, node coordinates do not distinguish cache keys. Disable cache or require coordinate-aware invalidation. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/elk-api.js">Key and replay</a> · <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/engine/algorithms.js">Fixed layout</a></p></details></div><details><summary>Does returning a Promise prevent a UI freeze?</summary><p>No. The default FakeWorker runs the synchronous engine in a microtask on the same thread. Real workers require explicit configuration. Pools distribute work but do not bound queued jobs; termination is whole-worker cancellation, not a per-job deadline. <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/elk-api.js">API lifecycle</a> · <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/src/js/main-node.js">Worker selection</a></p></details></section>
+<section><h2>What the evidence supports</h2><table><caption>Static evidence, not reproduced performance measurements</caption><thead><tr><th>Claim / requirement</th><th>Observed evidence</th><th>Decision</th></tr></thead><tbody><tr><td>~113× faster; 87% smaller</td><td>README report; sync/async comparison; no pinned result corpus</td><td>Re-measure equivalent work</td></tr><tr><td>Cleaner diagrams</td><td>Scorecard omits endpoint coverage and edge/node intersections</td><td>Require semantic and visual oracles</td></tr><tr><td>Drop-in package</td><td>Manifest and npm latest point upstream; release workflow gated to upstream</td><td>Pin and verify fork artifact</td></tr><tr><td>Passed tests</td><td>Meaningful source assertions; no returned public Actions runs</td><td>No verified green revision here</td></tr></tbody></table><p><a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/scripts/benchmark.cjs">Benchmark evidence</a> · <a href="https://github.com/steveruizok/elkjs/blob/c7d81b0f35fb55943159bc8e2883470f87f049ad/.github/workflows/publish.yml">Release gate</a> · <a href="https://registry.npmjs.org/elkjs/latest">npm identity</a></p><h3>Choose the right comparison</h3><p><a href="https://github.com/kieler/elkjs">Upstream ELK.js</a> for existing ELK semantics; <a href="https://github.com/dagrejs/dagre">Dagre</a> for a different directed-layout API; <a href="https://github.com/d3/d3-force">d3-force</a> for force simulation. None supplies a renderer merely by computing coordinates.</p></section>
+<section class="verdict-block"><h2>Evaluate a subset.<br>Do not assume parity.</h2><p>Gate adoption on real compound/port/label fixtures, supported-option validation, equal-API benchmarks, queue limits and verified package provenance. Keep optional caching off for position-sensitive graphs.</p><p><strong>Verification:</strong> source-only review; no upstream install, execution, build, tests or benchmarks. Reviewed 2026-12-20 UTC at <code>c7d81b0f35fb55943159bc8e2883470f87f049ad</code>. Anonymous metadata is a retrieval-time snapshot. License: EPL-2.0 with declared conditional GPL secondary terms; preserve notices, including when distributing stripped bundles.</p><p class="outcome">Read the full review for worker lifecycle findings, benchmark caveats, release identity, license qualifications and all pinned evidence.</p><a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/steveruizok-elkjs.md">Full review and citations</a></section>
+</main>
+<footer><span>Steve Ruiz and contributors · fork of kieler/elkjs</span><a href="https://github.com/steveruizok/elkjs/tree/c7d81b0f35fb55943159bc8e2883470f87f049ad">Reviewed source</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
