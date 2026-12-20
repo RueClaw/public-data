@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [intelligence-archive.md](reviews/intelligence-archive.md) [page](reviews/intelligence-archive.html) | [empero-org/intelligence-archive](https://github.com/empero-org/intelligence-archive) | Custom MITNC-1.0 | 📚 Study | ML research collection with pinned provenance and toy examples; not reproduced benchmarks. |
 | [millie-runtime.md](reviews/millie-runtime.md) [page](reviews/millie-runtime.html) | [llmsforall/millie-runtime](https://github.com/llmsforall/millie-runtime) | MIT runtime; separate model terms | ⚠️ Interesting | Model-specific expert/attention streaming; validate hardware, cache privacy and quality. |
 | [tern.md](reviews/tern.md) [page](reviews/tern.html) | [stencil-hq/tern](https://github.com/stencil-hq/tern) | MIT + third-party terms | ⚠️ Interesting | Native Rust terminal/workspace; daemon continuity, selective reboot recovery, trusted plugins and account-level remote access. Static review. |
 | [darkmatter.md](reviews/darkmatter.md) [page](reviews/darkmatter.html) | [DecapodLabs/darkmatter](https://github.com/DecapodLabs/darkmatter) | MIT | ⚠️ Interesting | Revision-aware code observatory; verify coverage and action boundaries. |
