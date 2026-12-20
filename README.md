@@ -52,6 +52,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [millie-runtime.md](reviews/millie-runtime.md) [page](reviews/millie-runtime.html) | [llmsforall/millie-runtime](https://github.com/llmsforall/millie-runtime) | MIT runtime; separate model terms | ⚠️ Interesting | Model-specific expert/attention streaming; validate hardware, cache privacy and quality. |
 | [tern.md](reviews/tern.md) [page](reviews/tern.html) | [stencil-hq/tern](https://github.com/stencil-hq/tern) | MIT + third-party terms | ⚠️ Interesting | Native Rust terminal/workspace; daemon continuity, selective reboot recovery, trusted plugins and account-level remote access. Static review. |
 | [darkmatter.md](reviews/darkmatter.md) [page](reviews/darkmatter.html) | [DecapodLabs/darkmatter](https://github.com/DecapodLabs/darkmatter) | MIT | ⚠️ Interesting | Revision-aware code observatory; verify coverage and action boundaries. |
 | [zword.md](reviews/zword.md) [page](reviews/zword.html) | [sai2fast/zword](https://github.com/sai2fast/zword) | Apache-2.0 | ⚠️ Interesting | Agent-facing binary evidence and decompilation; explicit partial results, local trust boundary, qualified benchmarks. |
