@@ -1,272 +1,117 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anatomy — Review</title>
-<meta name="description" content="Agent authoring workflow and geometry toolkit for interactive mechanical illustrations.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomy · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+section{padding:clamp(40px,6vw,84px) 0;border-bottom:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:3%;align-items:center}
+.hero strong{color:var(--accent)}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.step{border-top:3px solid var(--tone,var(--blue));padding-top:16px}
+.step:nth-child(2){--tone:var(--accent)}
+.step:nth-child(3){--tone:var(--green)}
+.step h3{color:var(--tone,var(--blue));margin-bottom:10px}
+.step p,td{font-size:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){.hero,.steps{grid-template-columns:1fr;gap:26px}td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+.rail{position:relative;height:82px;margin:12px 0;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+.rail:before{content:"";position:absolute;top:47px;left:5%;right:5%;height:8px;border-block:2px solid var(--muted)}
+.rail span,.rail b{position:absolute;text-align:center;font:bold 14px/22px monospace;transform:translateX(-50%)}
+.rail span{left:50%;color:var(--accent)}
+.rail span:after{content:"";display:block;width:18px;height:47px;margin:auto;background:var(--accent);border-radius:3px}
+.rail b{left:15%;top:36px;background:var(--blue);color:var(--bg);padding:6px;border-radius:50%;outline:3px solid var(--bg)}
+.x8 b{left:85%}.x4 b{left:50%;background:var(--accent)}
+figure{min-width:0}figure strong{font-size:15px}details .rail{max-width:480px}
+td:first-child{width:32%}summary:focus-visible{outline:3px solid var(--blue)}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / anatomy</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Mechanical illustration</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">wheresryan22/anatomy · reviewed 2026-10-12</div>
-    <h1>Anatomy</h1>
-    <p class="one-liner">Agent authoring workflow and geometry toolkit for interactive mechanical illustrations.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">MIT</span>
-      <span class="chip">Node.js · SVG · WebGL · optional React</span>
-      <span class="chip"><a href="https://github.com/wheresryan22/anatomy">wheresryan22/anatomy ↗</a></span>
-      <a class="chip" href="anatomy.md">Evidence and limitations</a>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">3822</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">300</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>More than a prompt</h3><p>World-shape recording, painter ordering, tubes, lathe geometry and shared-camera WebGL support a distinctive illustration workflow.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Audits are bounded evidence</h3><p>Finite states, recorded shapes and tolerances constrain what a passing geometry audit establishes. It is not a continuous-time or engineering proof.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Treat generated pages as code</h3><p>Capture and drive tools intentionally execute active content with local-file capabilities. Use disposable secret-free execution and review generated markup.</p></div></div>
-
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
-        <tr><td>Implementation</td><td>Node.js · SVG · WebGL · optional React</td></tr><tr><td>Scope</td><td>root documentation, kit, scripts, tests, examples and CI</td></tr><tr><td>Revision</td><td>689dcf966e63d92be10a5d593c6e19e10acd4422</td></tr><tr><td>Verification</td><td>Static review only; no tests or benchmarks run.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <h4>More than a prompt</h4><p>World-shape recording, painter ordering, tubes, lathe geometry and shared-camera WebGL support a distinctive illustration workflow.</p><h4>Audits are bounded evidence</h4><p>Finite states, recorded shapes and tolerances constrain what a passing geometry audit establishes. It is not a continuous-time or engineering proof.</p><h4>Treat generated pages as code</h4><p>Capture and drive tools intentionally execute active content with local-file capabilities. Use disposable secret-free execution and review generated markup.</p><h4>Evidence</h4><p><a href="anatomy.md">Full review with revision-pinned source citations and license details</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>An Agent Skill guides design and inspection while JS/TS geometry builds projected SVG, painter ordering, tubes and turned solids. Recorded world shapes feed geometry audits. Optional WebGL layers share the SVG camera; React output separates static art from client animation, and Chrome/CDP scripts inspect generated pages.</p><h4>Review boundary</h4><p>Previous review dated 2026-10-11 recorded no exact revision. This refresh changes Deploy candidate to Interesting, corrects absolute geometry-proof language, documents active-content/browser trust boundaries and current regression coverage, and does not reuse historical local build timings as verification of this SHA. Exact source deltas cannot be reconstructed from the prior unpinned review.</p><h4>Source</h4><p><a href="https://github.com/wheresryan22/anatomy/tree/689dcf966e63d92be10a5d593c6e19e10acd4422">Inspected revision</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
-        <tr><td>Alternatives</td><td>Mermaid and Excalidraw suit simpler diagrams; Three.js/React Three Fiber suit substantial true 3D; isolated Playwright plus SVG offers conventional browser verification.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>Node 20.10+ and Chrome/Chromium for verification; React is optional. Keep generation/build/browser execution isolated, run full applicable audits, inspect both themes and reduced motion, and preserve MIT notices in copied kit code.</p><p>Static inspection is not a deployment proof. No tests, generated pages, live providers or performance benchmarks were run.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>Interesting for carefully supervised visual-authoring pilots. The kit and regression work are substantial, but geometry checks are sampled and generated JavaScript plus browser inspection require real isolation.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/wheresryan22/anatomy">wheresryan22/anatomy</a> · MIT</span>
-    <span><a href="anatomy.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+<section class="hero"><div><span class="tag">Interesting · supervised pilot</span><h1>Anatomy</h1><p class="lead">Can you trust a moving diagram? Use Anatomy to explain a mechanism, then check what happens between the poses its geometry audit samples. This guide covers the October 12, 2026 revision only.</p></div>
+<figure><strong>Sample A · 0 mm</strong><div class="rail x0"><span>Stop</span><b>Pin</b></div><strong>Between samples · 4 mm</strong><div class="rail x4"><span>Stop</span><b>Pin</b></div><strong>Sample B · 8 mm</strong><div class="rail x8"><span>Stop</span><b>Pin</b></div><figcaption>Three views of one sliding pin. Both endpoints clear the fixed stop. Halfway through the stroke the two parts occupy the same space. Schematic, drawn out of scale.</figcaption></figure></section>
+<section id="key-points"><h2>Key points</h2><div class="steps"><div class="step"><h3>Start with one model</h3><p>Anatomy’s authoring workflow ties motion and readouts to one calculation. Record the shapes as you draw them so the depth solver can reason about the same parts the viewer sees.</p></div><div class="step"><h3>Check the risky poses</h3><p>The optional audit samples recorded geometry with tolerances. A missing stop or an unsampled position can hide interference. Include the closest approach in your checks.</p></div><div class="step"><h3>Isolate the preview</h3><p>Capture launches Chrome with local file access. Drive can evaluate supplied JavaScript. Run generated pages in a disposable environment with no secrets, limited file access and restricted networking.</p></div></div></section>
+<section><h2>Would you approve this stroke?</h2><p>Imagine a pin sliding from 0 to 8 mm past a stop centered at 4 mm. Each part extends 1 mm on either side of its center. Subtract 2 mm from the distance between centers to get the gap. Choose a sampling plan to see the smallest gap it finds. This is a teaching example using invented dimensions.</p><details><summary>Check only 0 and 8 mm</summary><div class="rail x8"><span>Stop</span><b>Pin</b></div><p>Smallest sampled gap = 4 − 2 = +2 mm. Both readings look clear. Approving this motion would miss the collision.</p></details><details><summary>Add a check at 4 mm</summary><div class="rail x4"><span>Stop</span><b>Pin</b></div><p>Smallest sampled gap = 0 − 2 = −2 mm. The parts overlap by 2 mm. Reject the path and move the stop out of the swept volume before checking again.</p></details><details><summary>What if the drawing shows a stop that the audit never sees?</summary><p>Adding poses cannot recover missing geometry. Compare the drawing with the recorded shapes and exclusions first. Even a clean replay leaves continuous motion and engineering suitability unproven.</p></details></section>
+<section><h2>Evidence and limits</h2><p>Node builds a standalone HTML page from projected SVG and an inline runtime. Optional WebGL shares a camera with the front and back SVG layers. Inspect the rendered page as well as the geometry records. A depth error can obscure a part even when its dimensions are correct.</p>
+<table><caption>Static inspection · October 12, 2026 · pinned sources</caption><thead><tr><th>Source</th><th>What to verify before publishing</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/SKILL.md#L124-L133">Layer order</a></td><td>Check occlusion as parts move across the shared camera view.</td></tr>
+<tr><td><a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/kit/audit.mjs#L1859-L1911">Audit hook</a></td><td>Request <code>--audit</code> explicitly. Review the chosen states and <a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/kit/audit.mjs#L1619-L1641">surface spacing</a>.</td></tr>
+<tr><td><a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/.github/workflows/ci.yml#L35-L71">CI builds</a></td><td>The example rebuilds omit the audit flag. Matching committed output establishes repeatability for those examples.</td></tr>
+<tr><td><a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/kit/iso-kit.mjs#L525-L558">SVG builder</a></td><td>Raw markup and attribute names can carry active content. Review generated source and validate allowed inputs.</td></tr>
+<tr><td><a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/SECURITY.md#L3-L11">Browser tools</a></td><td>A temporary browser profile still leaves host resources accessible. Review the <a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/scripts/capture.mjs#L94-L123">launch settings</a> before running captures.</td></tr>
+</tbody></table></section>
+<section class="verdict-block"><h2>Verdict · Interesting</h2><p>Pilot one supervised explainer with Node 20.10+ and Chromium. Inspect both themes and reduced motion, then have a domain expert check the mechanism. The review did not run the upstream kit, tests or benchmarks. Later revisions remain outside this assessment.</p></section>
 </main>
-
+<footer><a href="https://github.com/wheresryan22/anatomy">wheresryan22/anatomy</a> · 689dcf966e63d92be10a5d593c6e19e10acd4422 · <a href="https://github.com/wheresryan22/anatomy/blob/689dcf966e63d92be10a5d593c6e19e10acd4422/LICENSE#L1-L21">MIT</a> · © 2026 Ryan. Retain the copyright and permission notice when copying substantial kit code.</footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
