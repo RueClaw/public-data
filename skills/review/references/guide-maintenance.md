@@ -7,31 +7,34 @@ Read the matching Markdown, HTML and [template](review-page-template.html). Pres
 attribution, dates, revision, qualifications and verdict on a guide-only pass.
 Route misleading or unsupported factual claims to a source refresh.
 
-## Design the explanation before filling the shell
+## Design a demonstration
 
-Use [12-Factor Agents](../../../reviews/12-factor-agents.html) as a quality
-reference. Its cutaway, decision simulator and audit chart answer three
-different questions. Choose equally specific visuals for the next topic.
-Sketch the parts and the relationship each visual must teach. A reader who
-skips the prose should still see the central mechanism and its consequence.
+Ask what someone could understand in ten seconds by playing with this subject
+that would take ten paragraphs to explain. Build that first. Choose a distinctive
+composition grounded in the actual artifact. A mechanical system could become
+a cutaway with synchronized measurements. A parser could transform an editable
+example into a branching tree. A historical argument could unfold on a map.
+Use the subject to decide. Never start by copying the last guide's layout.
 
-- Keep the template header, type scale, color roles, focus styles and offline
-  picker. Use the template's SUBJECT_CSS slot for original illustration and
-  responsive layout. The reader uses the library palette from web/styles.css.
-  Use semantic variables for strokes, labels, fills and state. Include labels
-  as well as color. Check Paper and Catppuccin at minimum.
-- Put a representative illustration next to the opening question. Draw real
-  relationships such as branching dependencies, a spatial layout or a timeline.
-  Avoid repeating the same three boxes across unrelated subjects.
-- Let the reader change an input, compare alternatives or trace a failure.
-  Show the changed outcome in the diagram or table. Native named details groups
-  with CSS :has() work in both modes. Keep the explanation inside each choice
-  for readers without selector support. Theme selection alone does not count.
-- Include a captioned evidence table. Use meaningful units, denominators and
-  labels for charts. If the source has no numbers, compare conditions, evidence
-  and consequences qualitatively. Keep invented examples explicitly labeled.
-- Inspect the rendered composition, test each state with a keyboard and record
-  any unresolved limitations. Structural audit flags only identify candidates.
+The template is a theme shell. Fill EXPLANATION_HTML and SUBJECT_CSS freely.
+Keep the palette, type family, focus visibility and picker. Vary scale, density,
+composition and pacing. Use the full available width when detail needs it.
+Keep 3–5 findings visible inside #key-points, each marked with class step.
+Show evidence in a captioned table. Distinguish measured results from illustrative
+models. End with a bounded first experiment, expected observation and caveat.
+
+The web reader is the primary experience. Give it a working visual interaction
+using native HTML and CSS, e.g. named details with :has() to update a drawing,
+trace and readout together. The sanitizer supports inline svg with viewBox,
+g, path, rect, circle, ellipse, line, polyline, polygon and text. Set paint
+and typography through CSS classes. Provide a caption and accessible text.
+Original inline JavaScript can add standalone features such as dragging or
+simulation. Keep a useful native interaction when scripts are removed.
+
+Inspect actual screenshots before and after interaction, narrow and wide.
+What moved, what changed in the explanation, and what can a reader now predict?
+Test an edge case and revise any flat, generic or illegible result. Record the
+observed result with the audit. A structural scan cannot certify design quality.
 
 ## Reader test
 
@@ -56,7 +59,7 @@ credentials or network access for untrusted files. Check with scripts off and,
 for trusted standalone behavior, on. Confirm visible text, readable contrast,
 no page overflow, meaningful headings, correct fragment targets, keyboard and
 focus behavior and a working path to sources. Check the actual rendered styles.
-The sanitizer removes scripts, SVG, forms and inline style attributes. A class
+The sanitizer removes scripts, unsupported SVG, forms and inline style attributes. A class
 or text match alone cannot prove visibility. Never relax the sandbox to repair a
 guide. Report untested modes and defer a pass if essential checks are missing.
 

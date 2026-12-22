@@ -80,9 +80,9 @@ Write reviews/<slug>.md using [public-review-template.md](references/public-revi
 
 ### Standalone HTML
 
-Write reviews/<slug>.html using [review-page-template.html](references/review-page-template.html) and apply the [field guide rubric](references/guide-maintenance.md). Lead with a qualified verdict and 3–5 concrete Key points. Choose the visual around the reader’s decision. Trace a real example and a failure case. Adapt labels for documents, omit unsupported metrics and remove empty panels and their links. Avoid pasting the Markdown into an architecture section.
+Create an exceptional interactive visual explanation of the subject in reviews/<slug>.html. Start with the experience that would make a curious reader want to try it. Design and build that experience before writing the supporting copy. Use the [field guide rubric](references/guide-maintenance.md) and the [theme shell](references/review-page-template.html). The shell supplies shared styling and an offline picker. You own the entire composition. Keep 3–5 visible Key points, qualified verdict, worked failure, evidence and attribution.
 
-Keep one file with no external assets, fonts or tracking. Keep the shared theme picker and palette intact. Author original, scoped CSS for the subject illustration and interaction. Use only the trusted template JavaScript. Escape source text and attributes, validate links and apply the public-only rules to hidden comments and metadata. Replace every token. Use the shell for typography and colors. Design the main illustration and interactive example afresh for each subject. Verify standalone and sanitized rendering before publication.
+Review rendered screenshots and exercise the main interaction in both delivery modes. If the diagram could be relabeled for another product or the controls only reveal more prose, redesign before publishing. Apply the publication policy to all code, comments and metadata.
 
 ### Index and optional extractions
 

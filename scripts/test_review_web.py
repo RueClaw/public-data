@@ -13,6 +13,15 @@ web = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(web)
 
 class WebTest(unittest.TestCase):
+    def test_diagram_geometry_only(self):
+        page = web.sanitize_guide('<svg viewBox="0 0 50 50" onload="bad()">'
+            '<foreignObject><div>bad</div></foreignObject><script>bad</script>'
+            '<use href="bad"/><animate attributeName="bad"/>'
+            '<path d="M0 0H50" onclick="bad()" fill="url(bad)"/>'
+            '<text x="5">Pin</text></svg>').decode()
+        self.assertEqual(page, '<!doctype html><svg viewBox="0 0 50 50">'
+                         '<path d="M0 0H50"></path><text x="5">Pin</text></svg>')
+
     def test_legacy_key_points(self):
         source = '<head><style>.step{opacity:0}</style></head><div class="step">Finding</div><script>reveal()</script>'
         page = web.sanitize_guide(source).decode()

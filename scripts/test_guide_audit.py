@@ -46,8 +46,8 @@ class GuideAuditTest(unittest.TestCase):
         html = template.read_text()
         self.assertNotRegex(html, r'\.step\s*\{[^}]*opacity:\s*0')
         self.assertNotIn(' hidden>', html)
-        self.assertIn('<figcaption>', html)
-        self.assertIn('<details>', html)
+        self.assertIn('{{EXPLANATION_HTML}}', html)
+        self.assertNotIn('<section', html)
         self.assertIn(offline_palette(), html)
         self.assertIn('field-guide-theme', html)
 

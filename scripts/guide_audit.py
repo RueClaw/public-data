@@ -39,14 +39,15 @@ def inventory(root):
             issues.append('missing-guide')
         else:
             reader = sanitize_guide(html).decode()
-            points = re.findall(r'class="step"[^>]*>.*?<h3>(.+?)</h3>\s*<p>(.+?)</p>', reader, re.S)
+            points = [classes for classes in re.findall(r'<[^>]+ class="([^"]+)"', reader)
+                      if 'step' in classes.split()]
             if not 3 <= len(points) <= 5:
                 issues.append('inspect-key-points')
             if re.search(r'\.step\s*\{[^}]*opacity:\s*0', html):
                 issues.append('standalone-requires-js')
-            if not re.search(r'<figure\b|<table[^>]*>\s*<caption', reader):
+            if not re.search(r'<figure\b|<svg\b', reader):
                 issues.append('inspect-visual')
-            if '<details' not in reader:
+            if not re.search(r':has\([^)]*\[open\]|:target\b|:checked\b', reader):
                 issues.append('inspect-interaction')
             if 'field-guide-theme' not in html:
                 issues.append('legacy-theme')

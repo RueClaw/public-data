@@ -66,17 +66,12 @@ qualified verdict and 3–5 visible Key points. Give each a concrete finding,
 supporting evidence and a consequence. Show how the subject works through a
 worked example, including a limitation or failure case that affects the decision.
 
-Make visuals do explanatory work. Choose a labeled architecture or data-flow
-diagram, annotated sequence, decision matrix or other visual that fits the
-evidence. Connect it to the findings and explain the takeaway in adjacent text.
-Use readable labels, contrast and responsive layouts. Decorative cards and tabs
-alone do not explain a system. Add interaction when it helps readers explore
-tradeoffs or trace a path. Prefer native links and details/summary for the web
-reader. Use the shared theme system and typography. Design an original subject-specific
-illustration and an interactive example showing how a choice changes an outcome.
-Include a labeled evidence table and visualize quantitative findings when useful.
-Use original inline CSS in the template’s subject slot. Extend the trusted
-template first for new JavaScript. See the guide maintenance rubric for examples.
+Build a highly visual, interactive explanation from scratch for this subject.
+Let the reader try the central idea on the first screen and see cause and effect.
+Share typography, accessible controls and theme tokens. Invent the composition,
+visual language and interaction for each topic. Follow the guide rubric for
+original inline SVG, CSS, optional standalone JavaScript and reader testing.
+Include a labeled evidence table and a concrete first experiment the reader can try.
 
 Keep all essential content visible by default. Legacy templates set `.step` to
 zero opacity until an observer adds `.revealed`. The reader preserves that CSS
