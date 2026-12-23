@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [skyfall.md](reviews/skyfall.md) [page](reviews/skyfall.html) | [PycKamil/skyfall](https://github.com/PycKamil/skyfall) | MIT; separate model/runtime terms | ⚠️ Interesting | Local macOS alpha: revalidation, qualified consent and MCP data boundaries |
 | [skysilent.md](reviews/skysilent.md) [page](reviews/skysilent.html) | [HS1CMU/SkySilent](https://github.com/HS1CMU/SkySilent) | MIT code; restricted models | ⚠️ Interesting | Calibrated silent-speech ensemble; automatic command boundary and one-speaker evidence limit deployment. |
 | [read-my-lips.md](reviews/read-my-lips.md) [page](reviews/read-my-lips.html) | [timkosters/read-my-lips](https://github.com/timkosters/read-my-lips) | No code license found; separate noncommercial model terms | ⚠️ Interesting | Local visual captions and personal adapters; held-out selection, uncertainty, retention and fresh-test limits. Static review. |
 | [autobrane.md](reviews/autobrane.md) [page](reviews/autobrane.html) | [MLTQ/Autobrane](https://github.com/MLTQ/Autobrane) | MIT; separate dependencies/weights | ⚠️ Interesting | Native CUDA/Qt activation observatory; fitted-bank validation, causal-metric, local-API and VRAM guarantee caveats. |
