@@ -1,176 +1,112 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pascal MEP Kernel — Review</title>
-<meta name="description" content="A pure TypeScript coordination kernel for Pascal building-services plugins—not a certified engineering solver.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pascal MEP Kernel · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--study);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+h1{font-size:clamp(34px,5.2vw,75px);margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 0}.top p{max-width:40ch}
+.lab{display:grid;grid-template-columns:1.8fr 1fr;background:var(--panel);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.stage{display:grid;align-items:center;background:radial-gradient(var(--rule) .8px,transparent 1px) center/18px 18px,radial-gradient(ellipse,var(--wash),var(--bg))}
+svg{width:100%;stroke:var(--muted);fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg text{font:600 19px var(--mono);stroke:none;fill:var(--text)}
+.ink{fill:var(--bg)}.plate{fill:var(--raised)}.lit{fill:var(--blue);stroke:none}.warm{fill:var(--gold);stroke:none}
+.fine{stroke:var(--rule)}.ghost{stroke-dasharray:6 7}.ok{stroke:var(--green)}.bad{stroke:var(--red)}
+.dial{padding:clamp(16px,2.4vw,32px);align-self:center}
+.dial h2{font-size:clamp(25px,2.5vw,38px);margin:0 0 18px}
+.bank{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 16px}
+.bank details{border:none;flex:auto}.bank summary{list-style:none;padding:10px 6px;font-size:14px;background:var(--raised);border:1px solid var(--rule);border-radius:7px;text-align:center}
+.bank summary::-webkit-details-marker{display:none}
+.bank details[open] summary,.bank:not(:has([open])) details:first-child summary{background:var(--blue);color:var(--bg)}
+.output{border-top:1px solid var(--rule);padding-top:14px;font-size:16px}
+.output b{display:block;color:var(--green);font:700 19px var(--mono);margin-bottom:6px}
+.output .warn{color:var(--red)}.case{display:none}
+figcaption{max-width:85ch}section{padding:40px 0;border-bottom:1px solid var(--rule)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:24px}
+.n{font:700 16px var(--mono);color:var(--accent);border-top:2px solid;padding:12px 0}
+h3,h4{margin:10px 0}h4{color:var(--blue);font-size:19px;margin-top:24px}
+.notes{max-width:88ch;margin:auto}.notes summary{font-size:20px}.notes p{padding-bottom:12px}
+.big{color:var(--gold);font-size:22px;font-weight:bold;margin-bottom:12px}
+table{table-layout:fixed}td,th{overflow-wrap:anywhere}pre{white-space:pre-wrap}
+@media(max-width:800px){.lab{grid-template-columns:1fr}.top{padding:16px 0;gap:6px}.dial{padding:14px}.bank{margin-bottom:10px}.stage svg{max-height:370px}svg text{font-size:21px}section{padding:36px 0}}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
+.slab{stroke:var(--muted);stroke-width:7}.tube{stroke:var(--bg);stroke-width:18}.water,.fail{stroke:var(--green);stroke-width:8;stroke-dasharray:14 8}.fail{stroke:var(--red)}.blocked{fill:var(--bg);stroke:var(--red)}
+@media(prefers-reduced-motion:no-preference){.water{animation:pump 1.2s linear infinite}}@keyframes pump{to{stroke-dashoffset:-44}}
+.lab:not(:has(.g0 details:not(:first-child)[open])) .c0{display:block}
+.lab:has(.b01[open]) .c1{display:block}
+.lab:has(.b02[open]) .c2{display:block}
 
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / pascal-mep-kernel</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Building services</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">kruschdev/pascal-mep-kernel · reviewed 2026-11-28</div>
-    <h1>Pascal MEP Kernel</h1>
-    <p class="one-liner">A pure TypeScript coordination kernel for Pascal building-services plugins—not a certified engineering solver.</p>
-    <div class="verdict-pill">📚 Study</div>
-    <div class="chips">
-      <span class="chip">MIT</span>
-      <span class="chip">TypeScript · ESM · zero runtime dependencies</span>
-      <span class="chip"><a href="https://github.com/kruschdev/pascal-mep-kernel">kruschdev/pascal-mep-kernel ↗</a></span>
-      <span class="chip"><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/LICENSE">MIT license</a></span>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">0</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">0</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
+<div class="top"><div><span class="k">📚 Study · 2026-11-28</span><h1>Pascal MEP Kernel</h1></div><p>A router can draw a convincing pipe straight through a wall. Find the difference between a path and a successful result.</p></div>
+<figure><div class="lab">
+<div class="stage"><svg viewBox="0 0 660 440" aria-label="Is that route usable?"><path class="plate" d="M45 360V104L320 36L610 104V360Z"/><path class="slab" d="M32 106L320 28L622 106M32 361H624M45 315H610"/><text class="" x="68" y="142">RISER</text><text class="" x="449" y="142">SERVICE</text><text class="" x="58" y="405">SECTION A–A</text><text class="" x="416" y="405">SCHEMATIC</text><rect class="ink" x="80" y="244" width="60" height="62" rx="6"/><path class="fine" d="M80 273h60M110 244v62"/><rect class="ink" x="168" y="244" width="60" height="62" rx="6"/><path class="fine" d="M168 273h60M198 244v62"/><rect class="ink" x="408" y="244" width="60" height="62" rx="6"/><path class="fine" d="M408 273h60M438 244v62"/><rect class="ink" x="492" y="244" width="60" height="62" rx="6"/><path class="fine" d="M492 273h60M522 244v62"/><path class="fine" d="M58 324l-12 25"/><path class="fine" d="M76 324l-12 25"/><path class="fine" d="M94 324l-12 25"/><path class="fine" d="M112 324l-12 25"/><path class="fine" d="M130 324l-12 25"/><path class="fine" d="M148 324l-12 25"/><path class="fine" d="M166 324l-12 25"/><path class="fine" d="M184 324l-12 25"/><path class="fine" d="M202 324l-12 25"/><path class="fine" d="M220 324l-12 25"/><path class="fine" d="M238 324l-12 25"/><path class="fine" d="M256 324l-12 25"/><path class="fine" d="M274 324l-12 25"/><path class="fine" d="M292 324l-12 25"/><path class="fine" d="M310 324l-12 25"/><path class="fine" d="M328 324l-12 25"/><path class="fine" d="M346 324l-12 25"/><path class="fine" d="M364 324l-12 25"/><path class="fine" d="M382 324l-12 25"/><path class="fine" d="M400 324l-12 25"/><path class="fine" d="M418 324l-12 25"/><path class="fine" d="M436 324l-12 25"/><path class="fine" d="M454 324l-12 25"/><path class="fine" d="M472 324l-12 25"/><path class="fine" d="M490 324l-12 25"/><path class="fine" d="M508 324l-12 25"/><path class="fine" d="M526 324l-12 25"/><path class="fine" d="M544 324l-12 25"/><path class="fine" d="M562 324l-12 25"/><path class="fine" d="M580 324l-12 25"/><path class="fine" d="M598 324l-12 25"/><rect class="ink" x="302" y="61" width="40" height="103" rx="6"/><rect class="ink" x="302" y="204" width="40" height="111" rx="6"/>
+<g class="case c0"><rect class="plate" x="300" y="76" width="45" height="36" rx="0"/><path class="tube" d="M97 201V184H552V201"/><path class="water" d="M97 201V184H552V201"/><circle class="warm" cx="97" cy="201" r="10"/><circle class="warm" cx="552" cy="201" r="10"/></g>
+<g class="case c1"><rect class="plate" x="300" y="76" width="45" height="36" rx="0"/><rect class="blocked" x="302" y="163" width="40" height="42" rx="0"/><path class="bad" d="M307 169l30 30M307 199l30 -30"/><path class="tube" d="M97 201V184H221V94H429V184H552V201"/><path class="water" d="M97 201V184H221V94H429V184H552V201"/><circle class="warm" cx="97" cy="201" r="10"/><circle class="warm" cx="552" cy="201" r="10"/></g>
+<g class="case c2"><rect class="ink" x="300" y="76" width="45" height="36" rx="0"/><rect class="blocked" x="302" y="163" width="40" height="42" rx="0"/><path class="bad" d="M307 169l30 30M307 199l30 -30"/><path class="bad" d="M307 80l30 28M307 108l30 -28"/><path class="tube" d="M97 201V184H552V201"/><path class="fail" d="M97 201V184H552V201"/><circle class="warm" cx="97" cy="201" r="10"/><circle class="warm" cx="552" cy="201" r="10"/></g></svg></div>
+<div class="dial"><h2>Is that route usable?</h2><div class="k">Wall openings</div><div class="bank g0">
+<details name="choice0" class="b00"><summary>Free</summary></details>
+<details name="choice0" class="b01"><summary>Reserved</summary></details>
+<details name="choice0" class="b02"><summary>Blocked</summary></details>
+</div><div class="output" aria-live="polite"><div class="case c0"><b class="">Open passage</b>A direct connection is available through the wall. Check the path and diagnostics before reserving it.</div>
+<div class="case c1"><b class="">Detour via ceiling</b>The service crossing is occupied. A longer corridor is still open above it. The second trade needs to see the first reservation.</div>
+<div class="case c2"><b class="warn">Reject the fallback</b>Both passages are blocked. A line can still be returned as a diagnostic. Inspect the failure flag before committing any geometry.</div>
+</div></div>
+</div><figcaption>Conceptual section through two service zones. Gold dots are endpoints. The animated line traces a candidate route, not a hydraulic simulation. Actual search is discrete and bounded.</figcaption></figure>
+<section><span class="k">Try it yourself</span><h3>Block the lower opening, then block both.</h3><p>Try the same endpoints with a shared occupancy grid and a fresh grid. Compare reservations, the ok flag and collision diagnostics. A fresh grid forgets earlier trades. Independently verify slope and target elevation for drains.</p></section>
+<section id="key-points">
     <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
+
     <div class="steps">
       <div class="step"><div class="n">1</div><div><h3>Useful architecture, narrower product</h3><p>Shared anatomy, discrete cavity routing and caller-supplied constraints reduce cross-trade drift. The separate editor and four trade plugins—not this package alone—produce the showcased house.</p></div></div>
       <div class="step"><div class="n">2</div><div><h3>A clean audit can hide missing data</h3><p>Working-space checks skip missing or nonfinite measurements; fixture checks can skip absent nearby-fixture data. Validate completeness and rule applicability before treating zero violations as evidence.</p></div></div>
@@ -178,95 +114,47 @@
 
     </div>
   </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
+<section><h2>Under the hood</h2><p>Historical review · eb1fc09037e4. The original GitHub links returned 404 on 22 December 2026. The <a href="https://registry.npmjs.org/@kruschdev%2fpascal-mep-kernel/0.1.0">public npm record for 0.1.0</a> identifies a different commit (387128f4f06c). It establishes package provenance only.</p><table><caption>Implementation at the reviewed revision</caption><tbody>
         <tr><td>Library</td><td>TypeScript, ESM; five public entry points</td></tr><tr><td>Geometry</td><td>Prisms, AABBs, footprints and roof interpretation</td></tr><tr><td>Routing</td><td>Bounded constrained A*, four route modes</td></tr><tr><td>State</td><td>In-memory caches and mutable occupancy; no database</td></tr><tr><td>Tooling</td><td>Bun tests/build, TypeScript compiler, purity gate</td></tr>
       </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <h4>Shared anatomy and rules</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/anatomy/index.ts">Anatomy</a> resolves common geometry; <a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/rules/evaluator.ts">placement thresholds</a> tighten the same table used for auditing. Rule references and measurements remain caller-supplied, not independently verified code authority.</p><h4>Routing with explicit diagnostics</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/router/shortest-path.ts">The solver</a> tries a hard-free route, a degraded diagnostic search, then a fallback. A returned path is not itself acceptance.</p><h4>Evidence boundary</h4><p>Ten test files are present. README claims 169 kernel tests, 582 ecosystem tests and a 246-building corpus; these were not run or independently reproduced. No GitHub Actions workflow was present. No installation, source execution or live engineering validation was performed.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <h4>Exact reviewed source</h4><p>Commit eb1fc09037e49153d49ddb95b5f004b1925766d9, reviewed 2026-11-28 UTC. Source, tests and tooling inspected; sibling plugins excluded. Anonymous access confirmed. No GitHub releases or tags observed; npm latest 0.1.0 exists, but tarball/source equivalence was not checked.</p><h4>Numerical limitations</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/router/cavity-graph.ts">Graph compilation</a> targets 580 vertices and 24 stations per wall. Search retains 16 Pareto labels per state; sampled footprint checks cap general segment sampling at 64 steps. Neither completeness nor global shortest-path optimality follows.</p><p>Nonfinite endpoints become zero components, and nonfinite extents become zero. Static gravity-shaping inspection also identifies a possible endpoint mismatch when available head is insufficient; this was not reproduced. Validate physical inputs and independently check endpoints and segment slopes.</p><h4>Audit and recovery traps</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/rules/evaluator.ts">Working-space measurements</a> can be absent without violations; rule validation is separate. Final routing <a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/router/shortest-path.ts#L2130-L2150">reservation</a> is not conditioned on ok. Explicit acceptance and rollback are required.</p><h4>State and privacy</h4><p>WeakMap caches depend on scene identity. <a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/anatomy/occupancy.ts">Reservations</a> are memory-only, with explicit unreserve; the host owns durable saves, multi-route transactions and restart reconstruction. No runtime network or telemetry integration was observed. Validate untrusted models and impose resource limits; host privacy/security are separate.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
+<div class="notes"><details><summary>How it works</summary><h4>Shared anatomy and rules</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/anatomy/index.ts">Anatomy</a> resolves common geometry; <a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/rules/evaluator.ts">placement thresholds</a> tighten the same table used for auditing. Rule references and measurements remain caller-supplied, not independently verified code authority.</p><h4>Routing with explicit diagnostics</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/router/shortest-path.ts">The solver</a> tries a hard-free route, a degraded diagnostic search, then a fallback. A returned path is not itself acceptance.</p><h4>Evidence boundary</h4><p>Ten test files are present. README claims 169 kernel tests, 582 ecosystem tests and a 246-building corpus; these were not run or independently reproduced. No GitHub Actions workflow was present. No installation, source execution or live engineering validation was performed.</p></details>
+<details><summary>Architecture and limitations</summary><h4>Exact reviewed source</h4><p>Commit eb1fc09037e49153d49ddb95b5f004b1925766d9, reviewed 2026-11-28 UTC. Source, tests and tooling inspected; sibling plugins excluded. Anonymous access confirmed. No GitHub releases or tags observed; npm latest 0.1.0 exists, but tarball/source equivalence was not checked.</p><h4>Numerical limitations</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/router/cavity-graph.ts">Graph compilation</a> targets 580 vertices and 24 stations per wall. Search retains 16 Pareto labels per state; sampled footprint checks cap general segment sampling at 64 steps. Neither completeness nor global shortest-path optimality follows.</p><p>Nonfinite endpoints become zero components, and nonfinite extents become zero. Static gravity-shaping inspection also identifies a possible endpoint mismatch when available head is insufficient; this was not reproduced. Validate physical inputs and independently check endpoints and segment slopes.</p><h4>Audit and recovery traps</h4><p><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/rules/evaluator.ts">Working-space measurements</a> can be absent without violations; rule validation is separate. Final routing <a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/router/shortest-path.ts#L2130-L2150">reservation</a> is not conditioned on ok. Explicit acceptance and rollback are required.</p><h4>State and privacy</h4><p>WeakMap caches depend on scene identity. <a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/src/anatomy/occupancy.ts">Reservations</a> are memory-only, with explicit unreserve; the host owns durable saves, multi-route transactions and restart reconstruction. No runtime network or telemetry integration was observed. Validate untrusted models and impose resource limits; host privacy/security are separate.</p></details>
+<details><summary>Alternatives</summary><table><tbody>
         <tr><td>IFC geometry/interoperability</td><td><a href="https://github.com/IfcOpenShell/IfcOpenShell">IfcOpenShell</a></td><td>Broader IFC focus; not a Pascal router</td></tr><tr><td>CAD authoring</td><td><a href="https://github.com/FreeCAD/FreeCAD">FreeCAD</a></td><td>Modeling application, not pure TS kernel</td></tr><tr><td>Energy simulation</td><td><a href="https://github.com/NatLabRockies/EnergyPlus">EnergyPlus</a></td><td>Physical energy modeling, not coordinated routing</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>No server to deploy. Pin and verify the package artifact, isolate build tooling, validate scene inputs and measurement completeness, persist accepted state in the host and obtain independent engineering review. MIT requires notice preservation and supplies no engineering warranty.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
+      </tbody></table></details>
+<details><summary>Operating notes</summary><p>No server to deploy. Pin and verify the package artifact, isolate build tooling, validate scene inputs and measurement completeness, persist accepted state in the host and obtain independent engineering review. MIT requires notice preservation and supplies no engineering warranty.</p></details>
+</div></section>
+<section id="verdict"><h2>Verdict</h2><p class="section-sub">The call, and why.</p>
     <div class="verdict-block">
       <div class="big">📚 Study</div>
       <p>Study the shared geometry and placement/audit rule design. Missing measurements can pass audits, failed routes can reserve space, and bounded search does not establish constructability. Require independent geometry, endpoint and engineering validation before real design use.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/kruschdev/pascal-mep-kernel">kruschdev/pascal-mep-kernel</a> · MIT</span>
-    <span><a href="pascal-mep-kernel.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+    </div></section>
 </main>
-
+<footer><span>Attribution: <a href="https://github.com/kruschdev/pascal-mep-kernel">kruschdev/pascal-mep-kernel</a> · MIT</span>
+    <span><a href="pascal-mep-kernel.md">full markdown review</a></span><a href="https://github.com/kruschdev/pascal-mep-kernel/blob/eb1fc09037e49153d49ddb95b5f004b1925766d9/LICENSE">MIT license</a></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
+
 </body>
 </html>

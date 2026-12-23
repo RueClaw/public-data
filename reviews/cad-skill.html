@@ -1,176 +1,146 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAD Skill — Review</title>
-<meta name="description" content="A supervised parametric FDM workbench—not a printability certificate.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAD Skill · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+h1{font-size:clamp(34px,5.2vw,75px);margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 0}.top p{max-width:40ch}
+.lab{display:grid;grid-template-columns:1.8fr 1fr;background:var(--panel);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.stage{display:grid;align-items:center;background:radial-gradient(var(--rule) .8px,transparent 1px) center/18px 18px,radial-gradient(ellipse,var(--wash),var(--bg))}
+svg{width:100%;stroke:var(--muted);fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+svg text{font:600 19px var(--mono);stroke:none;fill:var(--text)}
+.ink{fill:var(--bg)}.plate{fill:var(--raised)}.lit{fill:var(--blue);stroke:none}.warm{fill:var(--gold);stroke:none}
+.fine{stroke:var(--rule)}.ghost{stroke-dasharray:6 7}.ok{stroke:var(--green)}.bad{stroke:var(--red)}
+.dial{padding:clamp(16px,2.4vw,32px);align-self:center}
+.dial h2{font-size:clamp(25px,2.5vw,38px);margin:0 0 18px}
+.bank{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 16px}
+.bank details{border:none;flex:auto}.bank summary{list-style:none;padding:10px 6px;font-size:14px;background:var(--raised);border:1px solid var(--rule);border-radius:7px;text-align:center}
+.bank summary::-webkit-details-marker{display:none}
+.bank details[open] summary,.bank:not(:has([open])) details:first-child summary{background:var(--blue);color:var(--bg)}
+.output{border-top:1px solid var(--rule);padding-top:14px;font-size:16px}
+.output b{display:block;color:var(--green);font:700 19px var(--mono);margin-bottom:6px}
+.output .warn{color:var(--red)}.case{display:none}
+figcaption{max-width:85ch}section{padding:40px 0;border-bottom:1px solid var(--rule)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:24px}
+.n{font:700 16px var(--mono);color:var(--accent);border-top:2px solid;padding:12px 0}
+h3,h4{margin:10px 0}h4{color:var(--blue);font-size:19px;margin-top:24px}
+.notes{max-width:88ch;margin:auto}.notes summary{font-size:20px}.notes p{padding-bottom:12px}
+.big{color:var(--gold);font-size:22px;font-weight:bold;margin-bottom:12px}
+table{table-layout:fixed}td,th{overflow-wrap:anywhere}pre{white-space:pre-wrap}
+@media(max-width:800px){.lab{grid-template-columns:1fr}.top{padding:16px 0;gap:6px}.dial{padding:14px}.bank{margin-bottom:10px}.stage svg{max-height:370px}svg text{font-size:21px}section{padding:36px 0}}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
+.foot,.inner{fill:var(--raised);stroke:var(--blue)}.floor{fill:var(--bg);stroke:var(--blue)}
+.front,.divider{fill:color-mix(in srgb,var(--blue) 32%,transparent);stroke:var(--blue)}
+.rim{stroke:var(--gold);stroke-width:5}.ok,.bad{stroke-width:4;fill:var(--wash)}
+.lab:not(:has(.g0 details:not(:first-child)[open])):not(:has(.g1 details:not(:first-child)[open])):not(:has(.g2 details:not(:first-child)[open])) .c000{display:block}
+.lab:not(:has(.g0 details:not(:first-child)[open])):not(:has(.g1 details:not(:first-child)[open])):has(.b21[open]) .c001{display:block}
+.lab:not(:has(.g0 details:not(:first-child)[open])):has(.b11[open]):not(:has(.g2 details:not(:first-child)[open])) .c010{display:block}
+.lab:not(:has(.g0 details:not(:first-child)[open])):has(.b11[open]):has(.b21[open]) .c011{display:block}
+.lab:has(.b01[open]):not(:has(.g1 details:not(:first-child)[open])):not(:has(.g2 details:not(:first-child)[open])) .c100{display:block}
+.lab:has(.b01[open]):not(:has(.g1 details:not(:first-child)[open])):has(.b21[open]) .c101{display:block}
+.lab:has(.b01[open]):has(.b11[open]):not(:has(.g2 details:not(:first-child)[open])) .c110{display:block}
+.lab:has(.b01[open]):has(.b11[open]):has(.b21[open]) .c111{display:block}
+.lab:has(.b02[open]):not(:has(.g1 details:not(:first-child)[open])):not(:has(.g2 details:not(:first-child)[open])) .c200{display:block}
+.lab:has(.b02[open]):not(:has(.g1 details:not(:first-child)[open])):has(.b21[open]) .c201{display:block}
+.lab:has(.b02[open]):has(.b11[open]):not(:has(.g2 details:not(:first-child)[open])) .c210{display:block}
+.lab:has(.b02[open]):has(.b11[open]):has(.b21[open]) .c211{display:block}
 
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / cad-skill</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Parametric design</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">flowful-ai/cad-skill · reviewed 2026-11-29</div>
-    <h1>CAD Skill</h1>
-    <p class="one-liner">A supervised parametric FDM workbench—not a printability certificate.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">PolyForm Noncommercial 1.0.0</span>
-      <span class="chip">Python · CadQuery · trimesh · pyrender</span>
-      <span class="chip"><a href="https://github.com/flowful-ai/cad-skill">flowful-ai/cad-skill ↗</a></span>
-      <span class="chip"><a href="https://github.com/flowful-ai/cad-skill/commit/ebc80490a67b566b30c4a22407acd9f569650958">Revision ebc80490a67b566b30c4a22407acd9f569650958</a></span>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">742</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">53</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
+<div class="top"><div><span class="k">⚠️ Interesting · 2026-11-29</span><h1>CAD Skill</h1></div><p>Change a bin’s dimensions and see which constraints move with them.</p></div>
+<figure><div class="lab">
+<div class="stage"><svg viewBox="0 0 660 440" aria-label="Will it fit the bed?">
+<g class="case c000"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="inner" d="M134 180L317 231v-42L134 138Z"/><path class="inner" d="M134 180l-102 62v-42l102 -62Z"/><path class="floor" d="M134 180L317 231l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-42l102 -62Z"/><path class="divider" d="M256 214l-102 62v-42l102 -62Z"/><path class="front" d="M32 242l183 51v-42L32 200Z"/><path class="inner" d="M317 231l-102 62v-42l102 -62Z"/><path class="rim" d="M134 138l183 51 -102 62 -183 -51Z"/><text class="" x="35" y="425">3 × 2 cells  /  3 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="126" height="84" rx="0"/><text class="" x="443" y="349">126 × 84 mm</text><text class="" x="443" y="382">Z = 21 mm</text></g>
+<g class="case c001"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="inner" d="M134 180L317 231v-42L134 138Z"/><path class="inner" d="M134 180l-102 62v-42l102 -62Z"/><path class="floor" d="M134 180L317 231l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-42l102 -62Z"/><path class="divider" d="M256 214l-102 62v-42l102 -62Z"/><path class="front" d="M32 242l183 51v-42L32 200Z"/><path class="inner" d="M317 231l-102 62v-42l102 -62Z"/><path class="rim" d="M134 138l183 51 -102 62 -183 -51Z"/><text class="" x="35" y="425">3 × 2 cells  /  3 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="ok" x="434" y="93" width="84" height="126" rx="0"/><text class="" x="443" y="349">84 × 126 mm</text><text class="" x="443" y="382">Z = 21 mm</text></g>
+<g class="case c010"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="inner" d="M134 180L317 231v-84L134 96Z"/><path class="inner" d="M134 180l-102 62v-84l102 -62Z"/><path class="floor" d="M134 180L317 231l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-84l102 -62Z"/><path class="divider" d="M256 214l-102 62v-84l102 -62Z"/><path class="front" d="M32 242l183 51v-84L32 158Z"/><path class="inner" d="M317 231l-102 62v-84l102 -62Z"/><path class="rim" d="M134 96l183 51 -102 62 -183 -51Z"/><text class="" x="35" y="425">3 × 2 cells  /  6 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="126" height="84" rx="0"/><text class="" x="443" y="349">126 × 84 mm</text><text class="" x="443" y="382">Z = 42 mm</text></g>
+<g class="case c011"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="inner" d="M134 180L317 231v-84L134 96Z"/><path class="inner" d="M134 180l-102 62v-84l102 -62Z"/><path class="floor" d="M134 180L317 231l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-84l102 -62Z"/><path class="divider" d="M256 214l-102 62v-84l102 -62Z"/><path class="front" d="M32 242l183 51v-84L32 158Z"/><path class="inner" d="M317 231l-102 62v-84l102 -62Z"/><path class="rim" d="M134 96l183 51 -102 62 -183 -51Z"/><text class="" x="35" y="425">3 × 2 cells  /  6 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="ok" x="434" y="93" width="84" height="126" rx="0"/><text class="" x="443" y="349">84 × 126 mm</text><text class="" x="443" y="382">Z = 42 mm</text></g>
+<g class="case c100"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="inner" d="M134 180L378 248v-42L134 138Z"/><path class="inner" d="M134 180l-102 62v-42l102 -62Z"/><path class="floor" d="M134 180L378 248l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-42l102 -62Z"/><path class="divider" d="M256 214l-102 62v-42l102 -62Z"/><path class="divider" d="M317 231l-102 62v-42l102 -62Z"/><path class="front" d="M32 242l244 68v-42L32 200Z"/><path class="inner" d="M378 248l-102 62v-42l102 -62Z"/><path class="rim" d="M134 138l244 68 -102 62 -244 -68Z"/><text class="" x="35" y="425">4 × 2 cells  /  3 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="168" height="84" rx="0"/><text class="" x="443" y="349">168 × 84 mm</text><text class="" x="443" y="382">Z = 21 mm</text></g>
+<g class="case c101"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="inner" d="M134 180L378 248v-42L134 138Z"/><path class="inner" d="M134 180l-102 62v-42l102 -62Z"/><path class="floor" d="M134 180L378 248l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-42l102 -62Z"/><path class="divider" d="M256 214l-102 62v-42l102 -62Z"/><path class="divider" d="M317 231l-102 62v-42l102 -62Z"/><path class="front" d="M32 242l244 68v-42L32 200Z"/><path class="inner" d="M378 248l-102 62v-42l102 -62Z"/><path class="rim" d="M134 138l244 68 -102 62 -244 -68Z"/><text class="" x="35" y="425">4 × 2 cells  /  3 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="ok" x="434" y="93" width="84" height="168" rx="0"/><text class="" x="443" y="349">84 × 168 mm</text><text class="" x="443" y="382">Z = 21 mm</text></g>
+<g class="case c110"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="inner" d="M134 180L378 248v-84L134 96Z"/><path class="inner" d="M134 180l-102 62v-84l102 -62Z"/><path class="floor" d="M134 180L378 248l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-84l102 -62Z"/><path class="divider" d="M256 214l-102 62v-84l102 -62Z"/><path class="divider" d="M317 231l-102 62v-84l102 -62Z"/><path class="front" d="M32 242l244 68v-84L32 158Z"/><path class="inner" d="M378 248l-102 62v-84l102 -62Z"/><path class="rim" d="M134 96l244 68 -102 62 -244 -68Z"/><text class="" x="35" y="425">4 × 2 cells  /  6 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="168" height="84" rx="0"/><text class="" x="443" y="349">168 × 84 mm</text><text class="" x="443" y="382">Z = 42 mm</text></g>
+<g class="case c111"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="inner" d="M134 180L378 248v-84L134 96Z"/><path class="inner" d="M134 180l-102 62v-84l102 -62Z"/><path class="floor" d="M134 180L378 248l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-84l102 -62Z"/><path class="divider" d="M256 214l-102 62v-84l102 -62Z"/><path class="divider" d="M317 231l-102 62v-84l102 -62Z"/><path class="front" d="M32 242l244 68v-84L32 158Z"/><path class="inner" d="M378 248l-102 62v-84l102 -62Z"/><path class="rim" d="M134 96l244 68 -102 62 -244 -68Z"/><text class="" x="35" y="425">4 × 2 cells  /  6 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="ok" x="434" y="93" width="84" height="168" rx="0"/><text class="" x="443" y="349">84 × 168 mm</text><text class="" x="443" y="382">Z = 42 mm</text></g>
+<g class="case c200"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="foot" d="M378 329l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="383" cy="351" r="6"/><path class="foot" d="M327 360l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="332" cy="382" r="6"/><path class="inner" d="M134 180L439 265v-42L134 138Z"/><path class="inner" d="M134 180l-102 62v-42l102 -62Z"/><path class="floor" d="M134 180L439 265l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-42l102 -62Z"/><path class="divider" d="M256 214l-102 62v-42l102 -62Z"/><path class="divider" d="M317 231l-102 62v-42l102 -62Z"/><path class="divider" d="M378 248l-102 62v-42l102 -62Z"/><path class="front" d="M32 242l305 85v-42L32 200Z"/><path class="inner" d="M439 265l-102 62v-42l102 -62Z"/><path class="rim" d="M134 138l305 85 -102 62 -305 -85Z"/><text class="" x="35" y="425">5 × 2 cells  /  3 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="210" height="84" rx="0"/><text class="" x="443" y="349">210 × 84 mm</text><text class="" x="443" y="382">Z = 21 mm</text></g>
+<g class="case c201"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="foot" d="M378 329l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="383" cy="351" r="6"/><path class="foot" d="M327 360l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="332" cy="382" r="6"/><path class="inner" d="M134 180L439 265v-42L134 138Z"/><path class="inner" d="M134 180l-102 62v-42l102 -62Z"/><path class="floor" d="M134 180L439 265l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-42l102 -62Z"/><path class="divider" d="M256 214l-102 62v-42l102 -62Z"/><path class="divider" d="M317 231l-102 62v-42l102 -62Z"/><path class="divider" d="M378 248l-102 62v-42l102 -62Z"/><path class="front" d="M32 242l305 85v-42L32 200Z"/><path class="inner" d="M439 265l-102 62v-42l102 -62Z"/><path class="rim" d="M134 138l305 85 -102 62 -305 -85Z"/><text class="" x="35" y="425">5 × 2 cells  /  3 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="84" height="210" rx="0"/><text class="" x="443" y="349">84 × 210 mm</text><text class="" x="443" y="382">Z = 21 mm</text></g>
+<g class="case c210"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="foot" d="M378 329l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="383" cy="351" r="6"/><path class="foot" d="M327 360l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="332" cy="382" r="6"/><path class="inner" d="M134 180L439 265v-84L134 96Z"/><path class="inner" d="M134 180l-102 62v-84l102 -62Z"/><path class="floor" d="M134 180L439 265l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-84l102 -62Z"/><path class="divider" d="M256 214l-102 62v-84l102 -62Z"/><path class="divider" d="M317 231l-102 62v-84l102 -62Z"/><path class="divider" d="M378 248l-102 62v-84l102 -62Z"/><path class="front" d="M32 242l305 85v-84L32 158Z"/><path class="inner" d="M439 265l-102 62v-84l102 -62Z"/><path class="rim" d="M134 96l305 85 -102 62 -305 -85Z"/><text class="" x="35" y="425">5 × 2 cells  /  6 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="210" height="84" rx="0"/><text class="" x="443" y="349">210 × 84 mm</text><text class="" x="443" y="382">Z = 42 mm</text></g>
+<g class="case c211"><text class="" x="24" y="40">EXPLODED VIEW</text><text class="" x="452" y="40">BED / TOP</text><g transform="translate(0 18) scale(.92)"><path class="foot" d="M134 261l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="139" cy="283" r="6"/><path class="foot" d="M83 292l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="88" cy="314" r="6"/><path class="foot" d="M195 278l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="200" cy="300" r="6"/><path class="foot" d="M144 309l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="149" cy="331" r="6"/><path class="foot" d="M256 295l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="261" cy="317" r="6"/><path class="foot" d="M205 326l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="210" cy="348" r="6"/><path class="foot" d="M317 312l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="322" cy="334" r="6"/><path class="foot" d="M266 343l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="271" cy="365" r="6"/><path class="foot" d="M378 329l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="383" cy="351" r="6"/><path class="foot" d="M327 360l57 16 -46 28 -57 -16Z"/><circle class="ink" cx="332" cy="382" r="6"/><path class="inner" d="M134 180L439 265v-84L134 96Z"/><path class="inner" d="M134 180l-102 62v-84l102 -62Z"/><path class="floor" d="M134 180L439 265l-102 62L32 242Z"/><path class="divider" d="M195 197l-102 62v-84l102 -62Z"/><path class="divider" d="M256 214l-102 62v-84l102 -62Z"/><path class="divider" d="M317 231l-102 62v-84l102 -62Z"/><path class="divider" d="M378 248l-102 62v-84l102 -62Z"/><path class="front" d="M32 242l305 85v-84L32 158Z"/><path class="inner" d="M439 265l-102 62v-84l102 -62Z"/><path class="rim" d="M134 96l305 85 -102 62 -305 -85Z"/><text class="" x="35" y="425">5 × 2 cells  /  6 U</text></g><rect class="ink" x="429" y="88" width="115" height="180" rx="6"/><rect class="ghost" x="434" y="93" width="105" height="170" rx="6"/><rect class="bad" x="434" y="93" width="84" height="210" rx="0"/><text class="" x="443" y="349">84 × 210 mm</text><text class="" x="443" y="382">Z = 42 mm</text></g></svg></div>
+<div class="dial"><h2>Will it fit the bed?</h2><div class="k">Bin width</div><div class="bank g0">
+<details name="choice0" class="b00"><summary>3 cells</summary></details>
+<details name="choice0" class="b01"><summary>4 cells</summary></details>
+<details name="choice0" class="b02"><summary>5 cells</summary></details>
+</div><div class="k">Height</div><div class="bank g1">
+<details name="choice1" class="b10"><summary>3 units</summary></details>
+<details name="choice1" class="b11"><summary>6 units</summary></details>
+</div><div class="k">Orientation</div><div class="bank g2">
+<details name="choice2" class="b20"><summary>As drawn</summary></details>
+<details name="choice2" class="b21"><summary>Turn 90°</summary></details>
+</div><div class="output" aria-live="polite"><div class="case c000"><b class="warn">Over by 21 mm</b>Swap X and Y to use the longer axis.</div>
+<div class="case c001"><b class="">Fits this footprint</b>Only 44 mm remain on the long axis.</div>
+<div class="case c010"><b class="warn">Over by 21 mm</b>Swap X and Y to use the longer axis.</div>
+<div class="case c011"><b class="">Fits this footprint</b>Only 44 mm remain on the long axis.</div>
+<div class="case c100"><b class="warn">Over by 63 mm</b>Swap X and Y to use the longer axis.</div>
+<div class="case c101"><b class="">Fits this footprint</b>Only 2 mm remain on the long axis.</div>
+<div class="case c110"><b class="warn">Over by 63 mm</b>Swap X and Y to use the longer axis.</div>
+<div class="case c111"><b class="">Fits this footprint</b>Only 2 mm remain on the long axis.</div>
+<div class="case c200"><b class="warn">Over by 105 mm</b>Even after rotation, five cells exceed the long axis.</div>
+<div class="case c201"><b class="warn">Over by 40 mm</b>Even after rotation, five cells exceed the long axis.</div>
+<div class="case c210"><b class="warn">Over by 105 mm</b>Even after rotation, five cells exceed the long axis.</div>
+<div class="case c211"><b class="warn">Over by 40 mm</b>Even after rotation, five cells exceed the long axis.</div>
+</div></div>
+</div><figcaption>Illustrative nominal envelope on a 115 × 180 mm bed with 5 mm reserved per edge. The diagram uses 42 mm grid pitch and 7 mm height units. Actual fit uses exported mesh extents. Z clearance is assumed here.</figcaption></figure>
+<section><span class="k">Try it yourself</span><h3>Start with four cells. Add one.</h3><p>The four-cell footprint has only 2 mm to spare after rotation. Doubling height leaves XY fit unchanged. Check the actual STL and printer height separately before printing. The helper tests an axis swap, not arbitrary rotations.</p></section>
+<section id="key-points">
     <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
+
     <div class="steps">
       <div class="step"><div class="n">1</div><div><h3>Useful workflow, not an autonomous CAD product</h3><p>Claude Code orchestrates local scripts, dimension research and staged previews. Reusable Gridfinity geometry and optional strict/bed checks make the loop more concrete than prompt-only CAD.</p></div></div>
       <div class="step"><div class="n">2</div><div><h3>Geometry checks have specific boundaries</h3><p>Watertightness and bounding boxes do not certify a printable part. Mating uses discrete translation probes; the documented overhang formula flags flat bed faces, and its thin-wall check is only a global fill ratio.</p></div></div>
@@ -178,95 +148,47 @@
       <!-- Add or remove .step blocks to fit the review (3–5). Renumber .n. -->
     </div>
   </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
+<section><h2>Under the hood</h2><a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958">Reviewed source · ebc80490a67b</a><table><caption>Implementation at the reviewed revision</caption><tbody>
         <tr><td>Orchestration</td><td>Claude Code skill prose; host agent supplies model/tool permissions</td></tr><tr><td>CAD geometry</td><td>CadQuery Python over OpenCASCADE/OCP</td></tr><tr><td>Mesh checks</td><td>trimesh + NumPy; separate lightweight mesh_io module</td></tr><tr><td>Preview</td><td>pyrender offscreen OpenGL, Pillow; Linux defaults to EGL</td></tr><tr><td>Scan outline</td><td>trimesh sections, Shapely polygon union and simplification</td></tr><tr><td>Outputs</td><td>Python sources, STL, optional STEP/3MF, PNG; no database</td></tr><tr><td>Tests</td><td>pytest functions and generated temporary geometry fixtures</td></tr>
       </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <p>The agent is the orchestrator: it gathers measurements, researches dimensions, writes CadQuery Python, invokes a subprocess wrapper, examines six-view previews and iterates with the user. The repository contains neither an LLM client nor a web backend. Installation instructions place the skill in Claude Code's skill directory, but the helpers are ordinary local command-line programs. The source skill was inspected as data, not adopted or executed. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a></p><p>Four shipped example scripts cover two Gridfinity bins, a cat-flap cover and a segmented cable tray. The README also shows preview images for other designs; those images are not evidence that all corresponding source models ship or that this reviewer reproduced the prints. The scan-derived mouse cradle and MakerWorld claims are upstream demonstrations, not independently verified dimensional or manufacturing results. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/examples">S7</a></p><h4>Structured repair loop without mandatory rendering</h4><p>The wrapper captures stdout, stderr, return code and output paths as JSON. Strict mesh checks do not require importing pyrender; previewing is optional. It measures every loadable STL and accumulates mesh/bed errors rather than abandoning the remaining parts after one failure. This separation is a good dependency and repair-loop design. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></p><p>However, a bare successful process can report success without creating a model. Only strict or bed mode requires an STL, and mesh checking occurs only for preview, strict or bed mode. STEP and 3MF files are discovered, not geometrically validated. A preview alone does not make non-watertightness fatal. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><h4>Parametric Gridfinity builder</h4><p>GridfinityBin centralizes 42 mm grid pitch, 7 mm height units, the base profile, stacking lip, magnet/screw bores, pockets, compartments and finger notches. It batches boolean cutters and checks outer-wall bounds, maximum pocket depth and screw-floor clearance. Tests assert dimensions, watertightness and invalid configurations. This is substantially more useful than repeatedly prompting an agent to invent the base profile. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></p><p>“Spec-compatible” remains an upstream claim: this review did not compare manufactured specimens against a reference baseplate. Validation is also not complete input sanitization: compartment counts are divided without a positivity check, pocket depth checks only an upper bound, and arbitrary polygon shape validity is not comprehensively checked. Axis-aligned clearance checks do not measure minimum wall thickness everywhere around curved corners or intersecting features. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a></p><h4>Bed fit and mating checks are real—but bounded</h4><p>Bed fit compares each STL's axis-aligned extents against a named/custom volume, reserves 5 mm on each XY side and allows an XY swap. It does not search arbitrary rotations, nest a whole plate, account for every printer exclusion zone, check adhesion or verify a usable print orientation. Each part is treated as its own print. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></p><p>Mating checks intersect CadQuery solids at the assembled position, then probe positive/negative translations of clearance + 0.1 mm along selected axes, requiring a minimum overlap volume for capture. This catches obvious collisions and loose alignment. It is not continuous collision analysis, rotational restraint, insertion-path planning, tolerance-stack analysis, friction/strength simulation or a guarantee against physical rattling. The cable-tray example intentionally checks Y only because screws hold the other directions. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mating.py#L23-L54">S5</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/examples">S7</a></p><h4>Scan-to-pocket and presentation tools</h4><p>The scan helper PCA-aligns XY, optionally rescales to known dimensions, samples horizontal sections, unions polygons, simplifies the outline and optionally searches rotations in 0.1-degree steps for a smaller bounding square. Its defaults discard loops with fewer than ten points or area at most 500 square mm and retain only the largest polygon in a MultiPolygon. Those choices suit some large object scans but can lose small features/disconnected regions; missing usable sections and malformed dimensions are not comprehensively guarded. Shapely is imported but absent as an explicit direct requirement. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/outline_from_scan.py#L28-L119">S6</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/requirements.txt">S9</a></p><p>The renderer provides useful exterior views and estimated PLA mass. The mass formula is a skin-area/volume approximation with assumed shell and infill, not slicer toolpath mass or print time. Offscreen rendering still needs a working OpenGL backend; “headless” does not mean dependency-free. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/preview.py">S10</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>The dependency flow is: agent-authored Python → wrapper subprocess → CadQuery exports → mesh_io checks → optional preview PNG → agent/user inspection. Gridfinity and mating helpers are intended to be copied alongside generated scripts, making projects portable at the expense of manual version tracking and license-notice obligations. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mating.py#L23-L54">S5</a></p><p>There is no enforced state machine for feedback phases, no independently enforced approval gate, no task scheduler, and no durable agent memory inside this repository. Instructions to wait for user feedback, validate dimensions and inspect previews depend on the host agent following them. The executable validation is the narrower set described above, not every checklist item in SKILL.md.</p><h4>Geometry and printability claim audit</h4><ul><li><strong>Watertight is not certified valid:</strong> mesh loading rejects missing geometry and non-finite vertices, removes degenerate faces and merges vertices before checking watertightness. It does not establish mechanical strength, correct winding/volume in every case, absence of self-intersection, intended units, feature correctness or printability. There is no second nonempty-face guard after degenerate-face removal. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></li><li><strong>Positive volume is insufficient:</strong> design-review.md says volume greater than zero confirms a valid solid. A positive scalar volume alone is not a complete B-rep validity check. The wrapper does not call a comprehensive CAD-kernel validity test. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>Overhang snippet contradicts its own bed assumption:</strong> the documentation calls a downward-facing flat bottom safe, but its formula gives that normal approximately 90 degrees and flags it above the 45-degree threshold. It has no bed-contact exclusion and counts faces rather than surface area. This is a static algebraic finding, not a runtime reproduction. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>“Thin wall detection” is a global fill ratio:</strong> volume divided by bounding-box volume cannot establish minimum local wall thickness. An otherwise solid model can still contain a fragile thin feature. The helper appears only in documentation, not as an enforced wrapper gate. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>3MF caveat is documented, not enforced:</strong> the converter warns that trimesh export can mishandle enclosed cavities and recommends native CadQuery export, but convert() still exports any loaded mesh without detecting that case. Its tests check file existence/missing input, not cavity-preserving round trips. Treat the cavity behavior as an upstream warning, not an independently reproduced defect. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/stl_to_3mf.py#L1-L36">S12</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></li></ul><h4>Security, Privacy and Cost</h4><p><strong>Authority:</strong> subprocess.run uses the current Python interpreter, the model's directory and the inherited environment. It avoids shell-string invocation but is not a sandbox: generated Python can access files, credentials, processes and network resources available to that user. The 180-second default timeout bounds the model subprocess wait, not all rendering or descendant-process behavior; output capture has no explicit size limit. Use a restricted disposable environment without secrets, deny unnecessary network access and review generated code before running it. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p><strong>Privacy:</strong> no explicit telemetry client, hosted account system, credential store, network API or authentication/CORS surface was found in the inspected helper modules. That is not an offline guarantee for the full workflow. Claude Code and any research tools may send descriptions, product measurements, photos, scans, model source, previews and tracebacks to their configured providers. The skill offers no redaction or data-retention enforcement. Treat scans/photos of proprietary parts as sensitive. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p><strong>Cost:</strong> no repository service fee, model billing implementation or hard spend cap is present. Agent subscriptions/API usage, repeated repair attempts, local geometry/render compute, storage and failed physical prints remain real costs. There is no price or usage benchmark here; no paid calls or runtime/model downloads were performed for this review.</p><h4>Persistence and Recovery</h4><p>The durable unit is the local script plus copied helper versions and generated artifacts. The wrapper finds recent files by modification time in the script directory; it has no manifest of expected output hashes, atomic transaction, run-specific directory or concurrency lock. A concurrent writer can contaminate discovery; subdirectory exports are not discovered. On nonzero process exit, outputs are not enumerated even if partially written. A timeout returns structured failure but does not roll back side effects. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p>Preview paths and converter destinations may overwrite existing files. JSON is printed to stdout rather than saved as a journal. On a load failure, bboxes contains only successfully measured entries, so it need not remain positionally aligned with stls; callers should not zip those arrays blindly. Overall success can be false even when watertight is true for the subset loaded. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/stl_to_3mf.py#L1-L36">S12</a></p><p>Keep one run directory per attempt, preserve inputs and exact helper/dependency revisions, save the JSON receipt, explicitly enumerate expected exports, and inspect partial outputs before retrying. The supplied .gitignore excludes STL/3MF/STEP and most generated preview images, so ordinary source commits are not backups of final print artifacts. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/.gitignore">S13</a></p><h4>License, Dependencies and Maturity</h4><p>The actual LICENSE is <strong>PolyForm Noncommercial 1.0.0</strong>, including a Required Notice naming Nicolas Chourrout. GitHub metadata reports “Other / NOASSERTION”; that is not an absence of license. Hobby/research use fits the stated scope more naturally than commercial product design. Do not assume copying the helpers into a deliverable removes their license restrictions, or that all generated-output licensing questions are settled by this review. The mouse-bin example attributes its scan-derived outline to robomo on Printables; the original scan’s licensing was not independently checked, so do not assume the root license resolves third-party scan rights. No upstream code is extracted here. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/LICENSE">S14</a></p><p>requirements.txt describes versions as pinned, but uses ranges such as cadquery &gt;=2.6.1,&lt;3 and NumPy &gt;=1.24,&lt;3, with no lockfile or hashes. Python 3.12 is selected in .python-version. pytest and the directly imported Shapely are not declared in that requirements file; transitive availability is not a reproducible dependency contract. Native OCP/OpenGL libraries and each dependency's license/security terms still matter. No package vulnerability or complete transitive license audit was performed. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/requirements.txt">S9</a></p><p>Public metadata on the review date: created 2026-02-10; last push 2026-11-09; 742 stars, 53 forks, zero open issues/PRs as counted by GitHub. The reviewed commit adds bed/mating checks and two examples. No tags or releases were returned; the tree contains no GitHub Actions workflow, and the reviewed SHA's check-runs endpoint returned zero. Closed PRs show practical iteration, not demonstrated continuous validation. Popularity and closed issues do not prove reliability. <a href="https://api.github.com/repos/flowful-ai/cad-skill">M1</a>, <a href="https://api.github.com/repos/flowful-ai/cad-skill/releases">M2</a>, <a href="https://api.github.com/repos/flowful-ai/cad-skill/commits/ebc80490a67b566b30c4a22407acd9f569650958/check-runs">M3</a>, <a href="https://github.com/flowful-ai/cad-skill/commit/ebc80490a67b566b30c4a22407acd9f569650958">M4</a></p><p>The shipped tests cover wrapper success/failure, strict empty output, mesh and bed checks, STEP discovery, preview file production, Gridfinity dimensions/invalid parameters, mating collisions/capture and basic 3MF export. Important missing evidence includes scan-outline tests, physical-fit/strength tests, cavity-preserving conversion checks, robust timeout/process-tree tests and a cross-platform render matrix. <strong>None of the upstream tests were run in this review.</strong> <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
+<div class="notes"><details><summary>How it works</summary><p>The agent is the orchestrator: it gathers measurements, researches dimensions, writes CadQuery Python, invokes a subprocess wrapper, examines six-view previews and iterates with the user. The repository contains neither an LLM client nor a web backend. Installation instructions place the skill in Claude Code's skill directory, but the helpers are ordinary local command-line programs. The source skill was inspected as data, not adopted or executed. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a></p><p>Four shipped example scripts cover two Gridfinity bins, a cat-flap cover and a segmented cable tray. The README also shows preview images for other designs; those images are not evidence that all corresponding source models ship or that this reviewer reproduced the prints. The scan-derived mouse cradle and MakerWorld claims are upstream demonstrations, not independently verified dimensional or manufacturing results. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/examples">S7</a></p><h4>Structured repair loop without mandatory rendering</h4><p>The wrapper captures stdout, stderr, return code and output paths as JSON. Strict mesh checks do not require importing pyrender; previewing is optional. It measures every loadable STL and accumulates mesh/bed errors rather than abandoning the remaining parts after one failure. This separation is a good dependency and repair-loop design. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></p><p>However, a bare successful process can report success without creating a model. Only strict or bed mode requires an STL, and mesh checking occurs only for preview, strict or bed mode. STEP and 3MF files are discovered, not geometrically validated. A preview alone does not make non-watertightness fatal. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><h4>Parametric Gridfinity builder</h4><p>GridfinityBin centralizes 42 mm grid pitch, 7 mm height units, the base profile, stacking lip, magnet/screw bores, pockets, compartments and finger notches. It batches boolean cutters and checks outer-wall bounds, maximum pocket depth and screw-floor clearance. Tests assert dimensions, watertightness and invalid configurations. This is substantially more useful than repeatedly prompting an agent to invent the base profile. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></p><p>“Spec-compatible” remains an upstream claim: this review did not compare manufactured specimens against a reference baseplate. Validation is also not complete input sanitization: compartment counts are divided without a positivity check, pocket depth checks only an upper bound, and arbitrary polygon shape validity is not comprehensively checked. Axis-aligned clearance checks do not measure minimum wall thickness everywhere around curved corners or intersecting features. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a></p><h4>Bed fit and mating checks are real—but bounded</h4><p>Bed fit compares each STL's axis-aligned extents against a named/custom volume, reserves 5 mm on each XY side and allows an XY swap. It does not search arbitrary rotations, nest a whole plate, account for every printer exclusion zone, check adhesion or verify a usable print orientation. Each part is treated as its own print. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></p><p>Mating checks intersect CadQuery solids at the assembled position, then probe positive/negative translations of clearance + 0.1 mm along selected axes, requiring a minimum overlap volume for capture. This catches obvious collisions and loose alignment. It is not continuous collision analysis, rotational restraint, insertion-path planning, tolerance-stack analysis, friction/strength simulation or a guarantee against physical rattling. The cable-tray example intentionally checks Y only because screws hold the other directions. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mating.py#L23-L54">S5</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/examples">S7</a></p><h4>Scan-to-pocket and presentation tools</h4><p>The scan helper PCA-aligns XY, optionally rescales to known dimensions, samples horizontal sections, unions polygons, simplifies the outline and optionally searches rotations in 0.1-degree steps for a smaller bounding square. Its defaults discard loops with fewer than ten points or area at most 500 square mm and retain only the largest polygon in a MultiPolygon. Those choices suit some large object scans but can lose small features/disconnected regions; missing usable sections and malformed dimensions are not comprehensively guarded. Shapely is imported but absent as an explicit direct requirement. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/outline_from_scan.py#L28-L119">S6</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/requirements.txt">S9</a></p><p>The renderer provides useful exterior views and estimated PLA mass. The mass formula is a skin-area/volume approximation with assumed shell and infill, not slicer toolpath mass or print time. Offscreen rendering still needs a working OpenGL backend; “headless” does not mean dependency-free. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/preview.py">S10</a></p></details>
+<details><summary>Architecture and limitations</summary><p>The dependency flow is: agent-authored Python → wrapper subprocess → CadQuery exports → mesh_io checks → optional preview PNG → agent/user inspection. Gridfinity and mating helpers are intended to be copied alongside generated scripts, making projects portable at the expense of manual version tracking and license-notice obligations. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/gridfinity.py#L321-L467">S4</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mating.py#L23-L54">S5</a></p><p>There is no enforced state machine for feedback phases, no independently enforced approval gate, no task scheduler, and no durable agent memory inside this repository. Instructions to wait for user feedback, validate dimensions and inspect previews depend on the host agent following them. The executable validation is the narrower set described above, not every checklist item in SKILL.md.</p><h4>Geometry and printability claim audit</h4><ul><li><strong>Watertight is not certified valid:</strong> mesh loading rejects missing geometry and non-finite vertices, removes degenerate faces and merges vertices before checking watertightness. It does not establish mechanical strength, correct winding/volume in every case, absence of self-intersection, intended units, feature correctness or printability. There is no second nonempty-face guard after degenerate-face removal. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/mesh_io.py#L13-L128">S3</a></li><li><strong>Positive volume is insufficient:</strong> design-review.md says volume greater than zero confirms a valid solid. A positive scalar volume alone is not a complete B-rep validity check. The wrapper does not call a comprehensive CAD-kernel validity test. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>Overhang snippet contradicts its own bed assumption:</strong> the documentation calls a downward-facing flat bottom safe, but its formula gives that normal approximately 90 degrees and flags it above the 45-degree threshold. It has no bed-contact exclusion and counts faces rather than surface area. This is a static algebraic finding, not a runtime reproduction. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>“Thin wall detection” is a global fill ratio:</strong> volume divided by bounding-box volume cannot establish minimum local wall thickness. An otherwise solid model can still contain a fragile thin feature. The helper appears only in documentation, not as an enforced wrapper gate. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/design-review.md#L115-L210">S11</a></li><li><strong>3MF caveat is documented, not enforced:</strong> the converter warns that trimesh export can mishandle enclosed cavities and recommends native CadQuery export, but convert() still exports any loaded mesh without detecting that case. Its tests check file existence/missing input, not cavity-preserving round trips. Treat the cavity behavior as an upstream warning, not an independently reproduced defect. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/stl_to_3mf.py#L1-L36">S12</a>, <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></li></ul><h4>Security, Privacy and Cost</h4><p><strong>Authority:</strong> subprocess.run uses the current Python interpreter, the model's directory and the inherited environment. It avoids shell-string invocation but is not a sandbox: generated Python can access files, credentials, processes and network resources available to that user. The 180-second default timeout bounds the model subprocess wait, not all rendering or descendant-process behavior; output capture has no explicit size limit. Use a restricted disposable environment without secrets, deny unnecessary network access and review generated code before running it. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p><strong>Privacy:</strong> no explicit telemetry client, hosted account system, credential store, network API or authentication/CORS surface was found in the inspected helper modules. That is not an offline guarantee for the full workflow. Claude Code and any research tools may send descriptions, product measurements, photos, scans, model source, previews and tracebacks to their configured providers. The skill offers no redaction or data-retention enforcement. Treat scans/photos of proprietary parts as sensitive. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/SKILL.md">S1</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p><strong>Cost:</strong> no repository service fee, model billing implementation or hard spend cap is present. Agent subscriptions/API usage, repeated repair attempts, local geometry/render compute, storage and failed physical prints remain real costs. There is no price or usage benchmark here; no paid calls or runtime/model downloads were performed for this review.</p><h4>Persistence and Recovery</h4><p>The durable unit is the local script plus copied helper versions and generated artifacts. The wrapper finds recent files by modification time in the script directory; it has no manifest of expected output hashes, atomic transaction, run-specific directory or concurrency lock. A concurrent writer can contaminate discovery; subdirectory exports are not discovered. On nonzero process exit, outputs are not enumerated even if partially written. A timeout returns structured failure but does not roll back side effects. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a></p><p>Preview paths and converter destinations may overwrite existing files. JSON is printed to stdout rather than saved as a journal. On a load failure, bboxes contains only successfully measured entries, so it need not remain positionally aligned with stls; callers should not zip those arrays blindly. Overall success can be false even when watertight is true for the subset loaded. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/run_cadquery_model.py#L61-L289">S2</a>, <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/stl_to_3mf.py#L1-L36">S12</a></p><p>Keep one run directory per attempt, preserve inputs and exact helper/dependency revisions, save the JSON receipt, explicitly enumerate expected exports, and inspect partial outputs before retrying. The supplied .gitignore excludes STL/3MF/STEP and most generated preview images, so ordinary source commits are not backups of final print artifacts. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/.gitignore">S13</a></p><h4>License, Dependencies and Maturity</h4><p>The actual LICENSE is <strong>PolyForm Noncommercial 1.0.0</strong>, including a Required Notice naming Nicolas Chourrout. GitHub metadata reports “Other / NOASSERTION”; that is not an absence of license. Hobby/research use fits the stated scope more naturally than commercial product design. Do not assume copying the helpers into a deliverable removes their license restrictions, or that all generated-output licensing questions are settled by this review. The mouse-bin example attributes its scan-derived outline to robomo on Printables; the original scan’s licensing was not independently checked, so do not assume the root license resolves third-party scan rights. No upstream code is extracted here. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/LICENSE">S14</a></p><p>requirements.txt describes versions as pinned, but uses ranges such as cadquery &gt;=2.6.1,&lt;3 and NumPy &gt;=1.24,&lt;3, with no lockfile or hashes. Python 3.12 is selected in .python-version. pytest and the directly imported Shapely are not declared in that requirements file; transitive availability is not a reproducible dependency contract. Native OCP/OpenGL libraries and each dependency's license/security terms still matter. No package vulnerability or complete transitive license audit was performed. <a href="https://github.com/flowful-ai/cad-skill/blob/ebc80490a67b566b30c4a22407acd9f569650958/requirements.txt">S9</a></p><p>Public metadata on the review date: created 2026-02-10; last push 2026-11-09; 742 stars, 53 forks, zero open issues/PRs as counted by GitHub. The reviewed commit adds bed/mating checks and two examples. No tags or releases were returned; the tree contains no GitHub Actions workflow, and the reviewed SHA's check-runs endpoint returned zero. Closed PRs show practical iteration, not demonstrated continuous validation. Popularity and closed issues do not prove reliability. <a href="https://api.github.com/repos/flowful-ai/cad-skill">M1</a>, <a href="https://api.github.com/repos/flowful-ai/cad-skill/releases">M2</a>, <a href="https://api.github.com/repos/flowful-ai/cad-skill/commits/ebc80490a67b566b30c4a22407acd9f569650958/check-runs">M3</a>, <a href="https://github.com/flowful-ai/cad-skill/commit/ebc80490a67b566b30c4a22407acd9f569650958">M4</a></p><p>The shipped tests cover wrapper success/failure, strict empty output, mesh and bed checks, STEP discovery, preview file production, Gridfinity dimensions/invalid parameters, mating collisions/capture and basic 3MF export. Important missing evidence includes scan-outline tests, physical-fit/strength tests, cavity-preserving conversion checks, robust timeout/process-tree tests and a cross-platform render matrix. <strong>None of the upstream tests were run in this review.</strong> <a href="https://github.com/flowful-ai/cad-skill/tree/ebc80490a67b566b30c4a22407acd9f569650958/tests">S8</a></p></details>
+<details><summary>Alternatives</summary><table><tbody>
         <tr><th>Option</th><th>Fit and tradeoff</th></tr><tr><td>CAD Skill</td><td>Agent feedback loop and FDM helpers; noncommercial terms.</td></tr><tr><td>CadQuery / CQ-editor</td><td>Direct Python geometry control; build your own automation.</td></tr><tr><td>OpenSCAD</td><td>Script-based solid modeling; different language and no bundled agent loop.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>There is no server to self-host. For an authorized evaluation, first establish license fit, review the skill/helpers, choose an isolated Python 3.12 environment, resolve and lock direct/transitive dependencies, and validate an offscreen renderer independently. Run noncritical test geometry with strict and bed checks, inspect STEP/STL/3MF in an independent CAD viewer/slicer, measure critical dimensions and print small fit coupons before a full part. Do not treat a green JSON result or attractive PNG as engineering signoff.</p><h4>Verification and Limits</h4><p>Anonymous GitHub metadata, source clone, release/tag queries and check-run metadata were accessible. Canonical URL deduplication found no earlier review of this source; the related text-to-cad review is a different repository. Static inspection covered root helpers, skill/design prose, four example scripts at varying depth and all five test modules plus fixtures. Evidence is pinned below. Artifact markup, citations, template integrity and task-only changes were checked separately from source functionality.</p><p>No dependencies were installed; no source commands/tests were executed; no accounts, model calls, CAD application probes, hardware actions or model downloads were used. Actual installation, native rendering, model correctness, slicer behavior, print outcomes, provider privacy and runtime security remain unverified.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
+      </tbody></table></details>
+<details><summary>Operating notes</summary><p>There is no server to self-host. For an authorized evaluation, first establish license fit, review the skill/helpers, choose an isolated Python 3.12 environment, resolve and lock direct/transitive dependencies, and validate an offscreen renderer independently. Run noncritical test geometry with strict and bed checks, inspect STEP/STL/3MF in an independent CAD viewer/slicer, measure critical dimensions and print small fit coupons before a full part. Do not treat a green JSON result or attractive PNG as engineering signoff.</p><h4>Verification and Limits</h4><p>Anonymous GitHub metadata, source clone, release/tag queries and check-run metadata were accessible. Canonical URL deduplication found no earlier review of this source; the related text-to-cad review is a different repository. Static inspection covered root helpers, skill/design prose, four example scripts at varying depth and all five test modules plus fixtures. Evidence is pinned below. Artifact markup, citations, template integrity and task-only changes were checked separately from source functionality.</p><p>No dependencies were installed; no source commands/tests were executed; no accounts, model calls, CAD application probes, hardware actions or model downloads were used. Actual installation, native rendering, model correctness, slicer behavior, print outcomes, provider privacy and runtime security remain unverified.</p></details>
+</div></section>
+<section id="verdict"><h2>Verdict</h2><p class="section-sub">The call, and why.</p>
     <div class="verdict-block">
       <div class="big">⚠️ Interesting</div>
       <p>Useful parameter-first scripts, Gridfinity helpers and structured repair results. Geometry checks are narrower than the prose suggests; generated Python has host authority, and PolyForm Noncommercial limits reuse. Static review only: no installation, tests, slicing or printing.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/flowful-ai/cad-skill">flowful-ai/cad-skill</a> · PolyForm Noncommercial 1.0.0</span>
-    <span><a href="cad-skill.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+    </div></section>
 </main>
-
+<footer><span>Attribution: <a href="https://github.com/flowful-ai/cad-skill">flowful-ai/cad-skill</a> · PolyForm Noncommercial 1.0.0</span>
+    <span><a href="cad-skill.md">full markdown review</a></span></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
+
 </body>
 </html>
