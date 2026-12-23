@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [read-my-lips.md](reviews/read-my-lips.md) [page](reviews/read-my-lips.html) | [timkosters/read-my-lips](https://github.com/timkosters/read-my-lips) | No code license found; separate noncommercial model terms | ⚠️ Interesting | Local visual captions and personal adapters; held-out selection, uncertainty, retention and fresh-test limits. Static review. |
 | [autobrane.md](reviews/autobrane.md) [page](reviews/autobrane.html) | [MLTQ/Autobrane](https://github.com/MLTQ/Autobrane) | MIT; separate dependencies/weights | ⚠️ Interesting | Native CUDA/Qt activation observatory; fitted-bank validation, causal-metric, local-API and VRAM guarantee caveats. |
 | [pinpoint.md](reviews/pinpoint.md) [page](reviews/pinpoint.html) | [multipletwigs/pinpoint](https://github.com/multipletwigs/pinpoint) | MIT | ⚠️ Interesting | Local Node/Go call tracing for agents; sensitive capture, partial history and instrumentation caveats |
 | [helium-studio.md](reviews/helium-studio.md) [page](reviews/helium-studio.html) | [erayd176/helium-studio](https://github.com/erayd176/helium-studio) | MIT; separate dependency/asset terms | ⚠️ Interesting | Conversational loop studio; prepared audio plans, partial-success edits, optional vocal egress and recovery limits. |
