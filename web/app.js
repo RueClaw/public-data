@@ -3,7 +3,7 @@ const $ = (s, root=document) => root.querySelector(s);
 const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 const escapeHTML = text => String(text??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(key, fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}};
-const sections = {reviews:['◌','Tool reviews'],patterns:['⌘','Patterns'],prompts:['❯','Prompts'],agents:['◇','Agents'],tools:['⌁','Tools'],notes:['≡','Notes'],'ai-patterns':['✳','AI patterns'],inbox:['↙','Source inbox']};
+const sections = {reviews:['◌','Tool reviews'],explainers:['◎','Explainers'],patterns:['⌘','Patterns'],prompts:['❯','Prompts'],agents:['◇','Agents'],tools:['⌁','Tools'],notes:['≡','Notes'],'ai-patterns':['✳','AI patterns'],inbox:['↙','Source inbox']};
 let items=[],requests=[],view='library',section='reviews',limit=24,current=null,readerHTML=true;
 let saved=new Set(store.get('pd-saved',[]));
 let layout=store.get('pd-layout','grid');

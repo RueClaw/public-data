@@ -188,6 +188,17 @@ class WebTest(unittest.TestCase):
             self.assertIn("script-src 'none'",csp)
             self.assertIn('sandbox;',csp)
             self.assertIn("connect-src 'none'",csp)
+    def test_explainers_are_cataloged_and_sanitized(self):
+        (self.root/'explainers').mkdir()
+        (self.root/'explainers/idea.md').write_text('# Idea\n\n**Date:** 2026-12-01\n**What it is:** A core concept.\n')
+        (self.root/'explainers/idea.html').write_text('<h1>Idea</h1><script>alert(1)</script><template><p>Live only</p></template>')
+        item = next(i for i in web.catalog(self.root) if i['section'] == 'explainers')
+        self.assertEqual((item['html'], item['date'], item['description']), ('explainers/idea.html', '2026-12-01', 'A core concept.'))
+        status, body = self.call('/content/explainers/idea.html')
+        self.assertEqual(status, 200)
+        self.assertNotIn(b'alert(1)', body)
+        self.assertNotIn(b'Live only', body)
+
     def test_guide_theme_and_native_interaction(self):
         (self.root/'reviews/demo.html').write_text(
             '<head></head><details name="event"><summary>Approve</summary>Send</details>')

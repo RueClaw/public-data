@@ -86,6 +86,18 @@ supported. Verify Key points, visual labels, panel contents, verdict and sources
 are reachable, links resolve and keyboard controls work. Omit empty sections
 and inert controls. Record which checks ran and any unverified rendering.
 
+## Explainers
+
+`explainers/` holds original pages on core concepts and general topics. A
+subject belonging to one repository, article or paper is a review instead.
+Publish `explainers/<slug>.md` with a matching standalone HTML page and one row
+in the README Explainers table. Set **Date**, **Topic** and **What it is** in
+the Markdown and link public sources for factual claims.
+
+Follow the deep-dive field guide rules above, including the scriptless reader
+checks. Replace the review verdict with what to remember and when to choose
+something else. `guide_audit.py` covers reviews only, so check explainers by hand.
+
 ## Revisiting the collection
 
 Run `uv run --no-project scripts/guide_audit.py --limit 20` and follow

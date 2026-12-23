@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-SECTIONS = ('reviews', 'patterns', 'prompts', 'agents', 'tools', 'notes', 'ai-patterns', 'inbox')
+SECTIONS = ('reviews', 'explainers', 'patterns', 'prompts', 'agents', 'tools', 'notes', 'ai-patterns', 'inbox')
 STATUSES = ('queued', 'reviewing', 'completed', 'declined')
 LOCK = threading.Lock()
 MAX_FILE_BYTES = 8 * 1024 * 1024

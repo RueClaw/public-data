@@ -35,11 +35,22 @@ Load the `skills/` directory through the agent runtime's supported skill discove
 ## Structure
 
 - `reviews/` — Full write-ups of every repo reviewed (published with attribution)
+- `explainers/` — Core concepts and general topics, each with an interactive page
 - `prompts/` — System prompts, prompt templates, personality definitions
 - `agents/` — Agent definitions, orchestration configs, loop architectures
 - `patterns/` — Architectural patterns, best practices, reusable designs
 - `tools/` — Useful scripts and utilities
 - `notes/` — Research notes and analysis
+
+---
+
+## Explainers
+
+Core concepts and general topics explained from first principles, not tied to one repository. The library shows a script-free version; download a page and open it in a browser for the full interactive one.
+
+| File | Topic | Description |
+|------|-------|-------------|
+| [token-bucket.md](explainers/token-bucket.md) [page](explainers/token-bucket.html) | Algorithms | Token bucket rate limiting: how capacity sets the burst, refill sets the long-run rate, and what happens when the bucket is empty or full. |
 
 ---
 
