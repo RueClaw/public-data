@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [ehmo-imsg.md](reviews/ehmo-imsg.md) [page](reviews/ehmo-imsg.html) | [ehmo/imsg](https://github.com/ehmo/imsg) | Custom MITNC-1.0; separate notices | ⚠️ Interesting | Scoped static storage/distribution review; permission-error and durability caveats. Cryptographic/attestation functionality not assessed. |
 | [skyfall.md](reviews/skyfall.md) [page](reviews/skyfall.html) | [PycKamil/skyfall](https://github.com/PycKamil/skyfall) | MIT; separate model/runtime terms | ⚠️ Interesting | Local macOS alpha: revalidation, qualified consent and MCP data boundaries |
 | [skysilent.md](reviews/skysilent.md) [page](reviews/skysilent.html) | [HS1CMU/SkySilent](https://github.com/HS1CMU/SkySilent) | MIT code; restricted models | ⚠️ Interesting | Calibrated silent-speech ensemble; automatic command boundary and one-speaker evidence limit deployment. |
 | [read-my-lips.md](reviews/read-my-lips.md) [page](reviews/read-my-lips.html) | [timkosters/read-my-lips](https://github.com/timkosters/read-my-lips) | No code license found; separate noncommercial model terms | ⚠️ Interesting | Local visual captions and personal adapters; held-out selection, uncertainty, retention and fresh-test limits. Static review. |

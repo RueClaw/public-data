@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>imsg: a save is not a privacy guarantee · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section{padding:48px 0}.hero{padding-top:45px}.hero h1{font-size:clamp(49px,7vw,86px)}.verdict{margin-top:24px!important;border-left:4px solid var(--gold);padding:12px 20px;background:var(--panel)}.experiment{padding:28px;background:var(--panel);border:1px solid var(--rule);border-radius:16px}.experiment h2{font-size:40px;margin:0 0 12px}.flow{display:grid;grid-template-columns:1fr 30px 1fr 30px 1fr;align-items:center;margin:24px 0;gap:8px}.node{min-height:170px;background:var(--raised);padding:20px 16px;border:1px solid var(--rule);border-radius:8px}.node strong,.node small{display:block;margin-top:14px}.node strong{font-size:23px;color:var(--green)}.node small{color:var(--muted)}.arrow{font-size:27px;color:var(--accent)}.mode-bad{display:none!important}.experiment:has(#repair-fails[open]) .mode-good{display:none!important}.experiment:has(#repair-fails[open]) .mode-bad{display:block!important}.experiment:has(#repair-fails[open]) .node:first-child{border-color:var(--red)}.experiment:has(#repair-fails[open]) .node:first-child strong{color:var(--red)}.readout{border-left:4px solid var(--green);padding:16px 20px;background:var(--raised)}.experiment:has(#repair-fails[open]) .readout{border-color:var(--red)}.edge,.caption{font-size:14px;color:var(--muted);margin-top:18px!important}.findings{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}.step{border-top:2px solid var(--accent);padding:20px 0}.step p{margin-top:12px}.close{border-top:1px solid var(--rule)}.revision{font:13px/1.8 var(--mono);color:var(--muted);margin-top:28px!important} @media(max-width:650px){section{padding:32px 0}.experiment{padding:18px}.flow{grid-template-columns:1fr;gap:8px}.arrow{transform:rotate(90deg);text-align:center}.node{min-height:0}.findings{grid-template-columns:1fr}.experiment h2{font-size:32px}}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Operational engineering</span><span class="offline-theme"></span></header>
+<main>
+<section class="hero"><p class="k">imsg / bounded operational assessment / 23 December 2026</p><h1>Saved does not<br>mean private.</h1><p class="lead">A restrictive file mode is useful. A permission repair whose error is ignored is a different promise.</p><p class="verdict">⚠️ <strong>Interesting, not deployment-approved.</strong> Static review of selected storage and distribution files. Cryptographic and attestation functionality not assessed. Do not weaken platform protections to evaluate this project.</p></section>
+<section class="experiment" aria-label="Illustrative store permission flow"><div class="row"><h2>Follow one save.</h2><span class="tag">Synthetic model · not a test</span></div><p>A directory already exists. Toggle a failed permission repair to see which guarantee changes. This models only the inspected Unix helper—not all callers or filesystem behavior.</p><details id="repair-fails"><summary>Simulate: directory permission repair fails</summary><p>The existing directory's prior mode may remain. The helper discards this error and returns success. Later file I/O may still succeed or fail independently.</p></details><div class="flow"><div class="node"><span class="k">01 / existing directory</span><strong class="mode-good">Repair to 0700</strong><strong class="mode-bad">Prior mode remains</strong><small class="mode-good">Intended owner-only directory</small><small class="mode-bad">Owner-only policy not established</small></div><div class="arrow" aria-label="then">→</div><div class="node"><span class="k">02 / helper return</span><strong>Success</strong><small>Permission error is discarded</small></div><div class="arrow" aria-label="then">→</div><div class="node"><span class="k">03 / save, if I/O succeeds</span><strong>0600 temp file</strong><small>Exclusive create → sync file → rename</small></div></div><div class="readout"><p class="mode-good"><strong>Intended path:</strong> a successful permission change establishes the requested directory mode. File replacement still has separate durability limits.</p><p class="mode-bad"><strong>Failure path:</strong> the success return cannot certify the directory policy. This does not prove that message data was exposed.</p></div><p class="edge">Independent edge: the non-Unix helper directly writes the destination; this Unix flow must not be generalized to every platform.</p><p class="caption">Static basis: <a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/src/store.rs#L643-L697">store filesystem helpers</a>. This original illustration neither executes imsg nor opens any files or account.</p></section>
+<section id="key-points"><p class="k">Key points</p><div class="findings"><article class="step"><h3>Permission intent is visible</h3><p>Unix temporary files use 0600 and exclusive creation. Directory permission repair errors are ignored, so the caller lacks that failure signal. <a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/src/store.rs#L643-L697">Helpers</a>.</p></article><article class="step"><h3>Rename is not the whole durability story</h3><p>The helper syncs the file, not the parent directory after rename. Error paths have no explicit temporary-file cleanup. Crash behavior was not tested. <a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/src/store.rs#L665-L697">Save path</a>.</p></article><article class="step"><h3>Version labels need source identity</h3><p>v0.1.0 matches the reviewed commit; the formula tracks moving main. A manual release label does not select the checkout ref. <a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/.github/workflows/release.yml">Release workflow</a>.</p></article><article class="step"><h3>Green CI has a boundary</h3><p>GitHub reports successful CI for the pinned revision. That is not evidence of live delivery or account safety. <a href="https://github.com/ehmo/imsg/actions/runs/51399612468">CI result</a>.</p></article></div></section>
+<section class="evidence" id="evidence"><p class="k">Verification, not inference by association</p><h2>What the evidence buys.</h2><table><caption>Public evidence checked on 2026-12-23. No upstream code executed.</caption><thead><tr><th>Evidence</th><th>Supported conclusion</th><th>Not established</th></tr></thead><tbody><tr><td><a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/src/store.rs#L24-L88">Message record fields</a></td><td>Text, edit history and attachment paths belong to sensitive local state.</td><td>Deletion, retention or backup guarantees.</td></tr><tr><td><a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/src/store.rs#L209-L240">Open and save</a></td><td>JSON persistence and explicit error propagation for file I/O.</td><td>All callers' handling, or full crash durability.</td></tr><tr><td><a href="https://github.com/ehmo/imsg/releases/tag/v0.1.0">v0.1.0 release</a></td><td>Published archive metadata; tag matches reviewed revision.</td><td>Binary bytes or reproducible builds; no assets downloaded.</td></tr><tr><td><a href="https://github.com/ehmo/imsg/blob/2c7ceb08d1b92a948482287bc84cfdd64715e891/LICENSE">Custom MITNC-1.0</a></td><td>Not ordinary MIT; excluded-party and notice conditions.</td><td>Legal enforceability or complete compatibility.</td></tr></tbody></table></section>
+<section class="close"><p class="k">Bounded next step</p><h2>Try the switch.<br>Not an account.</h2><p>Open the failure branch, watch the directory state change while the helper still reports success, then close it. Expected observation: a successful return is narrower than the intended privacy policy. This is an explanatory model, not a runtime finding.</p><p>For everyday messaging, use a supported first-party client. This review provides no installation, protection-disabling, protocol or attestation procedure. Retry/idempotency, attachment safety, receipt behavior and account lifecycle remain outside the inspected evidence.</p><a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/ehmo-imsg.md">Read the scoped review</a><p class="revision">Source: <a href="https://github.com/ehmo/imsg">ehmo/imsg</a> · Rust CLI/library · v0.1.0<br>Revision: 2c7ceb08d1b92a948482287bc84cfdd64715e891<br>Custom MITNC-1.0; separate third-party terms. Not a full audit.</p></section>
+</main>
+<footer>Original analysis and illustration · ehmo/imsg · Rasty Turek (2026) · Scoped static review</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
