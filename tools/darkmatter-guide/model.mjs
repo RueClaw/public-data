@@ -1,0 +1,7 @@
+// Transcribed by hand from preview_adapter.js at 23057ce (component minRev values and edge list).
+export const REVS=['1000001','2000002','3000003','4000004','5000005'];
+export const FROM={'kernel/policy':0,'kernel/ledger':0,'kernel/cache':2,'domain/planner':0,'domain/graph':0,'domain/metrics':1,'api/gateway':2,'api/contracts':1,'surface/canvas':3,'surface/inspector':3,'verify/conformance':1,'specs/architecture':0};
+export const EDGES=`domain/planner>kernel/policy domain/planner>kernel/ledger domain/graph>kernel/ledger domain/graph>domain/metrics domain/metrics>domain/graph domain/metrics>kernel/cache api/gateway>domain/planner api/gateway>domain/graph api/gateway>api/contracts api/contracts>kernel/policy surface/canvas>api/gateway surface/canvas>surface/inspector surface/inspector>api/contracts verify/conformance>domain/planner verify/conformance>api/gateway specs/architecture>kernel/policy specs/architecture>domain/planner specs/architecture>api/gateway`.split(' ').map(e=>e.split('>'));
+export const at=i=>{const mods=Object.keys(FROM).filter(m=>FROM[m]<=i);const edges=EDGES.filter(([a,b])=>FROM[a]<=i&&FROM[b]<=i);
+ const recip=edges.filter(([a,b])=>edges.some(([c,d])=>c===b&&d===a));return{mods,edges,recip}};
+if(process.argv[1].endsWith('model.mjs'))for(let i=0;i<5;i++){const s=at(i);console.log(REVS[i],s.mods.length,'modules',s.edges.length,'links; reciprocal:',s.recip.map(e=>e.join('→')).join(', ')||'none','| flagged in_cycle:',i>=2)}
