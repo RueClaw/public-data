@@ -36,7 +36,9 @@ Integration tests use temporary files, never the real queue. They cover catalog 
 
 Use a dedicated service account behind a trusted TLS reverse proxy. The deployment examples add Basic authentication or an Authentik forward-auth policy in front of local application login. Backend access additionally requires a private gateway token. Keep credentials and concrete hostnames, addresses and filesystem paths outside the repository. See the generic examples in `deploy/` for both authentication modes and resource ceilings.
 
-Only the four explicitly allowed web assets are served. Guides are sanitized to scriptless HTML with an HTTP sandbox and a deny-by-default content security policy, including on direct links. Existing guide JavaScript is intentionally disabled; tab sections are expanded for reading. These controls reduce active-content risk but do not verify factual accuracy or prevent deceptive text and links.
+Only the four explicitly allowed web assets are served. Guides are sanitized to scriptless HTML with an HTTP sandbox and a deny-by-default content security policy, including on direct links. Existing guide JavaScript is intentionally disabled; tab sections are expanded for reading.
+
+Pages in `explainers/` are the one exception. They are original to this repository, so their inline scripts run, in a sandbox without `allow-same-origin`. That gives each page an opaque origin with no access to the library's cookies, storage or page, and the policy blocks external files and connections. Review every script in `explainers/` before committing it. These controls reduce active-content risk but do not verify factual accuracy or prevent deceptive text and links.
 
 Deployment is an explicit file synchronization; preserve the live review queue and private authentication configuration. There is no automatic Git synchronization or publication. Back up request records separately.
 

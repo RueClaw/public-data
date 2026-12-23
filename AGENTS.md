@@ -76,8 +76,9 @@ Include a labeled evidence table and a concrete first experiment the reader can 
 Client-side JavaScript is allowed in guides and explainers. Write it for
 the page or use license-compatible code with its notice. Keep it inline and
 self-contained, with no network calls, external assets, dynamic code
-execution or access to host data. The library reader still strips scripts, so
-essential content must also work without them.
+execution or access to host data. The library runs scripts only for `explainers/`,
+in an isolated sandbox, and strips them from every other guide, so essential
+content must also work without them.
 
 When the request is for an HTML page, prefer one self-contained HTML file with
 its CSS, JavaScript and images inline. Do not split it into separate assets or
@@ -87,6 +88,8 @@ Keep all essential content visible by default. Legacy templates set `.step` to
 zero opacity until an observer adds `.revealed`. The reader preserves that CSS
 and strips the script. Give legacy steps a visible fallback in the reader and
 keep new templates readable before scripts run. Preserve the sandbox and CSP.
+The script exception covers `explainers/` only: never extend it to reviews or
+add `allow-same-origin`.
 Use HTML/CSS visuals that survive sanitization or supply equivalent HTML.
 
 Before publication check the standalone page and the output of
@@ -106,8 +109,11 @@ HTML is the explainer. Keep the Markdown to a short summary with sources, since
 the library needs it to list the page. Set **Date**, **Topic** and **What it is** in
 the Markdown and link public sources for factual claims.
 
-Follow the deep-dive field guide rules above, including the scriptless reader
-checks. Replace the review verdict with what to remember and when to choose
+Pages here run live in the library, so read every script before committing,
+including licensed code copied in. Storage throws in the sandbox; handle that.
+
+Follow the deep-dive field guide rules above, including the scriptless checks.
+Replace the review verdict with what to remember and when to choose
 something else. `guide_audit.py` covers reviews only, so check explainers by hand.
 
 ## Revisiting the collection
@@ -150,5 +156,5 @@ node --check web/app.js
 ```
 
 Keep changes scoped; inspect `git diff` and preserve unrelated work. This web app
-serves sanitized scriptless guides, even when standalone originals run client-side
-JavaScript.
+serves sanitized scriptless guides, except `explainers/`, whose inline JavaScript
+runs in an isolated sandbox.

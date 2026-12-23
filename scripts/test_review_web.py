@@ -188,16 +188,41 @@ class WebTest(unittest.TestCase):
             self.assertIn("script-src 'none'",csp)
             self.assertIn('sandbox;',csp)
             self.assertIn("connect-src 'none'",csp)
-    def test_explainers_are_cataloged_and_sanitized(self):
+    def test_explainers_are_cataloged_and_run_sandboxed(self):
         (self.root/'explainers').mkdir()
         (self.root/'explainers/idea.md').write_text('# Idea\n\n**Date:** 2026-12-01\n**What it is:** A core concept.\n')
-        (self.root/'explainers/idea.html').write_text('<h1>Idea</h1><script>alert(1)</script><template><p>Live only</p></template>')
+        page = '<head><style>:root{--bg:red}</style></head><h1>Idea</h1><script>live()</script>'
+        (self.root/'explainers/idea.html').write_text(page)
         item = next(i for i in web.catalog(self.root) if i['section'] == 'explainers')
         self.assertEqual((item['html'], item['date'], item['description']), ('explainers/idea.html', '2026-12-01', 'A core concept.'))
-        status, body = self.call('/content/explainers/idea.html')
-        self.assertEqual(status, 200)
-        self.assertNotIn(b'alert(1)', body)
-        self.assertNotIn(b'Live only', body)
+        with urlopen(self.base+'/content/explainers/idea.html?theme=paper') as response:
+            body, csp = response.read(), response.headers['Content-Security-Policy']
+        self.assertIn(b'<script>live()</script>', body)
+        self.assertGreater(body.find(b'color-scheme:light'), body.index(b'--bg:red'))
+        policy = dict((d.split()[0], d.split()[1:]) for d in csp.split(';'))
+        # Scripts run in an opaque origin: no cookies, storage, parent or network.
+        self.assertEqual(policy['sandbox'], ['allow-scripts'])
+        self.assertEqual(policy['default-src'], ["'none'"])
+        self.assertEqual(policy['script-src'], ["'unsafe-inline'"])
+        for name in ('connect-src', 'object-src', 'frame-src', 'base-uri', 'form-action'):
+            self.assertEqual(policy[name], ["'none'"], name)
+
+    def test_only_explainers_may_run_scripts(self):
+        source = '<head></head><h1>Guide</h1><script>bad()</script>'
+        for section in web.SECTIONS:
+            if section == 'explainers': continue
+            (self.root/section).mkdir(exist_ok=True)
+            (self.root/section/'page.html').write_text(source)
+            with urlopen(f'{self.base}/content/{section}/page.html') as response:
+                self.assertNotIn(b'bad()', response.read(), section)
+                csp = response.headers['Content-Security-Policy']
+            self.assertTrue(csp.startswith('sandbox; '), section)
+            self.assertIn("script-src 'none'", csp)
+        # A link inside explainers cannot lend the exception to another file.
+        (self.root/'explainers').mkdir()
+        (self.root/'explainers/alias.html').symlink_to(self.root/'reviews/page.html')
+        self.assertEqual(self.call('/content/explainers/alias.html')[0], 404)
+        self.assertEqual(self.call('/content/explainers/../reviews/page.html')[0], 404)
 
     def test_guide_theme_and_native_interaction(self):
         (self.root/'reviews/demo.html').write_text(

@@ -1,4 +1,4 @@
-"""Conservative, scriptless presentation of repository HTML guides."""
+"""Conservative presentation of repository HTML guides, scriptless except for explainers."""
 from html import escape
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -7,6 +7,11 @@ from guide_themes import reader_palette
 GUIDE_CSP = ("sandbox; default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; "
              "img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; "
              "frame-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'")
+
+# Explainers are original pages, so their inline scripts may run. The sandbox
+# omits allow-same-origin: the page gets an opaque origin with no access to the
+# library's cookies, storage or DOM. Nothing external loads or connects.
+LIVE_CSP = GUIDE_CSP.replace('sandbox;', 'sandbox allow-scripts;').replace("script-src 'none'", "script-src 'unsafe-inline'")
 
 READER_STYLE = """<style>
 .panel,.tab-panel,.tab-content,.tab-pane,[role="tabpanel"]{display:block!important}
@@ -90,6 +95,13 @@ class SafeGuide(HTMLParser):
         if tag == 'style': self.in_style = False
     def handle_data(self, data):
         if not self.blocked: self.output.append(data if self.in_style else escape(data))
+
+def live_guide(source, theme="catppuccin"):
+    """Serve an explainer unchanged apart from the library palette. Needs LIVE_CSP."""
+    style = reader_palette(theme) + '<style>.offline-theme{display:none!important}</style>'
+    head, end, rest = source.partition('</head>')
+    return (head + style + end + rest if end else source + style).encode()
+
 
 def sanitize_guide(source, theme="catppuccin"):
     parser = SafeGuide(theme)

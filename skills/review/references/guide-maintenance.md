@@ -63,7 +63,7 @@ no page overflow, meaningful headings, correct fragment targets, keyboard and
 focus behavior and a working path to sources. Check the actual rendered styles.
 The sanitizer removes scripts, unsupported SVG, forms and inline style attributes. A class
 or text match alone cannot prove visibility. Never relax the sandbox to repair a
-guide. Report untested modes and defer a pass if essential checks are missing.
+guide. Only original pages in explainers/ run scripts in the library. Report untested modes and defer a pass if essential checks are missing.
 
 ## Rolling assessments
 

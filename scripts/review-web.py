@@ -7,7 +7,7 @@ from library_agent import AgentService
 import hmac
 import time
 from functools import lru_cache
-from safe_guide import GUIDE_CSP, sanitize_guide
+from safe_guide import GUIDE_CSP, LIVE_CSP, live_guide, sanitize_guide
 import datetime as dt
 import ipaddress
 import json
@@ -22,6 +22,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = ('reviews', 'explainers', 'patterns', 'prompts', 'agents', 'tools', 'notes', 'ai-patterns', 'inbox')
+# Only original pages may run scripts, and only under LIVE_CSP.
+LIVE_SECTION = 'explainers'
 STATUSES = ('queued', 'reviewing', 'completed', 'declined')
 LOCK = threading.Lock()
 MAX_FILE_BYTES = 8 * 1024 * 1024
@@ -31,8 +33,8 @@ MAX_CATALOG_ITEMS = 20000
 STATIC_FILES = {'index.html', 'app.js', 'styles.css', 'favicon.svg'}
 
 @lru_cache(maxsize=8)
-def guide_bytes(path, modified, size, theme):
-    return sanitize_guide(Path(path).read_text(errors='replace'), theme)
+def guide_bytes(path, modified, size, theme, live=False):
+    return (live_guide if live else sanitize_guide)(Path(path).read_text(errors='replace'), theme)
 
 
 def now():
@@ -202,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # Do not log submitted content or URL query strings.
         pass
-    def respond(self, status, data, content_type='application/json; charset=utf-8', guide=False):
+    def respond(self, status, data, content_type='application/json; charset=utf-8', guide=None):
         body = json.dumps(data, ensure_ascii=False).encode() if content_type.startswith('application/json') else data
         if len(body) > MAX_FILE_BYTES:
             status, body, content_type = 413, b'{"error":"Response exceeds the size limit."}', 'application/json'
@@ -217,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Set-Cookie', self.session_cookie)
         self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
         if content_type.startswith('text/html') and guide:
-            self.send_header('Content-Security-Policy', GUIDE_CSP)
+            self.send_header('Content-Security-Policy', guide)
         elif content_type.startswith('text/html'):
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'")
         self.end_headers()
@@ -288,12 +290,15 @@ class Handler(BaseHTTPRequestHandler):
         kind = mimetypes.guess_type(str(target))[0] or 'application/octet-stream'
         if target.suffix == '.md':
             kind = 'text/plain'
+        guide = None
         if target.suffix == '.html' and path.startswith('/content/'):
+            live = relative.parts[0] == LIVE_SECTION
+            guide = LIVE_CSP if live else GUIDE_CSP
             theme = parse_qs(urlsplit(self.path).query).get('theme', ['catppuccin'])[0]
-            body = guide_bytes(str(target), target.stat().st_mtime_ns, target.stat().st_size, theme)
+            body = guide_bytes(str(target), target.stat().st_mtime_ns, target.stat().st_size, theme, live)
         else:
             body = target.read_bytes()
-        self.respond(200, body, kind + '; charset=utf-8', guide=target.suffix == '.html' and path.startswith('/content/'))
+        self.respond(200, body, kind + '; charset=utf-8', guide=guide)
     def do_POST(self):
         self.mutate()
     def do_PATCH(self):

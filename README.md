@@ -46,7 +46,7 @@ Load the `skills/` directory through the agent runtime's supported skill discove
 
 ## Explainers
 
-Core concepts and general topics explained from first principles, not tied to one repository. The library shows a script-free version; download a page and open it in a browser for the full interactive one.
+Core concepts and general topics explained from first principles, not tied to one repository. The library runs these pages live in an isolated sandbox. From GitHub, download a page and open it in a browser.
 
 | File | Topic | Description |
 |------|-------|-------------|
