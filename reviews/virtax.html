@@ -1,302 +1,99 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Virtax — Review</title>
-<meta name="description" content="Integrated KVM virtualization with copy-on-write memory, storage and cluster orchestration.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtax: acknowledgement versus durability · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+section{padding:48px 0;border-bottom:1px solid var(--rule)}.hero{padding:52px 0 32px}.hero h1{max-width:15ch}.hero .lead{max-width:60ch}.meta{font:13px/1.7 var(--mono);color:var(--muted);margin-top:20px}.lab{padding:24px;background:var(--panel);border:1px solid var(--rule);border-radius:16px;margin-top:26px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.choices details{border:1px solid var(--rule);padding:0 14px;border-radius:8px;background:var(--bg)}.choices details[open]{border-color:var(--accent)}.choices summary:focus-visible{outline-offset:-4px}.choices details p{font-size:14px}.track{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin:30px 0 18px}.station{border:1px solid var(--rule);border-radius:10px;padding:20px;min-height:225px;position:relative;background:var(--bg)}.station h3{font-size:18px;margin:10px 0 20px}.station p{font-size:14px}.station .label{font:12px var(--mono);color:var(--muted)}.receipt{background:var(--green);color:var(--bg);padding:10px;border-radius:5px;font-weight:750;margin-bottom:12px}.record{border:2px solid var(--gold);padding:14px 8px;color:var(--gold);font:700 16px var(--mono);text-align:center;margin:10px 0}.pool-copy{border-style:dashed;color:var(--muted);border-color:var(--muted)}.worker-copy{background:var(--soft)}.committed,.lost,.after-push,.after-loss{display:none}.readout{padding:18px;border-left:4px solid var(--gold);background:var(--bg)}.readout p{max-width:none}.lab:has(#pushed[open]) .pool-copy{border-style:solid;border-color:var(--green);color:var(--green);background:var(--soft)}.lab:has(#pushed[open]) .pending{display:none}.lab:has(#pushed[open]) .committed{display:inline}.lab:has(#pushed[open]) .at-ack{display:none}.lab:has(#pushed[open]) .after-push{display:block}.lab:has(#pushed[open]) .readout{border-color:var(--green)}.lab:has(#power[open]) .worker-copy{border-color:var(--red);color:var(--red);text-decoration:line-through;background:transparent}.lab:has(#power[open]) .worker-note{display:none}.lab:has(#power[open]) .lost{display:block;color:var(--red)}.lab:has(#power[open]) .at-ack{display:none}.lab:has(#power[open]) .after-loss{display:block}.lab:has(#power[open]) .readout{border-color:var(--red)}.points{display:grid;grid-template-columns:1fr 1fr;gap:16px}.step{border-top:2px solid var(--accent);padding:20px 0;opacity:1}.step p{color:var(--muted);font-size:16px;margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.note{color:var(--gold)}code{font-family:var(--mono);font-size:.9em}.sources{font-size:14px;color:var(--muted);margin-top:18px}td:first-child{width:25%}.revision{overflow-wrap:anywhere}a{overflow-wrap:anywhere}@media(max-width:700px){.choices,.track,.points,.two{grid-template-columns:1fr}.station{min-height:0}.hero h1{font-size:52px}.lab{padding:16px}.track{gap:12px}.station h3{margin-bottom:10px}section{padding:32px 0}table{font-size:14px}}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / virtax</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Virtualization / Virtax</span><span class="offline-theme"></span></header>
 <main>
 
-  <section class="hero" id="overview">
-    <div class="kicker">boxd-sh/virtax · reviewed 2026-12-17</div>
-    <h1>Virtax</h1>
-    <p class="one-liner">Integrated KVM virtualization with copy-on-write memory, storage and cluster orchestration.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">Mixed source-available / Apache-2.0 / GPL-2.0-only</span>
-      <span class="chip">Rust · KVM · eBPF · NVMe/TCP</span>
-      <span class="chip"><a href="https://github.com/boxd-sh/virtax">boxd-sh/virtax ↗</a></span>
-      <span class="chip"><a href="virtax.md">Full evidence and citations</a></span>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">296</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">13</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>A real platform, not a wrapper</h3><p>Its own KVM VMM joins control, storage, networking and ingress. Running-state snapshots support cloning and movement; the tenant product remains yours to build.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Host authority exceeds a VM boundary</h3><p>The supplied worker runs as root and the reviewed VMM spawn path does not drop authority. Authentication exists, but RBAC and per-VMM sandboxing remain roadmap work.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Fast fsync is not durable fsync</h3><p>The disk flush implementation immediately returns success. Documentation says it waits for neither local disk nor pool, so power loss may lose acknowledged writes.</p></div></div>
-
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
-        <tr><td>Execution</td><td>Rust / Linux KVM / custom kernel module</td></tr><tr><td>Control</td><td>OpenRaft / Fjall / Tonic</td></tr><tr><td>Storage/network</td><td>NVMe/TCP / eBPF</td></tr><tr><td>UI</td><td>React / TypeScript</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <p><br>Boxd's platform presents four primitives: machines, disks, networks and points (memory/device/disk snapshots). An OCI image becomes a VM disk booted with Virtax's guest kernel/init; EFI guests can boot their own OS. A point can seed already-running clones; hibernation and live movement decouple a machine from a worker. Applications must still provide their own tenant model and billing. These are the project's positioning and documented capabilities, not independently reproduced capacity guarantees. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/README.md">README</a></p>
-<p>The reviewed source is newer than the latest observed public release, <a href="https://github.com/boxd-sh/virtax/releases/tag/v0.1.12">v0.1.12</a>, published December 16, 2026. Anonymous GitHub metadata reported 296 stars, 13 forks and 15 open issue/PR items, with last push December 17. The repository was created November 24, 2026; that is public-repository age, not proof the underlying implementation is only weeks old. Recent open items sampled were pull requests about installer and single-node behavior. These activity signals are not reliability evidence. <a href="https://api.github.com/repos/boxd-sh/virtax">Metadata</a></p>
-<h4>One lifecycle across memory, disks and placement</h4>
-<p>The integrated point/clone/hibernate/move model is the main attraction: snapshots include running state rather than merely an image. A worker runs a VMM per machine and separate storage; control nodes agree state changes before workers reconcile them. This is broader than a standalone hypervisor, but also introduces a larger trusted computing base: kernel extension, VMM/device handling, storage, control and network enforcement. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/README.md">program layout and primitives</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/bin/src/real.rs">worker reconciliation</a>.</p>
-<h4>Networking has explicit policy, but a rule list is not an allowlist</h4>
-<p>The eBPF egress code rejects traffic while no verdict is installed. Once configured, EVERYTHING allows traffic; RULES takes the first matching rule, and <strong>unmatched traffic is allowed</strong>. Therefore a list of allow rules without a final deny is not default-deny. The README example explicitly shows “out: everything.” Network isolation claims should be tested alongside metadata/private-service reachability, ingress and cross-network traffic before hostile guest use. This review did not probe those paths. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/ebpf/src/egress.rs">egress decision implementation</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/ebpf/src/connected.rs">packet connection handling</a>.</p>
-<h4>Lifecycle persistence is not database durability</h4>
-<p>Disks are shared chains of frozen layers plus a writable layer. The documentation says writes are pushed asynchronously, with at most 2 GiB per live disk pending in the pool; backpressure waits rather than discarding data. Local storage reserve/eviction rules avoid dropping unpushed layers. An orderly shutdown attempts to drain writes, and reopening on the same worker can recover local leftovers. An interrupted move can leave copies refused until the original worker makes the layer whole. <a href="https://docs.virtax.dev/internals/storage">Storage documentation</a></p>
-<p>The critical distinction: a guest flush waits for <strong>neither local-disk durability nor the shared pool</strong>. The reviewed engine's flush method returns success immediately, corroborating the documentation. Power loss can lose acknowledged writes; the documentation bounds unpushed exposure at 2 GiB per disk. Fast fsync and successful live migration do not establish crash-safe commits. Points are rollback primitives, not proof of independent, tested backups. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/storage/src/engine/disk.rs#L394-L396">flush implementation</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/storage/src/vhost/request.rs#L257">virtio flush dispatch</a>.</p>
-<h4>Performance evidence</h4><p><br>The <a href="https://docs.virtax.dev/internals/performance">performance page</a>, retrieved December 17, identifies build e446862e, not this review's SHA. It reports two EPYC 9354 workers (755 GiB each, dual 100 GbE), one control/ingress host and NVMe/TCP storage. Its explicit methodology is a strength:</p>
-<p>- OCI cold boot: 0.685 s median over five runs, from an already-ready Alpine disk until exec answers; <strong>not image download plus provisioning</strong>. Polling adds up to 20 ms.<br>- Point start roughly 0.09 s in quiet single-action measurements. The README elsewhere still says 0.27 s; do not combine different summaries into one guaranteed number.<br>- Live-move pause: 31.3 ms p50 and 55.0 ms p99 over 390 moves of three machines. This is the worker-reported stopped interval, not full migration duration or arbitrary application latency.<br>- Stress: 29,965 timed calls in an hour, up to six concurrent calls and a phase with 20 small machines per worker; the SSH timing path adds about 0.15 s. This does not validate the “thousands of machines” positioning at that scale.<br>- Disk fsync: 0.083 ms median measures worker acceptance, <strong>not durable media/pool commit</strong>. Network figures choose the best of 1, 8 and 64 connections; they are not a universal per-flow guarantee.</p>
-<p>The page discloses excluding samples above three times the median, with two exclusions, and that single-action output retains median/slowest rather than all samples. Small samples, outlier handling and one control node weaken generalization to tails and production HA. The checked-in figures script describes its inputs and percentile calculation; no matching raw result.json/operations.tsv/moves.tsv data was found among tracked files. We did not reproduce the results or independently compare hardware-equivalent competitors. “Zero compromise” is a positioning claim, not a conclusion supported by this review. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/try/nightly/figures">figure aggregation</a>, <a href="https://github.com/boxd-sh/virtax/tree/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/try/nightly/">measurement stages</a>.</p>
-
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>Revision: e93d53758f950c0e0ad39a2672812301f3f0b8a1. Static review; no execution or tests.</p>
-<h4>Guest isolation versus host-process isolation</h4>
-<p>KVM supplies a VM boundary, but that does not make the surrounding VMM least-privileged. The supplied worker systemd unit has no User setting, loads the custom host module, has unlimited locked-memory allowance and a large file-descriptor limit. It thus runs as root under normal systemd defaults. Its VMM launcher starts a child with setsid, without a visible UID drop, chroot, seccomp filter or environment clearing in that path. The child inherits worker authority and environment; that does not mean the guest directly receives that environment, but it enlarges the consequences of a VMM compromise. The README explicitly lists per-VMM sandboxing as future hardening. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/installer/node/systemd/virtax-worker.service">worker unit</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/bin/src/vmm.rs#L143-L177">VMM spawn</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/README.md#what-we-are-working-on-next">roadmap</a>.</p>
-<p>Guests see VM block devices rather than a documented default host-directory mount in the reviewed path. Host exposure nevertheless includes VMM control/storage sockets, image extraction, configured asset paths, local layers and privileged kernel/device handling. Image unpacking uses tar unpack_in, restricts entry types and disables preservation of ownership, privileged modes and xattrs: useful defensive intent and implementation, not an audited proof against every malicious image. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/images/src/files.rs">image filesystem handling</a>.</p>
-<h4>Authentication exists; tenant authorization is not solved</h4>
-<p>The API gate hashes bearer proofs and checks session/key expiration, with a small set of unauthenticated sign-in/discovery endpoints. Pairing has expiry and a bound on unknown-pair waits. These are meaningful controls; “no authentication” would be inaccurate. They do not establish per-tenant authorization. RBAC/identity management is roadmap work, and secret-store operations in the examined service are not scoped to a tenant owner. Do not give tenant applications direct general cluster credentials. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/control/bin/src/gate.rs">API gate</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/control/bin/src/access.rs">pairing</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/control/bin/src/secret.rs">secret service</a>.</p>
-<p>Internal node proof is a shared optional bearer key: the interceptor checks equality when a key exists and permits requests when none is configured. This is not independent identity per node; it is configuration-sensitive shared authority. Transport confidentiality across every internal path was not established by this bounded review. Keep management/storage networks private and verify encryption/authentication at deployment, rather than treating a node key as mTLS. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/cluster/src/proof.rs">node proof</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/cluster/src/configuration.rs">optional node key</a>.</p>
-<p>Secret values are sealed with AES-256-GCM under a configured KEK; the API refuses seal/open without it. Workers can decrypt the secrets needed by workloads and registry pulls. Protect node configuration, worker access and snapshots accordingly: encryption at rest does not protect secrets from a privileged node or from a guest intentionally receiving them. Running-memory snapshots should be treated as credential-bearing data. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/cluster/src/kek.rs">sealing</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/control/bin/src/api.rs">API KEK requirement</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/bin/src/real.rs">worker secret use</a>.</p>
-<h4>Resource limits and recovery</h4>
-<p>Machine CPU/memory settings, capacity-aware placement and configurable overcommit exist; the worker's tests document a default overcommit ratio of two. Those controls are not proof of per-tenant CPU time, I/O, network or spending quotas. No per-VMM cpu.max/memory.max enforcement was found in the inspected launch/unit paths. The unit's LimitNOFILE and LimitMEMLOCK are host-process allowances, not tenant budgets. Overcommit should be conservatively tuned and OOM/noisy-neighbor behavior tested. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/worker/bin/src/real.rs">overcommit reporting/tests</a>, <a href="https://github.com/boxd-sh/virtax/tree/e93d53758f950c0e0ad39a2672812301f3f0b8a1/machine/">machine model</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/installer/node/systemd/virtax-worker.service">worker unit</a>.</p>
-<p>Control has Raft log/state replay machinery, and the worker preserves runtime/state directories and uses KillMode=process so VMM children are not simply killed with the worker. These mechanisms indicate recovery design, not independently established failover correctness. Validate quorum loss, fencing, worker crashes, migration interruption, pool loss and restore in a dedicated lab. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/cluster/src/raft/log.rs">Raft log</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/cluster/src/raft/machine/replay_tests.rs">state replay tests</a>.</p>
-<h4>CI and limitations</h4><p><br>There is substantial test source: state/replay, networking, storage, image handling, installer and lifecycle cases. The check script runs formatting, Clippy, workspace tests, TypeScript checks, root-dependent tests and VM-based checks, and explicitly reports skipped installer cases. The release workflow pins actions and separates publishing permissions. Those are positive engineering signals. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/check">check script</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/.github/workflows/release.yml">release workflow</a>.</p>
-<p>However, the sole checked-in workflow is manually dispatched release automation, not evidence that every main commit passed the entire check script. The public Actions query for this exact SHA returned <strong>zero runs</strong> at review time. A recent successful <a href="https://github.com/boxd-sh/virtax/actions/runs/49800344206">release workflow run</a> was for another SHA/branch, not this revision. Release build/provenance success must not be presented as full runtime-test success. No tests were run here, no dependency vulnerability audit was performed, and no kernel/VMM exploit resistance, crash durability, TLS deployment or benchmark result was live-verified.</p>
-<h4>License</h4><p><br>The actual license map distinguishes Apache-2.0 SDKs/CLI/API/model interfaces from the source-available core and GPL-2.0-only kernel/eBPF. Selected interfaces are GPL-2.0-only OR MIT. The small-company exception requires <strong>both fewer than 25 employees/contractors and less than USD 10 million prior-tax-year revenue</strong>, counting the company group. Larger-company evaluation is limited to 30 non-production days; growing users get a six-month transition. Other commercial uses require a separate license. <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/LICENSE">license map</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/LICENSES/LicenseRef-Virtax-Small-Company-Exception.md">exception text</a>, <a href="https://github.com/boxd-sh/virtax/blob/e93d53758f950c0e0ad39a2672812301f3f0b8a1/REUSE.toml">path mapping</a>.</p>
-<p>The discontinuation clause says no new release <strong>or no license offered</strong> for nine consecutive months triggers Apache-2.0 availability for the last release's core. That is narrower/more precise than the README's “sells no commercial license” wording. Kernel licenses do not change. Use the legal text, not marketing shorthand. No source components were extracted or redistributed in this review.</p>
-
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
-        <tr><td>Firecracker</td><td>Focused VMM and jailer; platform integration is separate.</td></tr><tr><td>Cloud Hypervisor</td><td>Modern VMM, not a full cluster platform.</td></tr><tr><td>Proxmox / OpenStack</td><td>Established operational ecosystems; different lifecycle and complexity tradeoffs.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p><br>Use a dedicated evaluation cluster and disposable workloads. The documented target is Linux x86-64 with KVM, a supported host kernel/module, shared block storage, separate control/worker/ingress responsibilities and an SSH installer. ARM64, GPU virtualization, stronger sandboxing/RBAC and simpler evaluation flows are roadmap areas; do not infer turnkey portability from an install command. No installation was attempted.</p>
-<p>Before production: establish license eligibility; protect management paths and shared keys/KEK; implement external tenant authorization; use explicit final-deny egress rules; check metadata and private-network access; inventory worker privileges and secret-bearing snapshots; set conservative resource allocations; exercise quorum/worker/pool failures and restore. For data requiring durable fsync, resolve the flush contract first—ordinary guest database settings cannot manufacture a storage durability guarantee the platform does not provide.</p>
-
-<p><strong>Attribution:</strong> boxd-sh/virtax, built by Boxd; required core notice identifies Copyright (c) 2026 Azin Tech Operating Company B.V. Mixed licenses described above. This is independent public-source analysis, not an endorsement or security certification.<br></p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>Substantial integration, but not a production recommendation for hostile tenants or durable databases. Per-VMM sandboxing and RBAC remain roadmap work; guest flushes acknowledge before durable storage. Static review only.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/boxd-sh/virtax">boxd-sh/virtax</a> · Mixed source-available / Apache-2.0 / GPL-2.0-only</span>
-    <span><a href="virtax.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
+<section class="hero"><span class="tag">⚠ Interesting · static review</span><h1>A fast clone.<br>A different promise.</h1><p class="lead">Virtax joins its own KVM VMM, copy-on-write memory, storage and orchestration. It can move running state. That does not mean an acknowledged guest flush survives a power failure.</p><p class="meta">boxd-sh/virtax · refreshed 2026-12-23 UTC<br>Rust / KVM / eBPF · NVMe/TCP, S3 and Google zonal pools<br>Mixed source-available, Apache-2.0 and GPL-2.0-only</p><a class="cta" href="#flush-lab">Follow one acknowledged write ↓</a></section>
+<section id="flush-lab"><p class="k">01 / The durability boundary</p><h2>Success is not the finish line.</h2><p>The guest writes record R, then asks for a flush. Select a moment to see which copy exists. This is an illustrative permitted failure sequence, not a measurement or a crash test.</p>
+<figure class="lab"><div class="choices"><details name="moment" id="ack"><summary>1 · Guest receives OK</summary><p>The storage server has accepted R. Guest flush returns without waiting for local durability or the pool.</p></details><details name="moment" id="pushed"><summary>2 · Pool push finishes</summary><p>In this example, asynchronous pushing completes. The pool now holds R; the earlier guest OK did not wait for this.</p></details><details name="moment" id="power"><summary>3 · Power fails before push</summary><p>Alternative to step 2: choose a crash before R is durable locally or in the pool. The guest had already received OK.</p></details></div>
+<div class="track"><div class="station"><span class="label">GUEST / DATABASE</span><h3>Write R → flush</h3><div class="receipt">Receipt: success ✓</div><p>The application may now report its transaction committed.</p></div><div class="station"><span class="label">WORKER / STORAGE SERVER</span><h3>Accept → push later</h3><div class="record worker-copy">RECORD R</div><p class="worker-note">Local acceptance is not a completed durability barrier.</p><p class="lost">In this failure branch, R is lost.</p></div><div class="station"><span class="label">SHARED POOL</span><h3>Independent progress</h3><div class="record pool-copy"><span class="pending">OLDER PREFIX</span><span class="committed">RECORD R ✓</span></div><p>NVMe/TCP or object storage does not move the guest acknowledgement boundary.</p></div></div>
+<div class="readout"><p class="at-ack"><strong>What the guest knows:</strong> the request succeeded. <strong>What it cannot infer:</strong> R has reached durable media or the shared pool.</p><p class="after-push"><strong>Now R is in the pool in this example.</strong> That happened after the acknowledgement; measuring the flush alone excludes this wait.</p><p class="after-loss"><strong>Counterexample:</strong> the success receipt remains, but R is absent. A database cannot repair that promise by changing its ordinary guest fsync settings.</p></div><figcaption>The engine’s guest-facing <code>flush()</code> returns <code>Ok(())</code>. The documented unpushed bound is 2 GiB per live disk; it is a byte bound, not a time bound or backup guarantee. <a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/storage/src/engine/disk.rs#L394-L396">Flush body</a> · <a href="https://docs.virtax.dev/internals/storage">storage contract</a>.</figcaption></figure></section>
+<section id="key-points"><p class="k">02 / Key points</p><h2>More capable. Still qualified.</h2><div class="points"><article class="step"><h3>New hardware and pool choices</h3><p>ARM64, mixed-architecture placement, object-store pools, pins and single-host installation expand the platform. Placement still checks guest architecture; this is not cross-ISA migration.</p><p><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/cluster/src/apply/architecture.rs">Architecture requirements</a> · <a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/installer/src/one_host.rs">single-host setup</a></p></article><article class="step"><h3>VM boundary ≠ least privilege</h3><p>The worker unit still runs with root authority; the reviewed VMM launcher does not drop it. Per-VMM sandboxing, per-node identity and RBAC remain roadmap items.</p><p><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/installer/node/systemd/virtax-worker.service">Worker unit</a> · <a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/bin/src/vmm.rs">spawn path</a> · <a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/README.md">roadmap</a></p></article><article class="step"><h3>Recovery is not automatic failover</h3><p>Session ordering and conditional object writes show substantial recovery work. The worker-failure runbook still keeps machines assigned to the dead worker until it returns.</p><p><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/storage/src/vhost/mapped.rs">Session ordering</a> · <a href="https://docs.virtax.dev/setup/worker-failure">failure runbook</a></p></article><article class="step"><h3>Policies need explicit boundaries</h3><p>Unmatched egress rules allow traffic. Separate node guards help, but do not make a rule list a private-network allowlist. Commercial use remains subject to the small-company thresholds.</p><p><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/ebpf/src/egress.rs">Egress fallback</a> · <a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/LICENSES/LicenseRef-Virtax-Small-Company-Exception.md">license terms</a></p></article></div></section>
+<section><p class="k">03 / What changed</p><h2>The new pool is not a new flush.</h2><div class="two"><div><h3>Bucket ownership</h3><p>Segments become objects, with 4 MiB pieces by default. Conditional writes/deletes and cluster ownership checks govern which worker may change them. Internal pool flushes can fail; the guest flush still does not wait for them.</p><p class="sources"><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/storage/bucket/src/pool.rs">Bucket pool implementation</a></p></div><div><h3>Pins are local readiness</h3><p>Pinning keeps disk or point data on workers so starts and wakes can avoid pool reads. That is useful cache preparation, not an independent backup or a guarantee for future writes.</p><p class="sources"><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/cluster/src/apply/pin.rs">Pin implementation</a></p></div></div></section>
+<section id="evidence"><p class="k">04 / Evidence ledger</p><h2>Three different kinds of proof.</h2><table><caption>Evidence checked on December 23, 2026. No upstream software or cloud workload was executed for this review.</caption><thead><tr><th>Evidence</th><th>What it establishes</th><th>What it does not</th></tr></thead><tbody><tr><td><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/storage/src/engine/disk.rs">Pinned source</a></td><td>Immediate-success guest flush; unchanged root launch and rule fallback.</td><td>Crash correctness or hostile-tenant resistance.</td></tr><tr><td><a href="https://github.com/boxd-sh/virtax/actions/runs/51247083924">Exact-SHA Release run</a></td><td>Successful release builds, sums and publish. Registry jobs skipped.</td><td>Every workspace, VM or fault-injection test passing.</td></tr><tr><td><a href="https://docs.virtax.dev/internals/performance">Upstream measurements</a></td><td>Original NVMe/TCP results use build e446862e; newer S3 and pin sections describe their own setups.</td><td>Current-SHA universal latency, database durability or thousands-of-VM scale validation.</td></tr><tr><td><a href="https://github.com/boxd-sh/virtax/releases/tag/v0.1.18">v0.1.18 notes</a></td><td>Upstream reports wake/move and S3 lifetime fixes and a successful Google zonal trial.</td><td>Independent reproduction of those outcomes.</td></tr></tbody></table><p>One useful reading: the pin examples fetched fewer bytes, but the pinned disk start was not faster. Avoid turning a cache property into a universal speed claim. S3 cluster comparisons changed ARM64 instance types, so they are not a controlled ranking.</p></section>
+<section id="verdict"><p class="k">05 / Decision</p><h2>Evaluate the lifecycle.<br>Do not assume the boundary.</h2><p><strong>⚠ Interesting architecture; disposable evaluation only for now.</strong> The integrated clone/hibernate/move model is compelling. Root VMM authority, unfinished tenant authorization and non-durable guest flushes remain decisive limits for hostile multi-tenancy and durable databases.</p><p>Core use is source-available under PolyForm Noncommercial plus the small-company exception: both fewer than 25 people and less than USD 10 million prior-year revenue, counting the company group. Larger-company evaluation is limited to 30 non-production days. Check the actual terms.</p><h3>First bounded experiment</h3><p>Use the three moments above, then read the pinned flush and dispatch paths. Expected observation: guest success does not call a durability barrier. This safe reading exercise needs no install, VM, kernel module or cloud account. It cannot replace a later authorized fault/recovery campaign on disposable infrastructure.</p><p class="sources"><a href="https://github.com/boxd-sh/virtax/blob/f74b3dce921040f3a4b0127b42d3918d7179e3da/worker/storage/src/vhost/request.rs#L282">Virtio flush dispatch</a> · <a href="https://github.com/RueClaw/public-data/blob/main/reviews/virtax.md">Full review, alternatives and limitations</a></p></section>
+<section id="updates"><p class="k">Provenance / update notes</p><h3>Same review, material refresh</h3><p class="revision">Previous: 2026-12-17 · e93d53758f950c0e0ad39a2672812301f3f0b8a1<br>Current: 2026-12-23 UTC · f74b3dce921040f3a4b0127b42d3918d7179e3da</p><p>Updated ARM64, backend, installation, SDK, pin and recovery coverage; rechecked unchanged flush, privilege, egress and license findings. Latest observed stable release: v0.1.18, December 22. Rebuilt this guide as a script-independent explanatory model. Source inspection is bounded, not an exhaustive audit.</p></section>
 
 </main>
-
+<footer><span>Independent analysis of <a href="https://github.com/boxd-sh/virtax">boxd-sh/virtax</a>, built by Boxd. Core notice: © 2026 Azin Tech Operating Company B.V. Mixed licenses; no upstream code redistributed.</span></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
