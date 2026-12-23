@@ -1,272 +1,108 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orca — Review</title>
-<meta name="description" content="Desktop control plane for parallel coding agents, worktrees, terminals, review and remote sessions.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orca · Who owns the worker? · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+.hero{padding:36px 0 24px}.hero h1{max-width:950px}.hero .lead{max-width:68ch}.verdict{border-left:4px solid var(--gold);padding:12px 18px;background:var(--panel);margin:20px 0}.dispatch-map{border:1px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--panel)}.map-head{padding:20px 24px;background:var(--raised)}.map-head h2{font-size:32px;margin:8px 0}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:0 24px}.controls details{align-self:start}.controls summary{font-size:16px}.controls p{font-size:14px;color:var(--muted)}.controls details[open] summary{margin-bottom:8px}.map-body{padding:22px 24px}.request-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.pill{border:1px solid var(--rule);border-radius:25px;padding:7px 12px;font:13px var(--mono)}.arrow{color:var(--accent);font-size:25px}.host-shell{border:2px solid var(--blue);border-radius:12px;padding:18px;position:relative}.host-label{color:var(--blue);font:700 13px var(--mono);margin-bottom:15px}.track{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;align-items:center}.node{min-height:139px;background:var(--raised);border:1px solid var(--rule);border-radius:9px;padding:15px}.node strong{display:block;font-size:19px;margin:7px 0}.node small{display:block;color:var(--muted);line-height:1.4}.track .arrow{text-align:center}.dispatch-id{font:12px var(--mono);color:var(--accent)}.process{border:2px solid var(--green)}.process .status{color:var(--green)}.remote-copy,.lost-copy{display:none}.observation{margin-top:16px;padding:14px 17px;background:var(--raised);border-radius:8px;border-left:4px solid var(--green)}.observation strong{display:block}.return-path{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}.return-path>div{padding:12px;border-top:2px solid var(--rule)}.dispatch-map:has(#remote-toggle[open]) .local-copy{display:none}.dispatch-map:has(#remote-toggle[open]) .remote-copy{display:inline}.dispatch-map:has(#remote-toggle[open]) .host-shell{border-style:dashed}.dispatch-map:has(#remote-toggle[open]) .client{border-color:var(--accent)}.dispatch-map:has(#loss-toggle[open]) .live-copy{display:none}.dispatch-map:has(#loss-toggle[open]) .lost-copy{display:inline}.dispatch-map:has(#loss-toggle[open]) .process{border-color:var(--gold);border-style:dashed}.dispatch-map:has(#loss-toggle[open]) .process .status{color:var(--gold)}.dispatch-map:has(#loss-toggle[open]) .observation{border-color:var(--gold)}.dispatch-map:has(#loss-toggle[open]) .wire{opacity:.5;text-decoration:line-through}.map-body figcaption{max-width:90ch}.section{padding:54px 0 0}.findings{display:grid;grid-template-columns:1fr 1fr;gap:18px}.step{opacity:1;transform:none;padding:22px;background:var(--panel);border-top:3px solid var(--accent);border-radius:5px}.step h3{margin-bottom:10px}.step p{font-size:16px}.step a{font-size:14px}.counter{color:var(--accent);font:14px var(--mono);display:block;margin-bottom:8px}.walk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.walk article{padding:18px;border:1px solid var(--rule);border-radius:8px}.walk h3{font-size:19px;margin:8px 0}.walk p{font-size:15px;color:var(--muted)}.failure{display:grid;grid-template-columns:1fr 1fr;gap:22px}.failure>div{padding:24px;border:1px solid var(--rule);border-radius:12px}.failure .bad{border-top:4px solid var(--red)}.failure .good{border-top:4px solid var(--green)}.failure h3{margin-bottom:12px}.failure p{font-size:16px}.boundary{padding:18px;border-left:3px solid var(--gold);background:var(--panel);margin-top:20px}.evidence td:first-child{width:23%}.evidence td{font-size:15px}.meta{font:13px/1.6 var(--mono);color:var(--muted);margin-top:18px}.small{font-size:15px;color:var(--muted)}.experiment{padding:28px;background:var(--panel);border-radius:12px;margin:40px 0}.experiment h2{font-size:35px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:14px}.legend span{border-bottom:2px solid var(--blue)}.lead,.walk p,main>.section>.small,caption,.meta,footer{color:var(--text)}.tag{background:var(--panel)}
+@media(max-width:760px){.hero{padding-top:24px}h1{font-size:49px}.controls{grid-template-columns:1fr;padding:0 16px}.map-body,.map-head{padding:16px}.track{grid-template-columns:1fr}.track .arrow{transform:rotate(90deg);height:31px}.node{min-height:0}.findings,.failure,.return-path{grid-template-columns:1fr}.walk{grid-template-columns:1fr 1fr}.section{padding-top:36px}.evidence td{font-size:13px}.host-shell{padding:12px}.hero .lead{font-size:18px}}
+@media(max-width:420px){.walk{grid-template-columns:1fr}h1{font-size:43px}.evidence th{font-size:10px}}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / stablyai-orca</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Agent control planes</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">stablyai/orca · reviewed 2026-10-25</div>
-    <h1>Orca</h1>
-    <p class="one-liner">Desktop control plane for parallel coding agents, worktrees, terminals, review and remote sessions.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">MIT</span>
-      <span class="chip">Electron, TypeScript / React, native terminal helpers, pnpm</span>
-      <span class="chip"><a href="https://github.com/stablyai/orca">stablyai/orca ↗</a></span>
-
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">105644</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">6682</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>What it does</h3><p>Parallel worktrees keep agent edits on separate Git working directories and branches. Integrated diffs, annotations and issue/PR workflows support comparing and reviewing results rather than merely launching more terminals.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Trust boundary</h3><p>A Git worktree does not isolate filesystem, credentials, processes or network access. agent-workspace-trust-spawn enables preflight workspace trust unless explicitly disabled; trust-preset helpers prewrite provider-specific trust records, while comments distinguish that from the agent approval/sandbox policy. Review both layers. ProtectedSecretPersistence retains prior ciphertext or omits new secrets when protection is unavailable rather than silently promising successful storage. That sampled code is not a full credential audit. Telemetry, crash reporting, browser capture, cloud/mobile and SSH modules require deliberate privacy and connectivity review before sensitive use.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Verification</h3><p>package.json orchestrates Vitest, typechecks, dependency/security checks, native-runtime preparation and extensive custom reliability gates. Numerous OS-specific workflows and trust/credential tests exist. Nothing was installed, built or executed; no binary signing, update, mobile relay, SSH reconnect or sandbox behavior was independently validated. The size and churn make this a sampled architectural assessment, not an exhaustive audit.</p></div></div>
-
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
-        <tr><td>Implementation</td><td>Electron, TypeScript / React, native terminal helpers, pnpm</td></tr><tr><td>Source revision</td><td>c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <p>Parallel worktrees keep agent edits on separate Git working directories and branches. Integrated diffs, annotations and issue/PR workflows support comparing and reviewing results rather than merely launching more terminals.</p><p>The desktop includes terminal splits, browser/design capture, SSH workspaces and a mobile companion. These extend where privileged development sessions can be viewed and steered; they are not merely UI decorations.</p><p>Provider-specific integrations live beside shared runtime, PTY, persistence, host, SSH and daemon services. The large collection of lifecycle, deletion, recovery and credential regression tests is a real engineering signal, not a verified pass count.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>src/main owns Electron-side privileged orchestration, provider launch/auth integrations, Git/worktree management, terminal processes and local/remote runtime services. src/renderer supplies the application UI; shared contracts and native helpers bridge runtime needs. package.json declares Electron build/test/typecheck pipelines and version 1.4.214 at the reviewed branch snapshot. The public latest release is a different revision; source conclusions are pinned here, not transferred wholesale to its binary.</p><h4>Security and privacy</h4><p>A Git worktree does not isolate filesystem, credentials, processes or network access. agent-workspace-trust-spawn enables preflight workspace trust unless explicitly disabled; trust-preset helpers prewrite provider-specific trust records, while comments distinguish that from the agent approval/sandbox policy. Review both layers. ProtectedSecretPersistence retains prior ciphertext or omits new secrets when protection is unavailable rather than silently promising successful storage. That sampled code is not a full credential audit. Telemetry, crash reporting, browser capture, cloud/mobile and SSH modules require deliberate privacy and connectivity review before sensitive use.</p><h4>Verification and limits</h4><p>package.json orchestrates Vitest, typechecks, dependency/security checks, native-runtime preparation and extensive custom reliability gates. Numerous OS-specific workflows and trust/credential tests exist. Nothing was installed, built or executed; no binary signing, update, mobile relay, SSH reconnect or sandbox behavior was independently validated. The size and churn make this a sampled architectural assessment, not an exhaustive audit.</p><p>Static review only; no source execution or deployment. Sampled assessment, not an exhaustive security audit. Dependency advisories and released binaries were not audited.</p><h4>Revision and maturity</h4><p>c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7</p><p>Latest public release API: v1.4.240 (2026-10-25), target 86de8f90e22a15846a49912015278c1e440d00c7. Not the reviewed branch SHA; no released binary was assessed. Public API snapshot 2026-10-25: 105644 stars, 6682 forks, 8545 open issues/PRs; created 2026-03-17T03:28:57Z; last push 2026-10-25T19:30:25Z.</p><h4>Source evidence</h4><ul><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/README.md">README.md</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/LICENSE">LICENSE</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/package.json">package.json</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/src/main/agent-workspace-trust-spawn.ts">src/main/agent-workspace-trust-spawn.ts</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/src/main/agent-trust-presets.ts">src/main/agent-trust-presets.ts</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/src/main/protected-secret-persistence.ts">src/main/protected-secret-persistence.ts</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/src/main/agent-workspace-trust-spawn.test.ts">src/main/agent-workspace-trust-spawn.test.ts</a></li><li><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/src/main/credential-file-protection.test.ts">src/main/credential-file-protection.test.ts</a></li></ul>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
-        <tr><td>Tradeoffs</td><td>Plain Git worktrees plus tmux and existing agent CLIs are simpler and easier to audit; VS Code or Zed offers a more conventional editor-centered workflow. Orca is justified when unified parallel-session review and remote/mobile steering save enough time to justify a larger trusted application.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>Targets macOS, Windows and Linux, with separate native/WSL and SSH paths. Model/agent accounts and their costs remain external; installing the UI does not provide free inference. Start on a non-sensitive repository, retain independent Git/terminal access, verify cleanup and restart behavior, and audit every enabled remote/mobile integration. Platform support in README is not proof of parity on a particular machine.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>Interesting for developers already coordinating multiple coding agents; pilot before making it the sole development control plane. It has substantive lifecycle and credential machinery, but worktree separation is not security isolation and the integration surface is exceptionally broad.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/stablyai/orca">stablyai/orca</a> · MIT</span>
-    <span><a href="stablyai-orca.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+<section class="hero"><span class="tag">⚠ Interesting · static source review</span><h1>One request.<br>Whose machine?</h1><p class="lead">Orca turns a request into a workspace, a supervised agent and a reviewable change. The important question is not how many agents fit on screen. It is who owns their authority—and what survives when the screen goes away.</p><div class="verdict"><strong>Use it for coordinated work, not automatic trust.</strong> A worktree separates edits. It does not sandbox the agent, cap cloud bills or prove that a lost worker stopped.</div></section>
+<section class="dispatch-map" aria-label="Interactive Orca dispatch map">
+<div class="map-head"><span class="k">Try the ownership model</span><h2>Move the host. Lose the signal.</h2><p class="small">Open either control. The host boundary, process state and next action change below. This is an illustrative model, not a live Orca session.</p></div>
+<div class="controls"><details id="remote-toggle"><summary>1 · Place the worker on a paired server</summary><p>Open: the remote Orca runtime owns files, accounts and processes. Closed: the desktop is the runtime. This switch models a placement choice, not migration of a running process.</p></details><details id="loss-toggle"><summary>2 · Lose contact with the worker</summary><p>Open: the observer cannot confirm liveness. The stored Dispatch is still evidence of an attempt, but neither an exit receipt nor permission to launch a duplicate.</p></details></div>
+<figure class="map-body"><div class="request-line"><span class="pill">Issue: fix checkout validation</span><span class="arrow">→</span><span class="pill">Orca Cloud connector*</span><span class="arrow wire">→</span><span class="pill">Host request admission</span></div><div class="request-line"><span class="pill client">Desktop / phone client</span><span class="arrow wire">↔</span><span class="small">Runtime control and review, not the connector delivery path</span></div>
+<div class="host-shell"><div class="host-label"><span class="local-copy">EXECUTION OWNER · LOCAL DESKTOP</span><span class="remote-copy">EXECUTION OWNER · PAIRED ORCA SERVER</span></div><div class="track"><div class="node"><span class="dispatch-id">RUN → TASK → DISPATCH D1</span><strong>Runtime + store</strong><small>Request admission, selected agent permissions, attempt identity and inbox.</small></div><span class="arrow">→</span><div class="node"><span class="dispatch-id">WORKTREE · checkout-fix</span><strong>Separate branch</strong><small>Files on this host. Separate changes ≠ separate OS authority.</small></div><span class="arrow wire">→</span><div class="node process"><span class="dispatch-id">SESSION / PROCESS IDENTITY</span><strong class="status"><span class="live-copy">Agent attached</span><span class="lost-copy">Liveness unknown</span></strong><small><span class="live-copy">Commands and edits use this host's access and provider account.</span><span class="lost-copy">May still be running. A timeout is not a confirmed exit.</span></small></div></div></div>
+<div class="return-path"><div><span class="k">Data leaves the host</span><p>Agent-read context → model provider.<br>Optional connector replies → external thread.</p></div><div><span class="k">Review returns to the client</span><p>Diff + worker report → human decision.<br>A completion message is not a merge approval.</p></div></div>
+<div class="observation"><strong><span class="live-copy">Next: inspect the diff and the worker's evidence.</span><span class="lost-copy">Next: reconnect and inspect D1 before retrying.</span></strong><span class="local-copy">The desktop remains the execution host.</span><span class="remote-copy">Closing the client does not stop the server's agent.</span> <span class="lost-copy">Do not infer process destruction from durable task state.</span></div>
+<div class="legend"><span>Blue enclosure: execution host</span><span>Green solid: attached illustration</span><span>Gold dashed: unverified liveness</span></div><figcaption>*The connector route is optional; a local request can enter the runtime directly. The model separates control input, durable records, filesystem state and process liveness. <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/bots/security.mdx">Bot data flow</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-authority.ts">Dispatch ownership</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/cli/orchestration.mdx">Recovery contract</a></figcaption></figure></section>
+<section id="key-points" class="section"><span class="k">Key points</span><h2>Four boundaries worth keeping.</h2><div class="findings">
+<article class="step"><span class="counter">01 / AUTHORITY</span><h3>A branch is not a sandbox.</h3><p>The snapshot defaults chats to Full access. Choose approval behavior before inviting outside requests; workers still use the host's reach.</p><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/shared/settings/default-native-chat-settings.ts">Default setting</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/bots/security.mdx">Who can ask, and what they can do</a></article>
+<article class="step"><span class="counter">02 / PERSISTENCE</span><h3>Settled does not mean destroyed.</h3><p>Dispatches bind attempts to session/process identity. A task result, dormant session and proven exit are different facts. Retry only after inspecting the old attempt.</p><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-authority.ts">Ownership implementation</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/cli/orchestration.mdx">Lifecycle states</a></article>
+<article class="step"><span class="counter">03 / PLACEMENT</span><h3>Remote changes the owner.</h3><p>The server owns the work; the client steers it. Recipe-backed VMs add provider lifecycle and billing—not a universal spending cap.</p><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/ways-to-run.mdx">Four run modes</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/environment-providers/shell-recipe-driver.ts">Shell recipe driver</a></article>
+<article class="step"><span class="counter">04 / EXTERNAL REACH</span><h3>Admission has multiple doors.</h3><p>Allowed askers, event rules and webhooks are separate. Removing a person does not pause every automation. Model and connector traffic can leave the host.</p><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/bots/security.mdx">Documented enforcement and retention</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/automations/bot-automation-launch.ts">Automation launch</a></article></div></section>
+<section class="section"><span class="k">Worked request · illustrative</span><h2>“Fix checkout validation.”</h2><div class="walk"><article><span class="counter">1 · REQUEST</span><h3>Admit the asker</h3><p>A GitHub issue reaches the bot through its connector. Check who is allowed and which permission mode will run; external text is not trusted authority.</p></article><article><span class="counter">2 · WORKSPACE</span><h3>Select the host</h3><p>Create checkout-fix on the intended repository and runtime. The chosen host must have the tools and accounts. D1 identifies this attempt.</p></article><article><span class="counter">3 · AGENT</span><h3>Edit and report</h3><p>The worker changes validation and reports its result. Its Task and Dispatch IDs attach the report to the attempt; reported tests still need evidence.</p></article><article><span class="counter">4 · REVIEW</span><h3>Decide, don't assume</h3><p>Inspect the diff, test output and residual resources. Merge only with authorization; release a settled worker through its documented ownership path.</p></article></div><p class="small">Orchestration is documented as experimental; its CLI requires a running runtime. Remote Orca Servers are beta. Mechanism: <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/cli/orchestration.mdx">Run / Task / Dispatch / worker contract</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-authority.ts">Attempt identity in code</a></p></section>
+<section class="section"><span class="k">Failure / recovery</span><h2>The window is gone.<br>The process might not be.</h2><div class="failure"><div class="bad"><h3>Unsafe inference</h3><p>“D1 disappeared, so start D2 and destroy the old VM.”</p><p>A connection timeout supplies no exit proof. The original worker could still edit files or consume model/host resources. Destroying the VM could erase the only copy.</p></div><div class="good"><h3>Evidence-led recovery</h3><p>Reconnect to the execution host → inspect D1 and host inventory → obtain a confirmed stop or understood live state → choose follow-up, retry or cleanup.</p><p>Keep the branch, inspect the diff, and back up non-Git state before deletion. Fencing an assignment is not killing its process.</p></div></div><details><summary>What survives, and what does not follow from it?</summary><p>Task/Dispatch history can survive a restart; worktree files can survive the UI. Neither proves a particular process survived, that it stopped, or that a cloud disk will survive destroy. The shell recipe driver advertises no memory pause; cleanup can fail. Missing-terminal recovery reconciles records, while process/resource cleanup has separate evidence requirements.</p></details><p class="small"><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-terminal-recovery.ts">Missing-terminal reconciliation</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/federation/remote-owned/remote-stop-proof-settlement.ts">Remote stop settlement</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/environment-providers/shell-recipe-driver.ts">Recipe capabilities</a></p></section>
+<section class="section"><span class="k">Choose a placement</span><h2>Same UI. Different obligations.</h2><table><caption>Evidence-linked comparison, not measured uptime or isolation ratings.</caption><thead><tr><th>Placement</th><th>Owner / persistence</th><th>Operator obligation</th></tr></thead><tbody><tr><td>Local desktop</td><td>Local files, accounts and agent processes.</td><td>Keep the host available; worktrees do not restrict host access.</td></tr><tr><td>SSH target</td><td>Target files/processes; laptop Orca drives the connection.</td><td>Inspect remote liveness after a disconnect; keep target credentials scoped.</td></tr><tr><td>Paired server</td><td>Server-owned state; clients reconnect to it.</td><td>Provision accounts there, restrict network access and revoke unused clients.</td></tr><tr><td>Recipe-backed VM</td><td>Provider environment; suspend/resume/destroy defined by scripts.</td><td>Check isolation, persistence, provider inventory and billing independently.</td></tr></tbody></table><p class="small"><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/ways-to-run.mdx">Placement documentation</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/docs/site/content/docs/remote-servers.mdx">Private routes and client grants</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/environment-providers/shell-recipe-driver.ts">Lifecycle implementation</a></p><div class="boundary"><strong>Three budgets, not one:</strong> model usage, host lifetime and cloud resources. A shell timeout is not a provider spending limit. The sampled driver declares no maximum session or idle-stop limit.</div></section>
+<section class="section"><span class="k">Evidence ledger</span><h2>What was actually checked.</h2><table class="evidence"><caption>Static source at 480409e5a8e24fee30dedb6ceacf846728cbb1ad · December 23, 2026. No upstream execution.</caption><thead><tr><th>Finding</th><th>Public evidence</th><th>What it does not prove</th></tr></thead><tbody><tr><td>Bot permissions</td><td><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/shared/settings/default-native-chat-settings.ts">Default Full access</a>; <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/bots/bot-home-permission-sync.ts">Home permission synchronization</a></td><td>Approval behavior on every provider. Current sync code can update eligible existing Home chats/group seats; the docs simplify this.</td></tr><tr><td>Dispatch ownership</td><td><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-authority.ts">Transactional attachment</a>; <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-terminal-recovery.ts">Recovery reconciliation</a></td><td>Exactly-once external effects or survival of a live process.</td></tr><tr><td>Mobile / remote access</td><td><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/rpc/methods/pairing/pairing.ts">Owner-only pairing administration</a>; <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/mobile-cloud-relay/pairing/relay-pairing-authorization.ts">Connection-derived relay authorization</a></td><td>A live-service or complete transport audit. Keep pairing links private.</td></tr><tr><td>Plugins</td><td><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/shared/plugins/workers/plugin-host-api.ts">Surface/capability API</a>; <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/plugins/consent/plugin-action-confirmation.ts">Visible-window confirmation gate</a></td><td>That every plugin is sandboxed or every action prompts.</td></tr><tr><td>Destructive cleanup</td><td><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/git/worktrees/removal/worktree-removal-preflight.ts">Dirty/submodule preflight</a>; <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/environment-providers/shell-recipe-driver.ts">Destroy and failure cleanup</a></td><td>Backups, guaranteed resource deletion or zero cloud cost.</td></tr><tr><td>Engineering signals</td><td><a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/src/main/runtime/orchestration/db/worker-dispatch/worker-terminal-recovery.test.ts">Recovery regression test</a>; <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/.github/workflows/dependency-security.yml">Dependency CI definition</a></td><td>Passing CI, runtime correctness or measured performance. Tests were not run.</td></tr></tbody></table></section><section class="section"><span class="k">Refresh / provenance</span><h2>Bots move to the front.</h2><p>The October 25 review pinned c6ce72d0…; its README led with parallel agents. The December snapshot leads with bots, orchestration and runtime placement. This is a verified documentation shift, not a claim that all these features are new.</p><p>Root MIT terms are unchanged. package.json still says 1.4.214. The separately retrieved release is v1.4.321 (December 23), resolving to c1a350d9…—not the reviewed source. No binary was tested. The comparison API's file list was truncated, so this is not a complete code-change inventory.</p><p class="small"><a href="https://github.com/stablyai/orca/blob/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7/README.md">Baseline README</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/README.md">Current README</a> · <a href="https://github.com/stablyai/orca/compare/c6ce72d0c2efe5a6e7f44092e9a5011c4dd41fa7...480409e5a8e24fee30dedb6ceacf846728cbb1ad">Comparison</a> · <a href="https://github.com/stablyai/orca/releases/tag/v1.4.321">Release</a> · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/LICENSE">MIT license</a></p><p class="meta">SOURCE SHA · 480409e5a8e24fee30dedb6ceacf846728cbb1ad<br>RELEASE SHA · c1a350d99a4b432f682ab13b661423512e06d585</p></section>
+<section class="experiment"><span class="k">First experiment · suggested, not performed</span><h2>One tiny fix. No connectors.</h2><p>Use a disposable local repository and an approval-capable agent. Request one small change in a new worktree. Inspect its diff, permission mode and Dispatch identity, then test an ordinary client reconnect.</p><p><strong>Expected observation:</strong> you can identify the host and attempt you returned to, rather than treating a restored tab as proof of process state. Keep independent terminal access and a backup. Do not introduce cloud, plugins or external triggers until that boundary is understood.</p><p class="small">This review did not install Orca, run tests, use accounts, pair devices or provision compute. No speed, recovery or isolation measurements are implied.</p><a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/stablyai-orca.md">Read the full source review →</a></section>
 </main>
-
+<footer><span>Independent public-source review · 2026-12-23</span><span>stablyai/orca · MIT © 2026 Lovecast Inc. · <a href="https://github.com/stablyai/orca/blob/480409e5a8e24fee30dedb6ceacf846728cbb1ad/LICENSE">Terms</a></span></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
