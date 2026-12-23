@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [helium-studio.md](reviews/helium-studio.md) [page](reviews/helium-studio.html) | [erayd176/helium-studio](https://github.com/erayd176/helium-studio) | MIT; separate dependency/asset terms | ⚠️ Interesting | Conversational loop studio; prepared audio plans, partial-success edits, optional vocal egress and recovery limits. |
 | [encore.md](reviews/encore.md) [page](reviews/encore.html) | [cgranier/encore](https://github.com/cgranier/encore) | MIT | ⚠️ Interesting | Hyprland context reconstruction with guarded snapshots; nontransactional switching, browser profile writes and early-release caveats. Static review. |
 | [violetos.md](reviews/violetos.md) [page](reviews/violetos.html) | [Immortal-Protocols/VioletOS](https://github.com/Immortal-Protocols/VioletOS) | MIT + component/firmware terms | 📚 Study | seL4 handset experiment; scoped proofs, broker trust, hardware evidence and agent/persistence limits. Static review. |
 | [intelligence-archive.md](reviews/intelligence-archive.md) [page](reviews/intelligence-archive.html) | [empero-org/intelligence-archive](https://github.com/empero-org/intelligence-archive) | Custom MITNC-1.0 | 📚 Study | ML research collection with pinned provenance and toy examples; not reproduced benchmarks. |
