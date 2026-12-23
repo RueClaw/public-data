@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [salamander-grand-piano.md](reviews/salamander-grand-piano.md) [page](reviews/salamander-grand-piano.html) | [sfzinstruments/SalamanderGrandPiano](https://github.com/sfzinstruments/SalamanderGrandPiano) | CC BY 3.0; provenance caveat | ⚠️ Interesting | 88-key sampled piano remap; complete static sample paths, ARIA-targeted controls and player compatibility limits. |
 | [ehmo-imsg.md](reviews/ehmo-imsg.md) [page](reviews/ehmo-imsg.html) | [ehmo/imsg](https://github.com/ehmo/imsg) | Custom MITNC-1.0; separate notices | ⚠️ Interesting | Scoped static storage/distribution review; permission-error and durability caveats. Cryptographic/attestation functionality not assessed. |
 | [skyfall.md](reviews/skyfall.md) [page](reviews/skyfall.html) | [PycKamil/skyfall](https://github.com/PycKamil/skyfall) | MIT; separate model/runtime terms | ⚠️ Interesting | Local macOS alpha: revalidation, qualified consent and MCP data boundaries |
 | [skysilent.md](reviews/skysilent.md) [page](reviews/skysilent.html) | [HS1CMU/SkySilent](https://github.com/HS1CMU/SkySilent) | MIT code; restricted models | ⚠️ Interesting | Calibrated silent-speech ensemble; automatic command boundary and one-speaker evidence limit deployment. |
