@@ -73,6 +73,16 @@ visual language and interaction for each topic. Follow the guide rubric for
 original inline SVG, CSS, optional standalone JavaScript and reader testing.
 Include a labeled evidence table and a concrete first experiment the reader can try.
 
+Client-side JavaScript is allowed in guides and explainers. Write it for
+the page or use license-compatible code with its notice. Keep it inline and
+self-contained, with no network calls, external assets, dynamic code
+execution or access to host data. The library reader still strips scripts, so
+essential content must also work without them.
+
+When the request is for an HTML page, prefer one self-contained HTML file with
+its CSS, JavaScript and images inline. Do not split it into separate assets or
+add a build step to the repository.
+
 Keep all essential content visible by default. Legacy templates set `.step` to
 zero opacity until an observer adds `.revealed`. The reader preserves that CSS
 and strips the script. Give legacy steps a visible fallback in the reader and
@@ -91,7 +101,9 @@ and inert controls. Record which checks ran and any unverified rendering.
 `explainers/` holds original pages on core concepts and general topics. A
 subject belonging to one repository, article or paper is a review instead.
 Publish `explainers/<slug>.md` with a matching standalone HTML page and one row
-in the README Explainers table. Set **Date**, **Topic** and **What it is** in
+in the README Explainers table. When the request was for a single HTML page, the
+HTML is the explainer. Keep the Markdown to a short summary with sources, since
+the library needs it to list the page. Set **Date**, **Topic** and **What it is** in
 the Markdown and link public sources for factual claims.
 
 Follow the deep-dive field guide rules above, including the scriptless reader
@@ -138,4 +150,5 @@ node --check web/app.js
 ```
 
 Keep changes scoped; inspect `git diff` and preserve unrelated work. This web app
-serves sanitized scriptless guides, even when standalone originals are interactive.
+serves sanitized scriptless guides, even when standalone originals run client-side
+JavaScript.

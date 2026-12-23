@@ -28,8 +28,10 @@ using native HTML and CSS, e.g. named details with :has() to update a drawing,
 trace and readout together. The sanitizer supports inline svg with viewBox,
 g, path, rect, circle, ellipse, line, polyline, polygon and text. Set paint
 and typography through CSS classes. Provide a caption and accessible text.
-Original inline JavaScript can add standalone features such as dragging or
-simulation. Keep a useful native interaction when scripts are removed.
+Client-side JavaScript is allowed for standalone features such as dragging or
+simulation. Keep it inline and self-contained in the single HTML file. License-compatible
+code needs its notice.
+Keep a useful native interaction when scripts are removed.
 
 Inspect actual screenshots before and after interaction, narrow and wide.
 What moved, what changed in the explanation, and what can a reader now predict?
