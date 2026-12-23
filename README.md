@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [pinpoint.md](reviews/pinpoint.md) [page](reviews/pinpoint.html) | [multipletwigs/pinpoint](https://github.com/multipletwigs/pinpoint) | MIT | ⚠️ Interesting | Local Node/Go call tracing for agents; sensitive capture, partial history and instrumentation caveats |
 | [helium-studio.md](reviews/helium-studio.md) [page](reviews/helium-studio.html) | [erayd176/helium-studio](https://github.com/erayd176/helium-studio) | MIT; separate dependency/asset terms | ⚠️ Interesting | Conversational loop studio; prepared audio plans, partial-success edits, optional vocal egress and recovery limits. |
 | [encore.md](reviews/encore.md) [page](reviews/encore.html) | [cgranier/encore](https://github.com/cgranier/encore) | MIT | ⚠️ Interesting | Hyprland context reconstruction with guarded snapshots; nontransactional switching, browser profile writes and early-release caveats. Static review. |
 | [violetos.md](reviews/violetos.md) [page](reviews/violetos.html) | [Immortal-Protocols/VioletOS](https://github.com/Immortal-Protocols/VioletOS) | MIT + component/firmware terms | 📚 Study | seL4 handset experiment; scoped proofs, broker trust, hardware evidence and agent/persistence limits. Static review. |

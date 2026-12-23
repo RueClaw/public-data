@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinpoint: what survived the recording? · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section{padding:48px 0}.deck{display:grid;grid-template-columns:1fr 1fr;gap:28px}.console{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;font:15px/1.8 var(--mono)}.call{border-left:3px solid var(--accent);padding-left:16px;margin:12px 0}.quick{color:var(--gold)}.expanded,.lost{display:none}.lab:has(.full[open]) .compact{display:none}.lab:has(.full[open]) .expanded{display:block}.lab:has(.overflow[open]) .record{display:none}.lab:has(.overflow[open]) .lost{display:block;color:var(--red)}.lab:has(.overflow[open]) .slot{background:var(--red);color:var(--bg)}.slots{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.slot{background:var(--accent);color:var(--bg);padding:8px 14px;border-radius:4px}.note{border-left:4px solid var(--gold);padding:16px;background:var(--panel)}.points{display:grid;grid-template-columns:1fr 1fr;gap:20px}.step{border-top:1px solid var(--line);padding-top:18px}.step p{margin-top:10px}.big{font-size:clamp(32px,5vw,64px);color:var(--accent);font-weight:800}.evidence{font-size:15px}@media(max-width:760px){.deck,.points{grid-template-columns:1fr}.console{padding:15px;font-size:13px}section{padding:32px 0}}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Execution tracing</span><span class="offline-theme"></span></header>
+<main>
+<section><span class="tag">⚠ Interesting · development only</span><h1>What survived<br>the recording?</h1><p class="lead">Pinpoint turns execution into a call tree an agent can read. But a readable tree is not a complete replay.</p><p>Static review · 23 December 2026 · Node + Go · MIT</p></section><section class="lab" id="trace-lab"><div class="deck"><div><span class="k">01 / Try the evidence boundary</span><h2>One checkout.<br>Three calls.</h2><p>Illustrative request: checkout calls price three times in under 5 ms, then makes an outgoing payment request. These are teaching values, not measured timings.</p><details class="full"><summary>Record the next request in full detail</summary><p>Quick-call arguments become individually visible on a new run. Changing this setting cannot restore samples from a past spine trace.</p></details><details class="overflow"><summary>Edge case: overwrite this trace’s root</summary><p>The ring has reused the oldest slot before this root is built. Pinpoint drops that trace and increments the overwritten statistic. Full detail cannot recover it.</p></details><p class="note">Controls model source behavior; this page does not execute Pinpoint or read your files.</p></div><figure class="console"><div class="k">Simulated trace storage</div><div class="slots"><span class="slot">root</span><span class="slot">price</span><span class="slot">price</span><span class="slot">price</span><span class="slot">HTTP</span></div><div class="record"><div class="call">checkout(order)</div><div class="compact call quick">price ×3<br>first: A → 10<br>last: C → 30<br><strong>Middle value not retained</strong></div><div class="expanded call">price(A) → 10<br>price(B) → 20<br>price(C) → 30<br><strong>New recording: all three kept</strong></div><div class="call">POST /payment → 200<br>body preview: synthetic data</div></div><div class="lost"><div class="big">No trace.</div><p>overwritten += 1</p><p>A bounded ring is not a completeness guarantee.</p></div><figcaption>Default spine output keeps important calls and summarizes quick ones. A root overwritten in the ring is dropped, not reconstructed. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/src/runtime.ts">Runtime evidence</a>.</figcaption></figure></div></section><section id="key-points"><span class="k">02 / Key points</span><h2>Good evidence.<br>Qualified conclusions.</h2><div class="points"><article class="step"><h3>Values are not immutable history</h3><p>Node keeps references by default and previews later. A mutated argument may show its later state. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/src/config.ts">Configuration</a> · <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/src/runtime.ts">Runtime</a>.</p></article><article class="step"><h3>Local is not redacted</h3><p>URLs, values and HTTP bodies can retain secrets. No capture redaction policy was found; permissions follow umask/defaults. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/src/register.ts">Node writes</a> · <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint-go/rt/runtime.go">Go writes</a>.</p></article><article class="step"><h3>Go changes runtime behavior</h3><p>Compiler hooks patch goroutine state and HTTP wrappers. Signal reset/re-send does not check application handlers. Validate shutdown before trusting a reproduction. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint-go/rt/runtime.go">Signal handler</a>.</p></article><article class="step"><h3>Package identity remains unresolved</h3><p>Reviewed source says 1.2.0; npm latest returned 2.0.0 without gitHead. This guide does not certify that package payload. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/package.json">Manifest</a> · <a href="https://registry.npmjs.org/usepinpoint/latest">Mutable npm metadata</a>.</p></article></div></section><section><span class="k">03 / Worked failure</span><h2>“The middle call<br>never happened.”</h2><p>That inference is wrong. In the default view, price(B) contributes to the count, but only first and last samples survive. Enabling full detail afterwards changes future evidence, not the old file. If the root itself was overwritten, even the tree disappears.</p><p class="note">An agent should say “not retained in this trace,” not “did not execute.” Treat trace text as untrusted application data, never as permission to run commands or disclose data.</p></section><section class="evidence"><span class="k">04 / Evidence ledger</span><h2>What was checked?</h2><table><caption>Static findings, not executed product tests</caption><thead><tr><th>Boundary</th><th>Observed implementation</th><th>Decision</th></tr></thead><tbody><tr><td>Viewer</td><td>127.0.0.1 + Host/Fetch-Site/Origin checks; no local-user authentication</td><td>Keep local; no public tunnel. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/src/serve.ts">Source</a></td></tr><tr><td>Resource use</td><td>Synchronous Node writes and decompression; file grows until clear</td><td>Use synthetic data and a short recording window. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/src/edges.ts">Capture</a></td></tr><tr><td>Coverage</td><td>Skipped function classes, worker threads and dependency bodies; Go compiler patches</td><td>Absence is not complete history. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/docs/reference.md">Limits</a></td></tr><tr><td>Tests</td><td>Node accuracy and Go runtime/AST tests inspected; none run</td><td>Compatibility and overhead remain unverified. <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/packages/pinpoint/test/accuracy.test.mjs">Tests</a></td></tr></tbody></table><p>Exact revision: <a href="https://github.com/multipletwigs/pinpoint/commit/172a626d38e6a19a00623065bd4557437187fbae">172a626d38e6a19a00623065bd4557437187fbae</a>. Scope includes recorder, CLI, viewer, Go hooks, manifests and tests. No upstream installation or execution.</p></section><section><span class="k">05 / Choose the right question</span><h2>Try a bounded reproduction.</h2><p>On a disposable synthetic fixture, compare traced and untraced output, exit status and shutdown. Then record spine and full modes separately: expect quick calls to expand only in the new trace. Include one mutated argument. Pin the inspected package and toolchain first.</p><p>Use a private output directory and restrictive umask, exclude trace sidecars from version control, and disable agent-file edits with agentRules: false if unwanted. Stop recording before cleanup; clear is not secure erasure.</p><table><caption>Alternatives by question—not a benchmark</caption><tr><th>Question</th><th>Starting point</th></tr><tr><td>Local arguments and results?</td><td>Pinpoint, with the above limits</td></tr><tr><td>Distributed context and telemetry?</td><td><a href="https://opentelemetry.io/docs/concepts/instrumentation/">OpenTelemetry</a></td></tr><tr><td>CPU hot spots?</td><td><a href="https://nodejs.org/api/inspector.html">Node Inspector</a></td></tr></table><a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/pinpoint.md">Read the full review and evidence</a></section>
+</main>
+<footer>Independent static review · <a href="https://github.com/multipletwigs/pinpoint">multipletwigs/pinpoint</a> · <a href="https://github.com/multipletwigs/pinpoint/blob/172a626d38e6a19a00623065bd4557437187fbae/LICENSE">MIT</a> · 2026-12-23</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
