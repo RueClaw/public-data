@@ -97,10 +97,17 @@ class SafeGuide(HTMLParser):
         if not self.blocked: self.output.append(data if self.in_style else escape(data))
 
 def live_guide(source, theme="catppuccin"):
-    """Serve an explainer unchanged apart from the library palette. Needs LIVE_CSP."""
+    """Add the library palette and reader shortcut to a live explainer. Needs LIVE_CSP."""
     style = reader_palette(theme) + '<style>.offline-theme{display:none!important}</style>'
+    shortcut = """<script>
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !event.defaultPrevented && parent !== window) {
+    parent.postMessage('reader:escape', '*');
+  }
+});
+</script>"""
     head, end, rest = source.partition('</head>')
-    return (head + style + end + rest if end else source + style).encode()
+    return (head + style + shortcut + end + rest if end else source + style + shortcut).encode()
 
 
 def sanitize_guide(source, theme="catppuccin"):

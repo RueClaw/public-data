@@ -198,6 +198,8 @@ class WebTest(unittest.TestCase):
         with urlopen(self.base+'/content/explainers/idea.html?theme=paper') as response:
             body, csp = response.read(), response.headers['Content-Security-Policy']
         self.assertIn(b'<script>live()</script>', body)
+        self.assertIn(b"event.key === 'Escape'", body)
+        self.assertIn(b"parent.postMessage('reader:escape'", body)
         self.assertGreater(body.find(b'color-scheme:light'), body.index(b'--bg:red'))
         policy = dict((d.split()[0], d.split()[1:]) for d in csp.split(';'))
         # Scripts run in an opaque origin: no cookies, storage, parent or network.
@@ -214,7 +216,9 @@ class WebTest(unittest.TestCase):
             (self.root/section).mkdir(exist_ok=True)
             (self.root/section/'page.html').write_text(source)
             with urlopen(f'{self.base}/content/{section}/page.html') as response:
-                self.assertNotIn(b'bad()', response.read(), section)
+                body = response.read()
+                self.assertNotIn(b'bad()', body, section)
+                self.assertNotIn(b'reader:escape', body, section)
                 csp = response.headers['Content-Security-Policy']
             self.assertTrue(csp.startswith('sandbox; '), section)
             self.assertIn("script-src 'none'", csp)
