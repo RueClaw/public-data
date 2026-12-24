@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freefall: pause is not privacy · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero{padding:62px 0 36px}.hero h1{max-width:950px}.hero .lead{max-width:65ch}.lab{padding:28px;background:var(--panel);border:1px solid var(--rule);border-radius:16px;margin:12px 0 60px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.controls details{border:1px solid var(--rule);border-radius:10px;padding:0 16px;background:var(--bg)}.controls summary{font-size:16px}.controls p{font-size:14px}.controls details[open]{border-color:var(--gold)}.scene{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}.machine,.cloud{border:2px solid var(--blue);border-radius:14px;padding:22px;min-height:180px}.cloud{border-style:dashed;border-color:var(--accent)}.window{border:1px solid var(--rule);padding:16px;margin-top:20px;border-radius:6px;background:var(--bg)}.ink{color:var(--gold);font:700 18px var(--mono);border-bottom:2px solid var(--gold);padding-bottom:5px}.route{display:flex;gap:16px;align-items:center;margin:17px 0}.wire{height:8px;flex:1;background:var(--green);border-radius:4px}.route strong{width:160px;font-size:14px}.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.readout{padding:15px;background:var(--raised);border-radius:7px}.readout small{display:block;color:var(--muted);margin-bottom:6px}.readout b{font-size:18px}.paused-state,.stopped-state,.hidden-state{display:none}.lab:has(#pause[open]) .live-state,.lab:has(#stop[open]) .live-state{display:none}.lab:has(#pause[open]) .paused-state,.lab:has(#stop[open]) .stopped-state{display:inline}.lab:has(#pause[open]) .input-wire{background:var(--gold);opacity:.45}.lab:has(#stop[open]) .input-wire,.lab:has(#stop[open]) .stream-wire{background:var(--muted);opacity:.25}.lab:has(#hide[open]) .ink{visibility:hidden}.lab:has(#hide[open]) .hidden-state{display:inline}.lab:has(#stop[open]) .stream-on{display:none}.stream-off{display:none}.lab:has(#stop[open]) .stream-off{display:inline}.lab:has(#pause[open]) .cloud,.lab:has(#hide[open]) .cloud{box-shadow:0 0 0 3px var(--gold)}.conclusion{margin-top:23px;border-left:4px solid var(--gold);padding-left:17px}.section{padding:20px 0 45px}.points{display:grid;grid-template-columns:1fr 1fr;gap:20px}.step{padding:24px;border-top:2px solid var(--rule);background:var(--panel)}.step p{font-size:16px;margin-top:12px}.evidence{font-size:14px}.flow{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.flow span{padding:14px;border:1px solid var(--rule);border-radius:6px}.limits{background:var(--panel);padding:24px;border-radius:10px}code{font-size:.9em} @media(max-width:700px){.hero{padding-top:35px}.lab{padding:16px}.controls,.scene,.readouts,.points{grid-template-columns:1fr}.controls summary{padding:13px 0}.scene{gap:12px}.machine,.cloud{min-height:0;padding:16px}.route strong{width:130px}.hero h1{font-size:51px}.lab h2{font-size:32px}}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Desktop control</span><span class="offline-theme"></span></header>
+<main>
+<section class="hero"><span class="tag">⚠ Interesting · supervised use only</span><h1>Freefall:<br>pause is not privacy.</h1><p class="lead">A cloud-connected desktop controller has more than one off switch. Explore what happens to input, screen sharing and effects already committed.</p><p class="evidence">colonelpanic8/freefall · Rust + Kotlin · MIT · static review, 24 December 2026<br>Not the unrelated walidboulanouar/freefall project.</p></section>
+<section class="lab" aria-label="Illustrative Freefall control states"><div class="k">01 / Control-room model</div><h2>Choose what you stop.</h2><p>Open one control below; open it again to return to the live baseline. This is a local illustration of the documented Windows controls, not a running session.</p><div class="controls"><details name="mode" id="pause"><summary>Pause actions</summary><p>Wait for “Actions paused.” The current action may finish. New input is withheld; the cloud connection stays live.</p></details><details name="mode" id="hide"><summary>Hide overlay</summary><p>Ink disappears from view. That is not a screen-sharing or input stop control.</p></details><details name="mode" id="stop"><summary>Stop session</summary><p>Disconnect and attempt cleanup. Previously sent data and completed application effects are not retracted.</p></details></div>
+<figure><div class="scene"><div class="machine"><div class="k">Your desktop</div><div class="window"><strong>Application window</strong><p>Document, browser, signed-in app</p><p class="ink">↖ Model annotation</p></div></div><div class="cloud"><div class="k">Publisher-described cloud service</div><h3>Screen-aware session</h3><p class="stream-on">Receives shared frames and enabled audio.</p><p class="stream-off">Session disconnected in this model.</p><p class="hidden-state">The drawing vanished. The connection did not.</p></div></div><div class="route"><strong>Screen + enabled audio →</strong><span class="wire stream-wire"></span></div><div class="route"><strong>← Local actions</strong><span class="wire input-wire"></span></div><div class="readouts"><div class="readout"><small>Action dispatch</small><b class="live-state">Enabled*</b><b class="paused-state">Paused*</b><b class="stopped-state">Stopped</b></div><div class="readout"><small>Screen / audio egress</small><b class="stream-on">Still live</b><b class="stream-off">Disconnected</b></div><div class="readout"><small>Already-sent message</small><b>Still sent</b></div></div><figcaption>*Subject to platform permissions and existing gates. Pausing is not instantaneous rollback. State illustration—not measured timings or a runtime test. <a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/README.md">README controls</a> · <a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/session.rs">session implementation</a>.</figcaption></figure><p class="conclusion"><strong>Predict the failure:</strong> opening a private document after pausing actions can still expose it. Disconnect before changing the sensitivity of the shared scene.</p></section>
+<section class="section" id="key-points"><div class="k">02 / Key points</div><h2>Four boundaries worth keeping.</h2><div class="points"><article class="step"><h3>Allowlist ≠ sandbox</h3><p>Exact configured action names map to fixed arguments. The chosen program still has user-level authority; bounded runtime cannot undo its side effects.</p><p><a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/actions.rs">Actions: 3 seconds, 512 displayed bytes</a></p></article><article class="step"><h3>Confirmation ≠ universal approval</h3><p>Explicit confirmation requests have rejection and timeout paths. Ordinary commands use another path; not every consequential operation is locally classified.</p><p><a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/session.rs">Session execution gates</a></p></article><article class="step"><h3>Delete locally ≠ delete remotely</h3><p>Opt-in task memory can hold plain-text requests and be uploaded on reconnect. Disabling it preserves existing archives; local deletion does not erase service data.</p><p><a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/task_memory.rs">Task memory</a> · <a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/README.md">documented retention limits</a></p></article><article class="step"><h3>Desktop ≠ Android</h3><p>Android has separate microphone, overlay and control permissions. Windows pause controls and desktop named actions are not a cross-platform guarantee.</p><p><a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/android/app/src/main/AndroidManifest.xml">Android manifest</a> · <a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/backend/mod.rs">desktop dispatch</a></p></article></div></section>
+<section class="section"><div class="k">03 / Follow one local action</div><h2>A narrow name, a real process.</h2><div class="flow"><span>Exact named request</span><span>→ Configured argument vector</span><span>→ Local process</span><span>→ Capture banner</span><span>→ Shared scene</span></div><p>Unknown action names fail. Environment trimming and process cleanup reduce accidental exposure, but do not revoke file/network permissions. Output sanitization makes text displayable, not confidential. An action that prints a private value can place it back in the streamed view. <a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/actions.rs">Inspect the execution and result path.</a></p><details><summary>Edge case: the process stops after changing a file</summary><p>The time limit can terminate work but cannot restore the old file. Treat cancellation and reversibility as separate requirements. Do not allow consequential helpers merely because they have short timeouts.</p></details></section>
+<section class="section"><div class="k">04 / Evidence, not platform promises</div><h2>What was actually checked?</h2><table><caption>Public source and metadata checked 2026-12-24; no upstream execution.</caption><thead><tr><th>Evidence</th><th>Observed</th><th>Limit</th></tr></thead><tbody><tr><td><a href="https://github.com/colonelpanic8/freefall/commit/b563e18b30a199458174d0371915405364e265ef">Pinned main</a></td><td>b563e18b30a1…</td><td>Targeted static review, not exhaustive audit.</td></tr><tr><td><a href="https://github.com/colonelpanic8/freefall/releases/tag/v0.18.1">Release v0.18.1</a></td><td>2026-12-23; tag 9c2327087f7b…</td><td>Different from reviewed main. No binary downloaded.</td></tr><tr><td><a href="https://github.com/colonelpanic8/freefall/actions/runs/51496445983">Exact-SHA CI</a></td><td>Linux + Windows successful</td><td>Android skipped. No live service/device proof.</td></tr><tr><td><a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/src/update.rs">Updater</a></td><td>Manifest-digest checks; AppImage replacement</td><td>No rollback test; replacement function keeps no old-version backup.</td></tr><tr><td><a href="https://github.com/colonelpanic8/freefall/blob/b563e18b30a199458174d0371915405364e265ef/README.md">Cloud/access claims</a></td><td>Publisher describes a fixed unofficial backend</td><td>Not independently verified OpenAI product or plan availability.</td></tr></tbody></table></section>
+<section class="section limits"><div class="k">05 / Bounded verdict</div><h2>Study first. Supervise later.</h2><p><strong>Interesting, not an unattended deployment recommendation.</strong> Start with a source/configuration audit: identify capture/audio routes, list action programs, and locate the actual stop control for your platform. The publisher's offline overlay demo is a possible later UI check only if separately authorized; it was not run here.</p><p>Expected audit result: a concrete list of permissions, egress paths and irreversible effects—not a generic “safe” label. A real cloud session is not a local-only experiment, even with a synthetic desktop.</p><p>No upstream install/tests, account/provider access, device/mic/screen use, media downloads, protocol reconstruction or cryptographic analysis. Provider retention and live compatibility remain unverified.</p><a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/freefall-colonelpanic8.md">Read the full evidence review →</a></section>
+</main>
+<footer>Original explanatory illustration · Source: <a href="https://github.com/colonelpanic8/freefall">colonelpanic8/freefall</a>, Ivan Malison, MIT. No upstream media reproduced.</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
