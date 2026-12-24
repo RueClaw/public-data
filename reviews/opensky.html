@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opensky: permission versus freshness · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section{padding:48px 0}.hero{padding:54px 0 24px}.lab{border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--panel)}.trace{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.node{border:1px solid var(--line);padding:18px;border-radius:10px;background:var(--raised)}.node b{display:block;color:var(--accent);font-size:26px}.screen{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}.window{border:2px solid var(--green);border-radius:12px;padding:22px;min-height:155px}.window.other{border-color:var(--line)}.focus-label{color:var(--green);font-weight:750}.halt,.stopped{display:none}.lab:has(#focus-change[open]) .window.draft{border-color:var(--line)}.lab:has(#focus-change[open]) .window.other{border-color:var(--red)}.lab:has(#focus-change[open]) .normal{display:none}.lab:has(#focus-change[open]) .halt{display:block;color:var(--red)}.lab:has(#stop-case[open]) .normal,.lab:has(#stop-case[open]) .halt{display:none}.lab:has(#stop-case[open]) .stopped{display:block;color:var(--gold)}.outcome{border-left:5px solid var(--green);padding:18px;background:var(--bg);font-size:22px}.lab:has(details[open]) .outcome{border-color:var(--red)}#key-points{display:grid;grid-template-columns:1fr 1fr;gap:24px}.step{padding:22px;background:var(--panel);border-top:2px solid var(--accent)}.step p{margin-top:10px}.small{font-size:14px;color:var(--muted)}@media(max-width:700px){.trace{grid-template-columns:1fr 1fr}.screen,#key-points{grid-template-columns:1fr}.lab{padding:16px}section{padding:30px 0}.node{padding:12px}}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Desktop agents</span><span class="offline-theme"></span></header>
+<main>
+<section class="hero"><span class="tag">⚠ Interesting / supervised use</span><h1>An Allow button<br>is not a fresh target.</h1><p class="lead">Opensky can hear a command, inspect the screen and act. The important boundary is between permission and the keystroke.</p><p class="small">Static review · 24 December 2026 · main 1740d9ebdb0a · release observed v0.9.14</p></section><section class="lab" aria-label="Illustrative action binding"><p class="k">Try the failure / no desktop access</p><h2>Approve the draft.<br>Then move the focus.</h2><p>This original model illustrates the source’s keyboard-target check. It does not run Opensky or simulate measured timing.</p><details id="focus-change"><summary>Change focus after approval</summary><p>The other window gets the keyboard while the dialog closes. Permission still belongs to the original proposal.</p></details><details id="stop-case"><summary>Press Stop before dispatch</summary><p>Cancellation invalidates pending work even after approval. It cannot undo earlier input.</p></details><div class="screen"><div class="window draft"><span class="k">Window A / draft</span><h3>Sample note</h3><p>Proposed input: “hello”</p><p class="normal focus-label">Keyboard target: A</p><p class="halt">Old target: A</p></div><div class="window other"><span class="k">Window B / unrelated</span><h3>Another document</h3><p class="normal">Not the approved target</p><p class="halt">Keyboard target: B</p></div></div><div class="trace"><div class="node"><b>01</b>Capture A<br>Bind target</div><div class="node"><b>02</b>Approve<br>Exact text</div><div class="node"><b>03</b>Recheck<br><span class="normal">A = A</span><span class="halt">A ≠ B</span><span class="stopped">Epoch ended</span></div><div class="node"><b>04</b><span class="normal">Eligible input</span><span class="halt">Pause</span><span class="stopped">Cancel</span></div></div><div class="outcome"><p class="normal">Same target → the step may proceed after the remaining guards.</p><p class="halt">Changed focus → no transfer of approval to window B.</p><p class="stopped">Stopped request → no pending dispatch. Earlier input stays done.</p></div><p class="small">OS focus can change after the final check. This is a defense, not desktop isolation. <a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/main.js#L2675">Executor evidence</a> · <a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/input-guard.js">Input checks</a></p></section><section id="key-points"><article class="step"><h3>Selective by default</h3><p>“Only when it matters” is not all-action approval. Exact local navigation has a separate fast path; sensitive spoken steps re-enter review.</p><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/providers.js">Approval modes</a></article><article class="step"><h3>Local speech ≠ private screen</h3><p>Cloud vision still receives images. Live sharing can continue through silence; update checks are a separate network path.</p><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/SECURITY.md">Data-flow disclosure</a></article><article class="step"><h3>Guidance is not dry-run</h3><p>Pointing is useful, but the specific Look again follow-up establishes the inspected read-only action boundary.</p><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/main.js#L3910">Read-only follow-up</a></article><article class="step"><h3>Platforms differ</h3><p>X11, GNOME portal and Hyprland have different focus/capture limits. niri/Sway is restricted local mode.</p><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/docs/linux.md">Linux scope</a></article></section><section><p class="k">Evidence, not certification</p><h2>What supports the verdict?</h2><table><caption>Source inspection versus claims not reproduced</caption><thead><tr><th>Boundary</th><th>Evidence</th><th>Limit</th></tr></thead><tbody><tr><td>Approval + freshness</td><td><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/controls/guard.js">Guard</a> and executor</td><td>Static inspection; OS races remain</td></tr><tr><td>Credentials + IPC</td><td><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/providers.js">safeStorage checks</a>; <a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/preload.js">finite bridge</a></td><td>No exhaustive IPC audit or credential access</td></tr><tr><td>Updates</td><td><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/app/updates.js">Notice, scheduling and recovery link</a></td><td>Opt-out downloads; no tested rollback</td></tr><tr><td>Tests</td><td><a href="https://github.com/saadkamal/opensky/blob/1740d9ebdb0a1999cabd8ae53bee2277654dc150/docs/desktop-benchmarks.md">Final-state fixture assertions</a></td><td>Hidden Chromium fixtures are not OS input tests</td></tr><tr><td>Release v0.9.14</td><td><a href="https://github.com/saadkamal/opensky/releases/tag/v0.9.14">Release notes</a></td><td>Known typed-target and X11 text failures; release differs from reviewed main</td></tr></tbody></table><details><summary>Where does the recommendation change?</summary><p>Use deterministic local shortcuts when sufficient. Choose supervised visual AI only when interpretation is needed. Avoid unattended payments, terminal commands and sensitive accounts. “Never ask” and cloud live sharing change the risk substantially.</p></details></section><section><p class="k">Bounded first experiment</p><h2>A disposable note,<br>not a real account.</h2><p>In a separately authorized trial, choose typed input and every-action approval. Change focus during review and verify the new document stays untouched. Test Stop separately. Expected pause is an acceptance criterion, not a result measured here.</p><p>No upstream software was run, no microphone or screen was accessed, and no provider was called.</p><a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/opensky.md">Read the full review</a></section>
+</main>
+<footer>Independent review · <a href="https://github.com/saadkamal/opensky">Saad Kamal and Opensky contributors</a> · MIT source · Original explanatory model</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>

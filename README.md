@@ -50,6 +50,7 @@ Core concepts and general topics explained from first principles, not tied to on
 
 | File | Topic | Description |
 |------|-------|-------------|
+| [opensky.md](reviews/opensky.md) [page](reviews/opensky.html) | [saadkamal/opensky](https://github.com/saadkamal/opensky) | MIT | ⚠️ Interesting | Voice/text desktop control with local approval and target checks; supervised use only. |
 | [token-bucket.md](explainers/token-bucket.md) [page](explainers/token-bucket.html) | Algorithms | Token bucket rate limiting: how capacity sets the burst, refill sets the long-run rate, and what happens when the bucket is empty or full. |
 
 ---
