@@ -50,7 +50,6 @@ Core concepts and general topics explained from first principles, not tied to on
 
 | File | Topic | Description |
 |------|-------|-------------|
-| [opensky.md](reviews/opensky.md) [page](reviews/opensky.html) | [saadkamal/opensky](https://github.com/saadkamal/opensky) | MIT | ⚠️ Interesting | Voice/text desktop control with local approval and target checks; supervised use only. |
 | [token-bucket.md](explainers/token-bucket.md) [page](explainers/token-bucket.html) | Algorithms | Token bucket rate limiting: how capacity sets the burst, refill sets the long-run rate, and what happens when the bucket is empty or full. |
 
 ---
@@ -64,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [opensky.md](reviews/opensky.md) [page](reviews/opensky.html) | [saadkamal/opensky](https://github.com/saadkamal/opensky) | MIT | ⚠️ Interesting | Voice/text desktop control with local approval and target checks; supervised use only. |
 | [opendive.md](reviews/opendive.md) [page](reviews/opendive.html) | [elreco/opendive](https://github.com/elreco/opendive) | MIT | ⚠️ Interesting | Supervised desktop agent with local approval, bounded native batches and explicit unconfirmed outcomes |
 | [omadive.md](reviews/omadive.md) [page](reviews/omadive.html) | [webmatze/omadive](https://github.com/webmatze/omadive) | MIT | ⚠️ Interesting | Native Hyprland automation with shared action gates; dry-run and read scope still allow observation. |
 | [salamander-grand-piano.md](reviews/salamander-grand-piano.md) [page](reviews/salamander-grand-piano.html) | [sfzinstruments/SalamanderGrandPiano](https://github.com/sfzinstruments/SalamanderGrandPiano) | CC BY 3.0; provenance caveat | ⚠️ Interesting | 88-key sampled piano remap; complete static sample paths, ARIA-targeted controls and player compatibility limits. |
