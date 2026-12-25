@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [backplane.md](reviews/backplane.md) [page](reviews/backplane.html) | [BackplaneWorks/Backplane](https://github.com/BackplaneWorks/Backplane) | MIT core; separate CAD licenses | ⚠️ Interesting | Supervised CAD agents: shared KiCad files, recovery limits and stale but payable fabrication quotes. |
 | [clevernet.md](reviews/clevernet.md) [page](reviews/clevernet.html) | [cleverlang/clevernet](https://github.com/cleverlang/clevernet) | Apache-2.0 WITH LLVM-exception | 📚 Study | CleverLang HTTP server and proxy: startup file snapshots, two-process bindings and workload-dependent benchmarks. |
 | [opensky.md](reviews/opensky.md) [page](reviews/opensky.html) | [saadkamal/opensky](https://github.com/saadkamal/opensky) | MIT | ⚠️ Interesting | Voice/text desktop control with local approval and target checks; supervised use only. |
 | [opendive.md](reviews/opendive.md) [page](reviews/opendive.html) | [elreco/opendive](https://github.com/elreco/opendive) | MIT | ⚠️ Interesting | Supervised desktop agent with local approval, bounded native batches and explicit unconfirmed outcomes |
