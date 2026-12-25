@@ -635,6 +635,7 @@ Repository tracking:
 | [supertonic.md](reviews/supertonic.md) | [supertone-inc/supertonic](https://github.com/supertone-inc/supertonic) | MIT code / OpenRAIL-M model | ✅ Deploy candidate | On-device multilingual TTS reference kit with ONNX Runtime examples across Python, browser/WebGPU, Node, Rust, Swift, Go, Java, C++, C#, Flutter, and iOS |
 | [cloakbrowser.md](reviews/cloakbrowser.md) | [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser) | MIT wrapper / proprietary binary | ⚠️ Interesting | Security-sensitive Playwright/Puppeteer wrapper around a patched Chromium binary, with strong wrapper tests, binary provenance docs, and anti-detection risk |
 | [html-anything.md](reviews/html-anything.md) | [nexu-io/html-anything](https://github.com/nexu-io/html-anything) | Apache-2.0 | ⚠️ Interesting | Local-first agentic HTML editor that drives coding-agent CLIs through skill templates, streaming preview, and platform-specific exports |
+| [ai-legal-claude.md](reviews/ai-legal-claude.md) [page](reviews/ai-legal-claude.html) | [zubair-trabzada/ai-legal-claude](https://github.com/zubair-trabzada/ai-legal-claude) | No license file | 3/5 | Five-agent contract review and PDF reporting with limited evidence of accuracy. |
 
 ---
 
