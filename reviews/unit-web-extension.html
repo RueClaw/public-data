@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit Web Extension · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:clamp(38px,5vw,72px)}
+figure{margin:22px 0 36px}
+.panel,.choices,.points{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.choices details{border:1px solid var(--rule);border-radius:9px;background:var(--panel)}
+.choices [open]{border-color:var(--accent);background:var(--wash)}
+summary{padding:12px}
+.panel{padding:24px 14px;background:radial-gradient(var(--rule) 1px,transparent 1px) 0 0/15px 15px,var(--panel);margin:10px 0;border-radius:12px;align-items:center}
+.node{border:2px solid var(--rule);border-radius:14px;background:var(--bg);padding:16px}
+.node b,.tray b{display:block;font:700 18px/1.6 var(--mono)}
+.tray{display:grid;gap:10px}
+.tray div{padding:10px;background:var(--raised);border:2px solid var(--rule);border-radius:8px}
+.panel .saved,.node:last-child{border-color:var(--green)}
+.panel .saved b,.result{color:var(--green)}
+.readout{padding:14px;background:var(--wash);border-left:4px solid var(--accent)}
+.alt,.race{display:none}
+figure:has(.switch[open]) .base,figure:has(.switch[open]) .same,figure:has(.write[open]) .base{display:none}
+figure:has(.switch[open]) .alt,figure:has(.write[open]) .race{display:inline}
+figure:has(.switch[open]) .saved{border-color:var(--rule)}
+figure:has(.switch[open]) .saved b{color:var(--text)}
+figure:has(.switch[open]) .empty{border-color:var(--gold)}
+figure:has(.switch[open]) .empty b,figure:has(.switch[open]) .result{color:var(--gold)}
+.step{border-top:2px solid var(--accent);padding:14px 6px}
+h3{margin-bottom:10px}
+@media(max-width:740px){.points,.panel{grid-template-columns:1fr}.tray{grid-template-columns:1fr 1fr}.choices{gap:5px}summary{font-size:14px;padding:8px 4px}.panel{padding:10px}.node{padding:8px}.tray b,.node b{font-size:15px}.panel{font-size:15px}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Browser automation</span><span class="offline-theme"></span></header>
+<main>
+
+<h1>Unit · Which graph wakes up?</h1>
+<p><strong>Study the editor before adopting the extension.</strong> A graph saved on one page can start on another without reopening the popup. The address determines which bundle loads.</p>
+<figure>
+<p>Start with a title counter saved at <b>shop.example/cart</b>. Choose the next visit.</p>
+<div class="choices">
+<details name="visit" open><summary>New path</summary></details>
+<details name="visit" class="switch"><summary>New host</summary></details>
+<details name="visit" class="write"><summary>Later save</summary></details>
+</div>
+<div class="panel">
+<div class="node"><span class="k">01 / Idle document</span><b>https://<span class="same">shop</span><span class="alt">help</span>.example</b>/orders → START</div>
+<div class="tray">
+<div class="saved"><span class="k">02 / shop key</span><b><span class="base">Title → Count</span><span class="alt">Title → Count</span><span class="race">Title → Uppercase</span></b></div>
+<div class="empty"><span class="k">02 / help key</span><b>No saved graph</b></div>
+</div>
+<div class="node"><span class="k">03 / Content script</span><b class="result"><span class="base">“Orders” → 6</span><span class="race">“Orders” → ORDERS</span><span class="alt">Empty bundle {}</span></b><span class="same">Rebuild → play</span><span class="alt">Fallback → try to build</span></div>
+</div>
+<div class="readout"><strong>Popup closed · </strong><span class="base">The path changed, but the lookup key did not. The example counter still runs.</span><span class="alt">The host changed. The worker returns an empty object, not the shop graph. First-run behavior depends on Unit.</span><span class="race">Another shop tab saved a different graph last. The next load gets that replacement, not a merged graph. Already open tabs need not match.</span></div>
+<figcaption>Illustration, not a running extension. Assume HTTPS, matching site access, successful writes and a sample title of “Orders”. Close all choices to return to the new-path case. <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/src/background.ts#L49-L85">Lookup and save</a> · <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/src/content.ts">Playback</a></figcaption>
+</figure>
+<section id="key-points"><h2>Key points</h2><div class="points">
+<article class="step"><h3>The popup is a remote</h3><p>The <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/manifest.json">manifest</a> schedules automatic startup on eligible pages. Closing the <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/src/popup.ts">editor</a> isn’t a stop command.</p></article>
+<article class="step"><h3>Keys separate data</h3><p>The <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/src/background.ts#L49-L85">worker</a> uses one extension store. Changing paths or accounts on a site does not partition it. Keep secrets out of graphs.</p></article>
+<article class="step"><h3>Playback ≠ page code</h3><p>The <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/src/background.ts#L87-L132">page execution branch</a> needs Chrome’s separate user-script support. Review graph actions before trusting a bundle.</p></article>
+</div></section>
+<table><caption>What the source establishes · static review, 26 December 2026 UTC</caption>
+<thead><tr><th>Evidence</th><th>Decision limit</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/package.json">Chrome 114 build target</a></td><td><a href="https://developer.chrome.com/docs/extensions/reference/api/userScripts">execute() needs Chrome 135+</a> and user authorization. A build target is not an API guarantee.</td></tr>
+<tr><td><a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/manifest.json">Clipboard, downloads, network</a></td><td>Requested powers, not evidence of transfers. No runtime or dependency test.</td></tr>
+<tr><td><a href="https://developer.chrome.com/docs/extensions/reference/api/storage">Local storage</a></td><td>Uninstall clears this store. It cannot recall previously exported data.</td></tr>
+</tbody></table>
+<h3>Try a prediction</h3><p>Select Later save, then New host. Expect an empty lookup despite the edit: neither shop graph belongs to help. These are independent scenarios, not a test of concurrent writes.</p>
+
+</main>
+<footer><a href="https://github.com/io-unit/web-extension/tree/dbd36fa63a240292abddb08ce2a5ac94282ea063">io-unit/web-extension · dbd36fa</a> · <a href="https://github.com/io-unit/web-extension/blob/dbd36fa63a240292abddb08ce2a5ac94282ea063/LICENSE">MIT · UNIT IO, Inc</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
