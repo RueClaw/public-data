@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ActiveGraph GBrain Bridge · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+section{padding:44px 0;border-bottom:1px solid var(--rule)}
+.intro,.lab,#key-points{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+h1{font-size:clamp(42px,6vw,78px)}
+.lab{grid-template-columns:3fr 2fr;padding:clamp(14px,3vw,40px);background:var(--panel);border:1px solid var(--rule);border-radius:16px}
+svg{width:100%;display:block}
+path,circle,rect{stroke:var(--muted);stroke-width:3;fill:none}
+circle,rect{fill:var(--raised)}
+text{font:600 19px system-ui;fill:var(--text)}
+.fork path,.fork circle{stroke:var(--accent);stroke-width:5}
+.store rect,.store path{stroke:var(--green)}
+.store text,.fixed{fill:var(--green);color:var(--green)}
+.trace{padding:14px;background:var(--bg);font:600 15px/1.7 var(--mono);margin-top:18px}
+.change{color:var(--accent)}
+.yes,.no{display:none}
+.lab:has(.approve[open]) .yes,.lab:has(.reject[open]) .no{display:initial}
+.lab:has(details[open]) .pending{display:none}
+.lab:has(.reject[open]) .fork path,.lab:has(.reject[open]) .fork circle{stroke:var(--red)}
+#key-points{align-items:start}
+h3{margin-bottom:10px}
+.step{border-top:2px solid var(--accent);padding-top:14px}
+@media(max-width:760px){.intro,.lab,#key-points{grid-template-columns:1fr;gap:16px}section{padding:24px 0}h1{margin-bottom:0}text{font-size:21px}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Replay</span><span class="offline-theme"></span></header>
+<main>
+<section class="intro">
+<div><span class="k">ActiveGraph GBrain Bridge · 0.1.0</span>
+<h1>What does approval change?</h1></div>
+<p class="lead"><strong>Interesting proof of concept.</strong> Use the bridge to inspect how an agent reached a decision. Keep production writes out of scope. An approval can appear in the event history while the stored page stays exactly as it was.</p>
+</section>
+<figure class="lab">
+<div>
+<svg viewBox="0 0 460 300" role="img" aria-label="A read event feeds a parent timeline and a review fork. The durable page remains on Monday.">
+<text x="14" y="26">ActiveGraph · parent history</text>
+<path d="M24 63H430"/><circle cx="38" cy="63" r="9"/><circle cx="146" cy="63" r="9"/><circle cx="419" cy="63" r="9"/>
+<text x="12" y="100">Read</text><text x="298" y="100">Unchanged</text>
+<g class="fork"><path d="M146 72 Q146 148 207 148 H257"/><circle cx="257" cy="148" r="9"/>
+<text x="12" y="155">Review fork</text>
+<text class="pending" x="282" y="155">Proposed</text>
+<g class="yes"><path d="M266 148H413"/><circle cx="413" cy="148" r="9"/><text x="273" y="185">Dry run</text></g>
+<text class="no" x="282" y="155">Rejected</text></g>
+<g class="store"><rect x="10" y="211" width="440" height="78" rx="12"/>
+<path d="M32 237 Q60 216 88 237 Q60 258 32 237 V264 Q60 285 88 264 V237"/>
+<text x="110" y="244">GBrain · stored page</text><text x="110" y="271">Pickup on Monday</text></g>
+</svg>
+<figcaption>Illustrative trace. The fork shares the events up to the split. Only the lower branch records the proposed edit and your decision.</figcaption>
+</div>
+<div><span class="k">Fixture exercise / delivery notes</span>
+<h3>Move pickup to Tuesday?</h3>
+<p>The agent read Monday. A new message suggests Tuesday. Choose how to handle the proposal.</p>
+<details name="vote" class="approve"><summary>Approve and simulate the edit</summary><p>The fork records approval and a dry run. A reader fetching the durable page still sees Monday.</p></details>
+<details name="vote" class="reject"><summary>Reject the unconfirmed date</summary><p>The fork records the rejection. The proposed date never reaches the application step.</p></details>
+<div class="trace">Fork diff<br><span class="change"><span class="pending">+ proposal awaiting review</span><span class="yes">+ approval → Tuesday preview</span><span class="no">+ rejection → stop</span></span><br><span class="fixed">Stored page diff · none</span></div></div>
+</figure>
+<section id="key-points"><h2>Key points</h2>
+<div class="step"><h3>Replay explains the read</h3><p>Stable operation IDs connect requests to results. Recorded fixtures can replay a lookup without a live fallback, so a repeatable answer can still be stale.</p></div>
+<div class="step"><h3>Compare histories before acting</h3><p>The fork replays a prefix of the parent log. Inspect the structural diff to see which events the proposal adds without changing the parent history.</p></div>
+<div class="step"><h3>Check the destination separately</h3><p>Policy can constrain page prefixes and require a dry run. If a dispatcher takes approval as proof of a saved change, the team may arrive a day early. Verify the stored date before rescheduling.</p></div>
+</section>
+<section><span class="k">Evidence / 26d4252</span><h2>How far does the demo go?</h2>
+<table><caption>Evidence from the May 2026 review and its limits</caption>
+<thead><tr><th>Source</th><th>Observation</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/apprentice-labs/activegraph-gbrain-bridge/blob/26d42521ccbb80cf4389b9c5d0e3aea7927541ba/activegraph_gbrain/writeback.py">Writeback</a></td><td>Decisions emit events. Application uses a supplied client.</td><td>Dry run by default. Production mutation is unsupported.</td></tr>
+<tr><td><a href="https://github.com/apprentice-labs/activegraph-gbrain-bridge/blob/26d42521ccbb80cf4389b9c5d0e3aea7927541ba/activegraph_gbrain/forking.py">Forking</a></td><td>Parent and fork can be compared.</td><td>One replay path relies on a private ActiveGraph method. Retest after upgrades.</td></tr>
+<tr><td><a href="https://github.com/apprentice-labs/activegraph-gbrain-bridge/blob/26d42521ccbb80cf4389b9c5d0e3aea7927541ba/STATUS.md">Status</a></td><td>The original review recorded 146 passing tests.</td><td>GBrain 0.41.11.1 was still unverified. Fixture success cannot establish live compatibility.</td></tr>
+</tbody></table></section>
+<section><h2>Try a replay with one missing read</h2>
+<p>Use a disposable copy of a recorded fixture. Replay a known page lookup with fallback disabled, then remove its matching record and repeat. Expect the second lookup to lack a replayed answer. If it still returns the page, check for another matching record or a fallback before trusting the trace.</p>
+<p><a href="https://github.com/RueClaw/public-data/blob/main/reviews/activegraph-gbrain-bridge.md">Read the original review</a> · <a href="https://github.com/apprentice-labs/activegraph-gbrain-bridge">Upstream repository</a></p></section>
+
+</main>
+<footer>apprentice-labs / ActiveGraph GBrain Bridge · MIT · Reviewed 2026-05-27</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
