@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [esp32-gemini-live-transcription.md](reviews/esp32-gemini-live-transcription.md) [page](reviews/esp32-gemini-live-transcription.html) | [techiesms/ESP32-Gemini-Live-Transcription](https://github.com/techiesms/ESP32-Gemini-Live-Transcription) | No license specified | 📚 Study | ESP32-S3 cloud captions: provisional text, upload resumption and TLS verification. |
 | [jetpack-city.md](reviews/jetpack-city.md) [page](reviews/jetpack-city.html) | [dannomayernotabot/jetpack-city](https://github.com/dannomayernotabot/jetpack-city) | MIT code; separate data and assets | ⚠️ Interesting | Browser bike and jetpack rides through streamed city tiles: estimated roofs, service failures and search privacy. |
 | [backplane.md](reviews/backplane.md) [page](reviews/backplane.html) | [BackplaneWorks/Backplane](https://github.com/BackplaneWorks/Backplane) | MIT core; separate CAD licenses | ⚠️ Interesting | Supervised CAD agents: shared KiCad files, recovery limits and stale but payable fabrication quotes. |
 | [clevernet.md](reviews/clevernet.md) [page](reviews/clevernet.html) | [cleverlang/clevernet](https://github.com/cleverlang/clevernet) | Apache-2.0 WITH LLVM-exception | 📚 Study | CleverLang HTTP server and proxy: startup file snapshots, two-process bindings and workload-dependent benchmarks. |

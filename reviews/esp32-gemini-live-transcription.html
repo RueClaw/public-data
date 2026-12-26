@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Gemini Live Transcription · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+summary:focus-visible{outline-offset:-2px}
+main{padding:32px 0}
+h1{font-size:clamp(42px,6vw,82px)}
+h2{font-size:clamp(32px,4vw,48px);margin-top:42px}
+figure{margin:26px 0}
+.switches,.flags,.wire,.frames{display:flex;gap:12px}
+.switches details{flex:1;border:1px solid var(--rule);padding:0 16px;border-radius:10px;background:var(--panel)}
+.switches details[open]{border-color:var(--accent)}
+.switches p{font-size:15px}
+.bench{background:var(--panel);margin-top:12px;border:1px solid var(--rule);padding:clamp(12px,3vw,32px);border-radius:14px;font-family:var(--mono)}
+.flags,.wire{justify-content:space-between;align-items:center}
+.flags{font-size:14px;color:var(--muted)}
+b,.meter{color:var(--green)}
+.wire{margin:22px 0;font-weight:bold}
+small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+.frames{flex:1;gap:5px;align-items:center;background:linear-gradient(var(--rule),var(--rule)) center/100% 2px no-repeat}
+.frames span{flex:1;background:var(--green);height:32px;border-radius:4px}
+.frames span:nth-child(3n){height:50px}
+.frames span:nth-child(2n){height:21px}
+.meter{text-align:center;font-weight:bold}
+.screen{background:var(--bg);padding:18px;margin-top:20px;border-left:4px solid var(--accent);font-size:clamp(20px,3vw,32px)}
+em{color:var(--gold)}
+.halt,.gap,.resume,figure:has(details[open]) .base,figure:has(.lost[open]) .online,figure:has(.stop[open]) .latched{display:none}
+figure:has(.lost[open]) .gap,figure:has(.stop[open]) .halt,figure:has(.back[open]) .resume{display:inline}
+.gap{color:var(--red)}
+.halt{color:var(--gold)}
+figure:has(.lost[open]) .frames span,figure:has(.stop[open]) .frames span{background:var(--rule);height:5px}
+figure:has(.back[open]) .frames span:nth-child(-n+3){background:var(--rule);height:5px}
+.step{padding:12px 0;border-bottom:1px solid var(--rule);max-width:84ch}
+@media(max-width:700px){.switches{display:block}.switches details{margin-bottom:5px}summary{padding:10px 0}.flags,.wire small{font-size:12px}.wire,.meter{font-size:14px}.frames{gap:2px}.wire{gap:6px}.screen{padding:10px}main{padding-top:16px}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Embedded audio</span><span class="offline-theme"></span></header>
+<main>
+<p class="k">ESP32-S3 / Gemini Live Transcription</p>
+<h1>Who turns the mic back on?</h1>
+<p class="lead"><strong>Study the caption display, not the consent model.</strong> Lose Wi-Fi while streaming and the sketch remembers the last button press. A new connection can restart uploads.</p>
+<figure>
+<div class="switches">
+<details name="path" class="stop"><summary>Press BOOT to stop</summary><p>Send an end marker if ready. Stop sending samples now; the status message can wait.</p></details>
+<details name="path" class="lost"><summary>Lose the socket</summary><p>The partial line breaks. Readiness clears, but the listening flag stays set.</p></details>
+<details name="path" class="back"><summary>Reconnect after loss</summary><p>The next setup acknowledgement opens the audio gate again. No second press.</p></details>
+</div>
+<div class="bench">
+<div class="flags"><span>BOOT latch <b class="latched">ON</b><b class="halt">OFF</b></span><span>Gemini ready <b class="online">YES</b><b class="gap">NO</b></span></div>
+<div class="wire"><div>INMP441<small>16 kHz</small></div>
+<div class="frames" aria-label="Illustrative audio packet train"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div>Gemini<small>Live API</small></div></div>
+<div class="meter"><span class="base">Sending · 3,200 PCM bytes per full frame</span><span class="halt">Upload off · end marker requested</span><span class="gap">No upload · still armed</span><span class="resume">Upload resumes · new session</span></div>
+<div class="screen"><div class="k">Serial view / invented words</div>
+<span class="base">Meet at <em>four…</em></span><span class="halt">Meet at five.<small>Possible final correction → mic OFF</small></span><span class="gap">Meet at four…<small>Disconnected → no final confirmed</small></span><span class="resume">Meet at four…<small>New line → missing audio not replayed</small><em>by the gate…</em></span></div>
+</div>
+<figcaption>Start from an active stream. Choose a branch above; close it to reset. Each block represents 100 ms of audio, not measured network timing. The two flags control uploads, not microphone power. <a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L183-L223">Event handlers</a> · <a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L268-L274">Loop gate</a></figcaption>
+</figure>
+<section id="key-points"><h2>Key points</h2>
+<p class="step"><strong>Silence is ambiguous.</strong> The <a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L205-L223">stop handler</a> leaves I²S initialized. Show local capture, upload and pending text separately.</p>
+<p class="step"><strong>A newline is not proof.</strong> Both a <a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L168-L199">final result and a disconnect</a> can end the visible line. Keep preview text out of command handlers.</p>
+<p class="step"><strong>One loop does all the work.</strong> A <a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L135-L149">full buffer read and send</a> can delay the next button poll. Check read counts and make dropped frames visible.</p>
+<p class="step"><strong>WSS alone is insufficient.</strong> The <a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L261-L265">connection</a> supplies no trust anchor. The named <a href="https://github.com/Links2004/arduinoWebSockets/blob/2.7.2/src/WebSocketsClient.cpp#L264-L301">ESP32 library path</a> skips peer verification. Require validated TLS before sending speech.</p></section>
+<h2>What counts as finished?</h2>
+<table><caption>How to interpret the sketch’s output against Google’s Live contract</caption><thead><tr><th>Signal</th><th>Meaning</th><th>Reader action</th></tr></thead><tbody>
+<tr><td><a href="https://aistudio.google.com/docs/live-api/live-transcribe#interim-transcriptions">Interim</a></td><td>Speculative words</td><td>Replace the preview.</td></tr>
+<tr><td><a href="https://aistudio.google.com/docs/live-api/live-transcribe">Final</a></td><td>Verbatim segment or Smart session snapshot</td><td>Append the former, replace the latter. Neither grants permission.</td></tr>
+<tr><td><a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/blob/6e134cf40cb4cb76b11b57a03547b414116de93c/Code/Code.ino#L268-L274">1.5 s elapsed</a></td><td>Local display timeout</td><td>Mark unresolved speech incomplete; isolate late events.</td></tr>
+<tr><td><a href="https://aistudio.google.com/docs/models/gemini-3.5-transcribe#feature-support-and-limitations">10 minutes</a></td><td>3.5 Live session limit</td><td>Plan a new session, not seamless replay.</td></tr></tbody></table>
+<h2>Try one interruption</h2>
+<p>Choose “Lose the socket,” then “Reconnect after loss.” Watch the ready flag, not the latch. The blocks return but the missing words do not. Compare with BOOT stop. This is a static control-flow model, not a device test or a prediction of recognition accuracy.</p>
+
+</main>
+<footer><a href="https://github.com/techiesms/ESP32-Gemini-Live-Transcription/tree/6e134cf40cb4cb76b11b57a03547b414116de93c">techiesms · 6e134cf</a> Study · No license specified · Static review · 2026-12-26 UTC</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
