@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [bloodshot.md](reviews/bloodshot.md) [page](reviews/bloodshot.html) | [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) | MIT + third-party notices | ⚠️ Interesting | Why a seekable film still needs liquid checkpoints, backend checks and decoded cut tests. |
 | [pixrenderer.md](reviews/pixrenderer.md) [page](reviews/pixrenderer.html) | [Enderfga/PixRenderer](https://github.com/Enderfga/PixRenderer) | Apache-2.0 code and weights | ⚠️ Interesting | How block capture, bounded context and a learned pixel decoder affect latency and silhouette fidelity. |
 | [pi-blood.md](reviews/pi-blood.md) [page](reviews/pi-blood.html) | [arhen/pi-blood](https://github.com/arhen/pi-blood) | MIT | ⚠️ Interesting | Native Pi for Apple Silicon: terminal startup measurements, tool approvals and when delegated edits share a checkout. |
 | [hyper-realistic-3d-game-engine.md](reviews/hyper-realistic-3d-game-engine.md) [page](reviews/hyper-realistic-3d-game-engine.html) | [palych65/hyper-realistic-3d-game-engine](https://github.com/palych65/hyper-realistic-3d-game-engine) | MIT code; CC BY 4.0 film.pack | 📚 Study | Why a transparent beacon disappears from WebGPU reflections and what adaptive 1080p measures. |
