@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [assetcraft.md](reviews/assetcraft.md) [page](reviews/assetcraft.html) | [exalynt/assetcraft](https://github.com/exalynt/assetcraft) | MIT code; separate model and effect terms | ⚠️ Interesting | Game asset drafts, export checks and why a retimed sprite can reach the game without a new sheet. |
 | [horizonkv.md](reviews/horizonkv.md) [page](reviews/horizonkv.html) | [ashhart/HKV](https://github.com/ashhart/HKV) | MIT | ⚠️ Interesting | NVMe attention history for MLX: active memory versus total cost, stale retrieval and warm session replay. |
 | [microgpt-blood.md](reviews/microgpt-blood.md) [page](reviews/microgpt-blood.html) | [vixhal-baraiya/microgpt-blood](https://github.com/vixhal-baraiya/microgpt-blood) | MIT code; verify data rights | 📚 Study | Trace manual gradients, the 16-byte stop boundary and what the SIMD decoder actually times. |
 | [vein.md](reviews/vein.md) [page](reviews/vein.html) | [AidenGeunGeun/Vein](https://github.com/AidenGeunGeun/Vein) | MIT code; Apache-2.0 model | ⚠️ Interesting | Local Mac transcription: when the speed lead reverses and what survives cancellation. |
