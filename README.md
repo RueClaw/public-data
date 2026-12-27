@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [horizonkv.md](reviews/horizonkv.md) [page](reviews/horizonkv.html) | [ashhart/HKV](https://github.com/ashhart/HKV) | MIT | ⚠️ Interesting | NVMe attention history for MLX: active memory versus total cost, stale retrieval and warm session replay. |
 | [microgpt-blood.md](reviews/microgpt-blood.md) [page](reviews/microgpt-blood.html) | [vixhal-baraiya/microgpt-blood](https://github.com/vixhal-baraiya/microgpt-blood) | MIT code; verify data rights | 📚 Study | Trace manual gradients, the 16-byte stop boundary and what the SIMD decoder actually times. |
 | [vein.md](reviews/vein.md) [page](reviews/vein.html) | [AidenGeunGeun/Vein](https://github.com/AidenGeunGeun/Vein) | MIT code; Apache-2.0 model | ⚠️ Interesting | Local Mac transcription: when the speed lead reverses and what survives cancellation. |
 | [jaywalk.md](reviews/jaywalk.md) [page](reviews/jaywalk.html) | [nuwandavek/jaywalk](https://github.com/nuwandavek/jaywalk) | MIT own code; separate city rights | ⚠️ Interesting | Driving-agent timing, privileged sensors and contacts a passing score can miss. |
