@@ -1,272 +1,140 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OmarchyTV — Review</title>
-<meta name="description" content="Omarchy-style Android TV launcher with paired desktop control, MCP and an AI CLI bridge.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmarchyTV · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+h1{font-size:clamp(38px,6vw,78px)}.lead{max-width:74ch}
+.console{display:grid;grid-template-columns:1fr 2.3fr;gap:4%;align-items:center;margin:28px 0 12px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details{border:1px solid var(--rule);background:var(--panel);border-radius:14px}
+summary{text-align:center;font-size:15px;list-style:none;padding:14px 4px}
+details[open],.console:not(:has(details[open])) details:first-child{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.tv{border:9px solid var(--raised);outline:2px solid var(--rule);border-radius:12px;background:var(--panel);position:relative;margin-bottom:24px;box-shadow:0 14px 32px var(--shadow)}
+.tv:after{position:absolute;content:"";width:40%;height:20px;bottom:-29px;left:30%;background:var(--rule);clip-path:polygon(39% 0,61% 0,64% 74%,100% 75%,100% 100%,0 100%,0 75%,36% 74%)}
+.view{display:none;padding:5%;gap:18px;align-content:center;min-height:322px}
+.view strong{font-size:clamp(23px,3.2vw,47px);line-height:1.08;letter-spacing:-.04em}
+.rail{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rail span{border-radius:6px;padding:16px 2px;text-align:center;background:var(--raised);color:var(--muted);font-weight:650}
+.rail span:last-child{color:var(--green);outline:1px solid currentColor}
+.v3{background:linear-gradient(125deg,var(--wash),var(--raised))}
+.v1 .rail span,.v3 .rail span:nth-child(2),.v5 .rail span:last-child{color:var(--gold)}
+.view p{font-size:16px}.console:not(:has(details[open])) .v0{display:grid}
+section{margin:48px 0}.step{padding:15px 0;border-top:1px solid var(--rule);max-width:none}
+@media(max-width:850px){.console{grid-template-columns:1fr;gap:16px}.keys{grid-template-columns:repeat(3,1fr)}summary{font-size:13px}.view{min-height:285px;gap:14px}.rail span{font-size:13px}.view p{font-size:15px}.row{gap:6px}.tag{font-size:10px}}
+.console:has(.s0[open]) .v0{display:grid}
+.console:has(.s1[open]) .v1{display:grid}
+.console:has(.s2[open]) .v2{display:grid}
+.console:has(.s3[open]) .v3{display:grid}
+.console:has(.s4[open]) .v4{display:grid}
+.console:has(.s5[open]) .v5{display:grid}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / omarchytv</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / TV launchers</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">piermark/omarchytv · reviewed 2026-10-26</div>
-    <h1>OmarchyTV</h1>
-    <p class="one-liner">Omarchy-style Android TV launcher with paired desktop control, MCP and an AI CLI bridge.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">MIT; bundled font and media exceptions</span>
-      <span class="chip">Java / Android, Python, Gradle, Media3</span>
-      <span class="chip"><a href="https://github.com/piermark/omarchytv">piermark/omarchytv ↗</a></span>
-
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">105</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">8</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>What it does</h3><h4>Update Notes — 2026-10-26 (UTC)</h4><p>Previous review: 2026-10-25 at 19ef80351b91b3aef7b0e5b4cf9b3c44771d32c5. Current GitHub source: 9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc; GitLab HEAD: 08d8524e910e7242ff9c7e3b1febad8bd7991ff2.</p><ul><li><strong>Same project, synchronized repositories, not a replacement inferred from names.</strong> README explicitly links both as official synchronized repositories; THIRD-PARTY.md attributes both to Marco Porro. The prior reviewed commit is an ancestor of GitHub HEAD. Both independently fetched heads have identical Git tree 5a474bbc7d0099dd5ac2cb8abb4ce8d871c19d32; GitHub HEAD merges GitLab history. Reuse this review rather than create a duplicate.</li><li><strong>Material source changes, unchanged version label:</strong> 28 files changed since the prior revision. PC pairing retries HTTP 429 once after a bounded 1–5 second Retry-After delay, with a new mock regression test. Android adds LAN HTTP web apps, configured clock locale, and Philips/TP Vision Live TV plus HDMI/tuner fallbacks. webOS adds Chrome-38-era polyfills, layout/remote-key compatibility and a fallback screensaver. These are source changes, not verified new release binaries.</li><li><strong>Security boundary changed:</strong> Android now permits cleartext app-wide and relies on application guards. MCP bearer authentication, nonce-cache saturation behavior and conditional watchdog recovery remain unchanged. The API 24/26 documentation discrepancy remains unresolved.</li><li><strong>Verdict unchanged: ⚠️ Interesting.</strong> Useful spare-device experimentation; not a production-hardened or universally recoverable TV replacement.</li></ul><p>Five TV workspaces, theme and wallpaper control, app shelves, casting and a dedicated screensaver process are implemented in the Android launcher. The PC plugin adds telemetry and assistant bridging; a separate phone companion handles installation and control.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Trust boundary</h3><p>The source distinguishes signed requests and sealed events; do not equate all LAN traffic with encrypted transport. In LinkServer.authenticate, the MCP Bearer branch accepts a paired token before timestamp/nonce checks used by OTV1. A captured bearer is therefore reusable while valid; use a trusted isolated LAN, not public exposure. The nonce map also stops recording new entries at 20,000 until entries expire; this deserves saturation testing, not an unqualified replay-proof claim. AI bridge prompts reach the selected desktop CLI/provider; web apps retain cookies/storage. A signed-in CLI is not a guarantee of free or offline inference.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Verification</h3><p>JVM JUnit configuration, PC crypto/MCP/update tests and mobile ADB protocol tests are present. No tests, APK installation, signature verification or device recovery were run. The current tree has GitHub issue templates but no GitHub workflows or root GitLab CI configuration. The new pairing regression was inspected, not executed.</p></div></div>
-
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
-        <tr><td>Implementation</td><td>Java / Android, Python, Gradle, Media3</td></tr><tr><td>Source revision</td><td>9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <p>Five TV workspaces, theme and wallpaper control, app shelves, casting and a dedicated screensaver process are implemented in the Android launcher. The PC plugin adds telemetry and assistant bridging; a separate phone companion handles installation and control.</p><p>The watchdog records repeated crashes and tries to restore stock Home after three crashes in five minutes. It falls back to the system picker without the required local ADB setup; this is a conditional recovery mechanism, not guaranteed rollback. <code>Originale</code> hardcodes <code>com.google.android.tvlauncher</code>, requires authorized local network debugging, and does not verify the stock-home result after <code>toOriginal</code>; the picker itself can fail silently. This is not universal OEM recovery.</p><p>MCP is a bounded TV-control interface rather than a general TV shell. Its actual tool list includes tv_status, so README naming should not substitute for protocol discovery.</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>The native launcher separates main UI, web apps, screensaver and watchdog responsibilities. link/LinkServer.java implements a socket HTTP service, pairing, signed requests and MCP dispatch; LinkStore and LinkCrypto hold the pairing/authentication layer. Python PC tools wrap that service and authenticated desktop CLIs. This is an Android application and companion suite, not Linux or Hyprland installed on the TV.</p><h4>Security and privacy</h4><p>The source distinguishes signed requests and sealed events; do not equate all LAN traffic with encrypted transport. In LinkServer.authenticate, the MCP Bearer branch accepts a paired token before timestamp/nonce checks used by OTV1. A captured bearer is therefore reusable while valid; use a trusted isolated LAN, not public exposure. The nonce map also stops recording new entries at 20,000 until entries expire; this deserves saturation testing, not an unqualified replay-proof claim. AI bridge prompts reach the selected desktop CLI/provider; web apps retain cookies/storage. A signed-in CLI is not a guarantee of free or offline inference.</p><p>The LAN-web-app change sets <code>cleartextTrafficPermitted=&quot;true&quot;</code> in the base network-security configuration. <code>WebAppActivity.shouldInterceptRequest</code> rejects HTTP requests whose destination is not a literal private/link-local address; <code>CastViewActivity.fetch</code> also checks that gate and disables redirects for HTTP. This is application-level filtering, not Android enforcing a LAN-only policy. WebView redirect/subresource interception coverage needs device testing; do not treat the callback as a proven complete egress boundary. LAN HTTP remains unencrypted, including credentials entered into such apps.</p><h4>Verification and limits</h4><p>JVM JUnit configuration, PC crypto/MCP/update tests and mobile ADB protocol tests are present. No tests, APK installation, signature verification or device recovery were run. The current tree has GitHub issue templates but no GitHub workflows or root GitLab CI configuration. The new pairing regression was inspected, not executed.</p><p>Static review only; no source execution or deployment. Sampled assessment, not an exhaustive security audit. Dependency advisories and released binaries were not audited.</p><h4>Revision and maturity</h4><p>9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc</p><p>README still identifies 2.12.0-beta (versionCode 20), dated 2026-10-25. GitHub published the matching release on 2026-10-26; its tag resolves to <code>989e068d5134a3961ba7b8179ac2d8b2726c46c6</code>, not reviewed HEAD. Release metadata marks it non-prerelease despite the beta name. The webOS release remains 2.11.0-testing; its GitHub IPK asset is 1,024,436 bytes while the README row says 124 KB, another reason to inspect actual artifacts before installation. No release payload was downloaded or verified.</p><p>Anonymous GitHub API snapshot on 2026-10-26: created 2026-10-26, last push 2026-10-26, 105 stars, 8 forks, 2 open issues/PRs (combined API counter). This is the new GitHub hosting record, not the project creation date.</p><h4>Source evidence</h4><ul><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/README.md">README.md</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/LICENSE">LICENSE</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/THIRD-PARTY.md">THIRD-PARTY.md</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/build.gradle">launcher/app/build.gradle</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/java/com/omarchytv/home/link/LinkServer.java">launcher/app/src/main/java/com/omarchytv/home/link/LinkServer.java</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/java/com/omarchytv/home/Watchdog.java">launcher/app/src/main/java/com/omarchytv/home/Watchdog.java</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/pc-plugin/omarchy-tv/tests/test_mcp.py">pc-plugin/omarchy-tv/tests/test_mcp.py</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/java/com/omarchytv/home/Originale.java">launcher/app/src/main/java/com/omarchytv/home/Originale.java</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/java/com/omarchytv/home/WebAppActivity.java">launcher/app/src/main/java/com/omarchytv/home/WebAppActivity.java</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/java/com/omarchytv/home/CastViewActivity.java">launcher/app/src/main/java/com/omarchytv/home/CastViewActivity.java</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/res/xml/network_security_config.xml">launcher/app/src/main/res/xml/network_security_config.xml</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/launcher/app/src/main/java/com/omarchytv/home/MainActivity.java">launcher/app/src/main/java/com/omarchytv/home/MainActivity.java</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/pc-plugin/omarchy-link/lib/omarchy_link/client.py">pc-plugin/omarchy-link/lib/omarchy_link/client.py</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/pc-plugin/omarchy-link/tests/test_e2e.py">pc-plugin/omarchy-link/tests/test_e2e.py</a></li><li><a href="https://github.com/piermark/omarchytv/blob/9a18ce5fa188d9d1e88a6c4eee06658bbf6ed3dc/webos/app/compat.js">webos/app/compat.js</a></li><li><a href="https://api.github.com/repos/piermark/omarchytv/releases">Release metadata</a></li></ul>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
-        <tr><td>Tradeoffs</td><td>CleanYourTV is the simpler Android cleanup/launcher baseline; FLauncher is a narrower launcher alternative. An external HDMI computer avoids modifying the TV. Choose OmarchyTV specifically for its desktop-link aesthetic and integrations, not to root Tizen.</td></tr>
-      </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <p>The current Gradle source declares minSdk 26, contradicting the README download row claiming 24. Treat Android 8/API 26 as the source-build floor until the release APK is independently inspected. Android/Google TV is the main target; webOS is explicitly testing, and Tizen/VIDAA browser surfaces are not native launcher parity. Preserve stock Home and a known recovery route before experimenting.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>Interesting beta for a spare Android TV, not a turnkey privacy appliance. The launcher is real, but the new network and desktop-agent surfaces materially enlarge the trust boundary.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/piermark/omarchytv">piermark/omarchytv</a> · MIT; bundled font and media exceptions</span>
-    <span><a href="omarchytv.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+<h1>OmarchyTV: who says yes?</h1>
+<p class="lead">Interesting on a spare Android TV. Keep stock Home on the family set: an approved scene can run again without asking, and crash recovery depends on the TV.</p>
+<figure><div class="console"><div><p class="k">Choose a remote action</p><div class="keys">
+<details name="route" class="s0"><summary>New scene</summary></details>
+<details name="route" class="s1"><summary>Notify only</summary></details>
+<details name="route" class="s2"><summary>Save it</summary></details>
+<details name="route" class="s3"><summary>Run saved</summary></details>
+<details name="route" class="s4"><summary>VIDAA tile</summary></details>
+<details name="route" class="s5"><summary>Crash loop</summary></details>
+</div></div><div class="tv">
+<div class="view v0"><div class="row"><span class="k">Android · Control</span><span class="tag">Pending</span></div><strong>Run “Desk” once?</strong><div class="rail"><span>Review steps</span><span>Decline</span><span>Allow once</span></div><p>Theme → open Calendar. The TV asks before running new steps. A refusal ends the request.</p></div>
+<div class="view v1"><div class="row"><span class="k">Android · Notify</span><span class="tag">Scope denied</span></div><strong>Scene blocked</strong><div class="rail"><span>No prompt</span><span>No theme</span><span>No launch</span></div><p>The same scene needs control. A notification grant cannot run it, even if the scene was saved.</p></div>
+<div class="view v2"><div class="row"><span class="k">Android · Control</span><span class="tag">In config</span></div><strong>Keep “Desk”?</strong><div class="rail"><span>Owner says yes</span><span>Saved</span><span>Not run</span></div><p>Approving a save records the steps. It does not run them yet.</p></div>
+<div class="view v3"><div class="row"><span class="k">Android · Control</span><span class="tag">Partial result</span></div><strong>Desk · applied theme</strong><div class="rail"><span>Theme ✓</span><span>Calendar ×</span><span>No prompt</span></div><p>A named run uses prior consent. Suppose Calendar is missing: inspect each result and restore the old theme yourself.</p></div>
+<div class="view v4"><div class="row"><span class="k">VIDAA · Browser</span><span class="tag">Manual step</span></div><strong>Find Calendar on Home</strong><div class="rail"><span>Web tile</span><span>Exit browser</span><span>TV Home</span></div><p>A native-only tile tries to return to the vendor Home. It cannot launch the app for you.</p></div>
+<div class="view v5"><div class="row"><span class="k">Android · Watchdog</span><span class="tag">Verify Home</span></div><strong>Which Home opens?</strong><div class="rail"><span>3 in 5 min</span><span>Stock attempt</span><span>Or picker</span></div><p>Without the required local setup, recovery can fall back to a picker. Confirm stock Home works before removing anything.</p></div>
+</div></div>
+<figcaption>Illustration, not a live remote. Start with a theme change and a Calendar launch. Compare Save it with Run saved, then try a native tile on VIDAA or an Android crash loop. Close a selection to reset.</figcaption></figure>
+<section id="key-points"><h2>Key points</h2>
+<p class="step"><b>One approval can outlast the evening.</b> The <a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/launcher/app/src/main/java/com/omarchytv/home/link/AppApi.java#L895-L917">scene handler</a> distinguishes new steps from a stored name. Give a status display read access, not control.</p>
+<p class="step"><b>Home means different things.</b> Android registers a <a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/launcher/app/src/main/AndroidManifest.xml">Home activity</a>. The <a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/webos/app/app.js#L3702-L3725">shared web interface</a> relies on vendor launch APIs. A familiar tile does not guarantee the app opens.</p>
+<p class="step"><b>A picker is not a rollback.</b> The <a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/launcher/app/src/main/java/com/omarchytv/home/Originale.java">stock switch</a> targets a particular launcher. On another model, check Home after a restart before relying on it.</p>
+</section>
+<h2>What the source shows</h2>
+<table><caption>v2.26.0 · code paths, not device measurements</caption><thead><tr><th>Choice</th><th>Evidence</th><th>Decision</th></tr></thead><tbody>
+<tr><td>Android</td><td><a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/launcher/app/src/main/java/com/omarchytv/home/link/AppApi.java#L1025-L1058">Results per step</a></td><td>Check each action, even after “ran”.</td></tr>
+<tr><td>LG / Samsung</td><td><a href="https://github.com/piermark/omarchytv/releases/tag/v2.26.0">Testing IPK / unsigned WGT</a></td><td>Confirm model and packaging support first.</td></tr>
+<tr><td>VIDAA</td><td><a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/vidaa/vidaa-shim.js#L129-L162">Browser exit</a></td><td>Use vendor Home for native apps.</td></tr>
+<tr><td>Spare set</td><td><a href="https://github.com/piermark/omarchytv/blob/3130b805712991ee5e77d1d00407aff4e5712104/launcher/app/src/main/java/com/omarchytv/home/Watchdog.java">Crash threshold</a></td><td>Keep independent access to Home settings.</td></tr></tbody></table>
+<section><h3>Try the refusal first</h3><p>Choose Notify only above. Expect no approval dialog and no app launch. Compare Run saved: control lets the theme change even when the second step fails. This offline exercise cannot verify OEM recovery or performance.</p></section>
 </main>
-
+<footer><span>2026-12-27 UTC · Static review · MIT with separate asset terms</span><a href="https://github.com/piermark/omarchytv/tree/3130b805712991ee5e77d1d00407aff4e5712104">Marco Porro · piermark/omarchytv · 3130b80571</a></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
