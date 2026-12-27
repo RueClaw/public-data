@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Space Observatory · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:clamp(40px,6vw,78px)}
+.lead{max-width:74ch}
+.bench{display:grid;grid-template-columns:3fr 2fr;gap:24px;background:var(--panel);padding:clamp(14px,3vw,32px);margin:26px 0;border:1px solid var(--rule);border-radius:18px}
+svg{width:100%;background:var(--bg);border-radius:12px;display:block}
+path,line,polyline{stroke:var(--muted);stroke-width:2;fill:none}
+.arc{stroke:var(--blue);stroke-dasharray:6 5}
+.dot{fill:var(--blue)}
+text{font:18px var(--mono);fill:var(--text)}
+.trace{stroke:var(--gold);stroke-width:3}
+.lock{stroke:var(--green);stroke-width:4}
+.hit,.miss,.old,.floor{display:none}
+.bench:not(:has(details[open])) .floor,.bench:has(.power[open]) .floor,.bench:has(.ok[open]) .hit,.bench:has(.wrong[open]) .miss,.bench:has(.late[open]) .old{display:block}
+.result{padding:12px;background:var(--wash);font-weight:700;margin-top:10px;border-left:4px solid var(--gold)}
+.result.hit{border-color:var(--green);color:var(--green)}
+details[open] summary{color:var(--green);margin-bottom:10px}
+section{margin:46px 0}
+.step{border-left:3px solid var(--accent);padding-left:16px}
+@media(max-width:760px){.bench{grid-template-columns:1fr;gap:12px}summary{padding:11px 0}text{font-size:20px}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Radio / ESP32</span><span class="offline-theme"></span></header>
+<main>
+
+<h1>Did we hear that satellite?</h1>
+<p class="lead">ESP32 Space Observatory · ⚠️ Interesting for a C6 receiver experiment. A bright pass on the sky map is not proof of reception.</p>
+<figure class="bench">
+<div>
+<svg viewBox="0 0 440 286" aria-label="Illustrative pass for object A. A measured band floor stays fixed as the broadcast identity and observation age change.">
+<path class="arc" d="M20 149 Q215 -78 420 149"/>
+<circle class="dot" cx="315" cy="61" r="7"/>
+<text x="20" y="26">PREDICTED PASS</text><text x="332" y="56">A now</text>
+<path d="M15 150 H425 M200 150 L212 123 L224 150 M200 130 Q212 146 224 130"/>
+<text x="65" y="139">C6</text>
+<g class="hit"><path class="lock" d="M212 124 L136 53"/><circle class="dot" cx="136" cy="53" r="6"/><text x="15" y="54">A earlier</text></g>
+<g class="miss"><path class="trace" d="M212 124 L125 88"/><text x="21" y="82">B ≠ A</text></g>
+<g class="old"><text x="15" y="54">A expired</text></g>
+<g class="floor"><text x="143" y="94">No SIB1</text></g>
+<text x="18" y="180">BAND FLOOR · same in all cases</text>
+<polyline class="trace" points="18,213 50,210 76,215 90,206 126,213 165,211 178,204 211,214 260,209 286,212 298,204 327,212 370,209 420,214"/>
+<text x="18" y="256">SIB1 →</text>
+<g class="floor"><text x="114" y="256">none · no identity</text></g>
+<g class="hit"><text x="114" y="256">A · 120 s &lt; 600 s</text></g>
+<g class="miss"><text x="114" y="256">B · 120 s &lt; 600 s</text></g>
+<g class="old"><text x="114" y="256">A · 600 s ≥ 600 s</text></g>
+</svg>
+<div class="result floor">Measured power only · A unconfirmed</div>
+<div class="result hit">Local match · A heard earlier, not necessarily now</div>
+<div class="result miss">Decoded B · no match for A</div>
+<div class="result old">Historical match · no recent label for A</div>
+</div>
+<div><span class="k">Change the receiver record</span>
+<details name="case" class="power"><summary>01 · Power only</summary><p>A receiver measured energy. The orbital prediction would still exist with the board unplugged.</p></details>
+<details name="case" class="ok"><summary>02 · Matching broadcast</summary><p>System Information Block 1 (SIB1) yields a cell identifier mapped to A. The earlier observation and current marker refer to different times.</p></details>
+<details name="case" class="wrong"><summary>03 · Wrong identity</summary><p>The message is fresh but its identifier maps to B. Timing alone cannot assign it to A.</p></details>
+<details name="case" class="late"><summary>04 · Exactly ten minutes</summary><p>Same identity, older record. The local comparison is strictly less than 600 seconds, so equality fails.</p></details>
+<figcaption>Illustration, not telemetry. Each case holds the prediction and power trace fixed. A and B stand for names in the <a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/observatory/server.py#L53-L81">local sky code</a>, not public feed rules.</figcaption></div>
+</figure>
+<section id="key-points"><h2>Key points</h2>
+<p class="step"><strong>Board choice changes the evidence.</strong> The <a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/README.md#L174-L181">board comparison</a> reports US satellite decoding on C6, not S3. Bluetooth packets on S3 establish a narrower result.</p>
+<p class="step"><strong>A name is an inference.</strong> The <a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/observatory/receiver.py#L123-L128">parser</a> supplies a cell-derived number. Check orbit timing and frequency drift before accepting a satellite attribution, especially for an <a href="https://github.com/Keven-Crick/esp32-space-observatory/issues/8">unconfirmed UK carrier</a>.</p>
+<p class="step"><strong>One station can go public.</strong> The <a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/docs/JOIN_LISTENTOSPACE.md">sharing policy</a> reserves the five-station minimum for pooled results. Keep sharing off for private experiments.</p></section>
+<table><caption>What the public evidence supports · static review, no hardware or upstream tests run</caption>
+<thead><tr><th>Evidence</th><th>What it cannot establish</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/tests/check_decoders.py#L14-L26">Synthetic byte checks</a></td><td>Independent reception at a real site or performance outside the US.</td></tr>
+<tr><td><a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/README.md#L11-L15">Public Received badge</a></td><td>Continuous reception at the plotted position. Time preview hides the badge.</td></tr>
+<tr><td><a href="https://github.com/Keven-Crick/esp32-space-observatory/blob/590cf6f97a00a7eceb1fb978c580b092cbeb0243/docs/JOIN_LISTENTOSPACE.md#L13-L15">Member summaries</a></td><td>Permanent erasure. Display expiry is 15 minutes from window close, five for decoded craft; visitors may keep copies.</td></tr>
+</tbody></table>
+<section><h2>Try the boundary</h2><p>Choose 02, then 04. The earlier contact line disappears while the orbit and band trace remain. That tests the local freshness rule in this model, not the identity of a real transmitter.</p></section>
+
+</main>
+<footer>Keven Crick · <a href="https://github.com/Keven-Crick/esp32-space-observatory/tree/590cf6f97a00a7eceb1fb978c580b092cbeb0243">Source 590cf6f</a> · GPLv3 with exceptions · Reviewed 2026-12-27 UTC</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>

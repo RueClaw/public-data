@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [esp32-space-observatory.md](reviews/esp32-space-observatory.md) [page](reviews/esp32-space-observatory.html) | [Keven-Crick/esp32-space-observatory](https://github.com/Keven-Crick/esp32-space-observatory) | GPLv3 with exceptions | ⚠️ Interesting | C6 broadcast receiver and sky map: why a predicted pass, measured power and a recent SIB1 match differ. |
 | [bloodshot.md](reviews/bloodshot.md) [page](reviews/bloodshot.html) | [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) | MIT + third-party notices | ⚠️ Interesting | Why a seekable film still needs liquid checkpoints, backend checks and decoded cut tests. |
 | [pixrenderer.md](reviews/pixrenderer.md) [page](reviews/pixrenderer.html) | [Enderfga/PixRenderer](https://github.com/Enderfga/PixRenderer) | Apache-2.0 code and weights | ⚠️ Interesting | How block capture, bounded context and a learned pixel decoder affect latency and silhouette fidelity. |
 | [pi-blood.md](reviews/pi-blood.md) [page](reviews/pi-blood.html) | [arhen/pi-blood](https://github.com/arhen/pi-blood) | MIT | ⚠️ Interesting | Native Pi for Apple Silicon: terminal startup measurements, tool approvals and when delegated edits share a checkout. |
