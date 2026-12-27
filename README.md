@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [kjq.md](reviews/kjq.md) [page](reviews/kjq.html) | [kovalang-org/kjq](https://github.com/kovalang-org/kjq) | MIT + notices | ⚠️ Interesting | Trace callback vs buffered delivery and check the 7.44× jq claim against the recorded build. |
 | [jolt.md](reviews/jolt.md) [page](reviews/jolt.html) | [isthisben/jolt](https://github.com/isthisben/jolt) | MIT | 📚 Study | Follow an Apple Silicon compiler from a single source file to a replacement process and its first frame. |
 | [qorhub-openfactory.md](reviews/qorhub-openfactory.md) [page](reviews/qorhub-openfactory.html) | [ConWan30/qorhub-openfactory](https://github.com/ConWan30/qorhub-openfactory) | Apache-2.0 | ⚠️ Interesting | Worker receipts outside the code diff: adapt the 1.20.0 registry and plan the CI handoff. |
 | [openfactory.md](reviews/openfactory.md) [page](reviews/openfactory.html) | [AgentlyLabs/OpenFactory](https://github.com/AgentlyLabs/OpenFactory) | MIT | ⚠️ Interesting | Follow a CSV bug through agent handoffs, failed review and the lead’s merge decision. |
