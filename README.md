@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [pi-blood.md](reviews/pi-blood.md) [page](reviews/pi-blood.html) | [arhen/pi-blood](https://github.com/arhen/pi-blood) | MIT | ⚠️ Interesting | Native Pi for Apple Silicon: terminal startup measurements, tool approvals and when delegated edits share a checkout. |
 | [hyper-realistic-3d-game-engine.md](reviews/hyper-realistic-3d-game-engine.md) [page](reviews/hyper-realistic-3d-game-engine.html) | [palych65/hyper-realistic-3d-game-engine](https://github.com/palych65/hyper-realistic-3d-game-engine) | MIT code; CC BY 4.0 film.pack | 📚 Study | Why a transparent beacon disappears from WebGPU reflections and what adaptive 1080p measures. |
 | [cm-draconis.md](reviews/cm-draconis.md) [page](reviews/cm-draconis.html) | [Krishiv-Thakuria/CM-Draconis](https://github.com/Krishiv-Thakuria/CM-Draconis) | No license identified | ⚠️ Interesting | Two forecast TESS dips, a missing crossing and why repeated fits cannot confirm a planet. |
 | [assetcraft.md](reviews/assetcraft.md) [page](reviews/assetcraft.html) | [exalynt/assetcraft](https://github.com/exalynt/assetcraft) | MIT code; separate model and effect terms | ⚠️ Interesting | Game asset drafts, export checks and why a retimed sprite can reach the game without a new sheet. |
