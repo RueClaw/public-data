@@ -64,6 +64,7 @@ Repository tracking:
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
 | [blooddb.md](reviews/blooddb.md) [page](reviews/blooddb.html) | [0xkernveil/BloodDB](https://github.com/0xkernveil/BloodDB) | MIT | ⚠️ Interesting | See why a guarded JSON merge can still leave a stale embedding in a versioned local database. |
+| [hemoglobin.md](reviews/hemoglobin.md) [page](reviews/hemoglobin.html) | [G-man3207/Hemoglobin](https://github.com/G-man3207/Hemoglobin) | GPLv3 | ⚠️ Interesting | Compare private and borrowed tabs, then see why ending access cannot undo a sent action. |
 | [kjq.md](reviews/kjq.md) [page](reviews/kjq.html) | [kovalang-org/kjq](https://github.com/kovalang-org/kjq) | MIT + notices | ⚠️ Interesting | Trace callback vs buffered delivery and check the 7.44× jq claim against the recorded build. |
 | [jolt.md](reviews/jolt.md) [page](reviews/jolt.html) | [isthisben/jolt](https://github.com/isthisben/jolt) | MIT | 📚 Study | Follow an Apple Silicon compiler from a single source file to a replacement process and its first frame. |
 | [qorhub-openfactory.md](reviews/qorhub-openfactory.md) [page](reviews/qorhub-openfactory.html) | [ConWan30/qorhub-openfactory](https://github.com/ConWan30/qorhub-openfactory) | Apache-2.0 | ⚠️ Interesting | Worker receipts outside the code diff: adapt the 1.20.0 registry and plan the CI handoff. |
