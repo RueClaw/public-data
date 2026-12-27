@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [qorhub-openfactory.md](reviews/qorhub-openfactory.md) [page](reviews/qorhub-openfactory.html) | [ConWan30/qorhub-openfactory](https://github.com/ConWan30/qorhub-openfactory) | Apache-2.0 | ⚠️ Interesting | Worker receipts outside the code diff: adapt the 1.20.0 registry and plan the CI handoff. |
 | [openfactory.md](reviews/openfactory.md) [page](reviews/openfactory.html) | [AgentlyLabs/OpenFactory](https://github.com/AgentlyLabs/OpenFactory) | MIT | ⚠️ Interesting | Follow a CSV bug through agent handoffs, failed review and the lead’s merge decision. |
 | [esp32-space-observatory.md](reviews/esp32-space-observatory.md) [page](reviews/esp32-space-observatory.html) | [Keven-Crick/esp32-space-observatory](https://github.com/Keven-Crick/esp32-space-observatory) | GPLv3 with exceptions | ⚠️ Interesting | C6 broadcast receiver and sky map: why a predicted pass, measured power and a recent SIB1 match differ. |
 | [bloodshot.md](reviews/bloodshot.md) [page](reviews/bloodshot.html) | [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) | MIT + third-party notices | ⚠️ Interesting | Why a seekable film still needs liquid checkpoints, backend checks and decoded cut tests. |
