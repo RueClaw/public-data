@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [openfactory.md](reviews/openfactory.md) [page](reviews/openfactory.html) | [AgentlyLabs/OpenFactory](https://github.com/AgentlyLabs/OpenFactory) | MIT | ⚠️ Interesting | Follow a CSV bug through agent handoffs, failed review and the lead’s merge decision. |
 | [esp32-space-observatory.md](reviews/esp32-space-observatory.md) [page](reviews/esp32-space-observatory.html) | [Keven-Crick/esp32-space-observatory](https://github.com/Keven-Crick/esp32-space-observatory) | GPLv3 with exceptions | ⚠️ Interesting | C6 broadcast receiver and sky map: why a predicted pass, measured power and a recent SIB1 match differ. |
 | [bloodshot.md](reviews/bloodshot.md) [page](reviews/bloodshot.html) | [anomalyco/bloodshot](https://github.com/anomalyco/bloodshot) | MIT + third-party notices | ⚠️ Interesting | Why a seekable film still needs liquid checkpoints, backend checks and decoded cut tests. |
 | [pixrenderer.md](reviews/pixrenderer.md) [page](reviews/pixrenderer.html) | [Enderfga/PixRenderer](https://github.com/Enderfga/PixRenderer) | Apache-2.0 code and weights | ⚠️ Interesting | How block capture, bounded context and a learned pixel decoder affect latency and silhouette fidelity. |
