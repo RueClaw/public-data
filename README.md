@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [arbor-specialisation.md](reviews/arbor-specialisation.md) [page](reviews/arbor-specialisation.html) | [Arbor I: Specialisation](https://www.callosum.com/blog/arbor-specialisation) | N/A | 📚 Study | Test when a cross-vendor cache handoff misses the first-token deadline and why power projections change with prompt length. |
 | [flectar-mail.md](reviews/flectar-mail.md) [page](reviews/flectar-mail.html) | [flectar/mail](https://github.com/flectar/mail) | AGPL-3.0-only | ⚠️ Interesting | Trace a scheduled message through an offline retry, a lost SMTP reply and a delayed Sent copy. |
 | [blooddb.md](reviews/blooddb.md) [page](reviews/blooddb.html) | [0xkernveil/BloodDB](https://github.com/0xkernveil/BloodDB) | MIT | ⚠️ Interesting | See why a guarded JSON merge can still leave a stale embedding in a versioned local database. |
 | [blood-anything.md](reviews/blood-anything.md) [page](reviews/blood-anything.html) | [vincentkoc/blood-anything](https://github.com/vincentkoc/blood-anything) | MIT | ⚠️ Interesting | Test an editable Blood port against recorded and generated calls before changing callers. |
