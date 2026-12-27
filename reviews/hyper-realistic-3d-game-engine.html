@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A WebGPU reflection · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:clamp(40px,6vw,80px)}
+.lab,.pair{display:grid;grid-template-columns:1fr 1.35fr;gap:26px;margin:25px 0}
+.lab{background:var(--panel);padding:clamp(12px,2vw,28px);border:1px solid var(--rule);border-radius:16px}
+summary{padding:11px 0}
+svg{display:block;width:100%;background:var(--raised);border-radius:9px}
+.shore{fill:var(--accent);opacity:.22}
+.beacon{fill:var(--gold)}
+.water{fill:var(--blue);opacity:.13}
+.wave{stroke:var(--blue);stroke-width:2;fill:none}
+.echo{opacity:.65}
+svg text{font:700 15px var(--mono);fill:var(--text)}
+.trace{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.trace div{background:var(--raised);padding:10px;font: bold clamp(13px,1.5vw,18px)/1.5 var(--mono)}
+.trace b{display:block;color:var(--green);font-size:12px}
+.alt{display:none}
+.lab:has(.glass[open]) .echo,.lab:has(.half[open]) .full,.lab:has(.cut[open]) .past,.lab:has(.glass[open]) .solid{display:none}
+.lab:has(.glass[open]) .ghost,.lab:has(.half[open]) .small,.lab:has(.cut[open]) .fresh{display:inline}
+.lab:has(.glass[open]) .tower{opacity:.42}
+.lab:has(.half[open]) .sample{transform:scale(.5)}
+.lab:has(.half[open]) .sample{transform-origin:50% 50%}
+.sample{stroke:var(--green);stroke-width:3;fill:none;stroke-dasharray:7 5}
+.step{border-top:1px solid var(--rule);padding-top:15px}
+h3{margin-bottom:8px}
+@media(max-width:780px){.lab,.pair{grid-template-columns:1fr;gap:15px}.lab{font-size:15px}summary{padding:9px 0}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / WebGPU</span><span class="offline-theme"></span></header>
+<main>
+
+<h1>Where did the reflection go?</h1>
+<p class="lead">Hyper-Realistic 3D Game Engine · Study this WebGPU renderer for a single hero craft. Don’t assume a Three.js scene will look the same.</p>
+<figure class="lab">
+<div><span class="k">Frame inspector / combine switches</span>
+<details class="glass"><summary>Make the beacon transparent</summary></details>
+<details class="half"><summary>Halve the inner dimensions</summary></details>
+<details class="cut"><summary>Cut to a new camera</summary></details>
+<figcaption>Assume a visible, mirror-eligible mesh above calm water, blur enabled and a positive time step. The dashed box shows relative pixel area, not a crop. Schematic, not a GPU capture.</figcaption>
+</div>
+<div>
+<svg viewBox="0 0 420 216" aria-label="Beacon above the waterline. The mirror omits transparent geometry. The sampling budget shrinks independently.">
+<path class="shore" d="M0 109V60L45 44L121 89L160 72L211 103L310 78L344 49L420 89V109Z"/>
+<rect class="water" x="0" y="109" width="420" height="107"/>
+<path class="wave" d="M0 109H420M25 140h56m237 12h80M90 181h70m83-54h56M270 185h70"/>
+<g class="tower beacon"><path d="M192 108L201 54H219L228 108ZM193 49L210 33L227 49Z"/><circle cx="210" cy="25" r="6"/></g>
+<path class="echo beacon" d="M192 112H228L225 128H195ZM197 132H223L221 148H199ZM199 153H221L219 163H201ZM193 169H227L210 183Z"/>
+<rect class="sample" x="4" y="4" width="412" height="208"/>
+<text x="16" y="31">WORLD</text><text x="16" y="203">MIRROR</text>
+<text x="258" y="203" class="solid">included</text><text x="258" y="203" class="alt ghost">excluded</text>
+</svg>
+<div class="trace">
+<div><b>01 / MIRROR</b><span class="full">960 × 540</span><span class="alt small">480 × 270</span></div>
+<div><b>02 / WORLD</b><span class="full">1920 × 1080</span><span class="alt small">960 × 540</span></div>
+<div><b>03 / RESOLVE</b><span class="past">Reuse history</span><span class="alt fresh">Reset history</span></div>
+<div><b>04 / FILM · 1080p</b><span class="past">After blur</span><span class="alt fresh">Skip blur</span></div>
+</div></div></figure>
+<section id="key-points"><h2>Key points</h2><div class="pair">
+<article class="step"><h3>Glass fails before shading</h3><p>The <a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/src/engine/scene/reader.ts">reader</a> marks transparent draws as clear. The <a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/src/engine/engine.ts">side passes</a> exclude them, even at opacity 1. Raising resolution cannot restore the missing reflection.</p></article>
+<article class="step"><h3>One object gets priority</h3><p>The near sun map follows the focus. Its local probe updates one face per frame. A fast turn can expose different ages of reflected detail.</p></article>
+<article class="step"><h3>Half width, quarter area</h3><p>The world drops from 2,073,600 to 518,400 pixels. <a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/src/engine/passes/resolve.ts">Resolve</a> still writes a full canvas. A scale change clears bindings, not necessarily history; a camera cut resets it.</p></article>
+<article class="step"><h3>Throughput isn’t presentation</h3><p>The author reports 29 pictures/s for Lantern Run at 1080p output on M1 Air with automatic scaling. The <a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/tools/speed.mjs">harness</a> defaults to fixed 1. Request auto explicitly to compare.</p></article>
+</div></section>
+<table><caption>What the static evidence can establish · no engine runs</caption><thead><tr><th>Question</th><th>Evidence</th><th>Decision</th></tr></thead>
+<tbody><tr><td>Port a scene?</td><td><a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/README.md#known-limits">Limits</a>: eight lamps, no custom shader path.</td><td>Rebuild lighting before judging the art.</td></tr>
+<tr><td>Trust a still?</td><td><a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/tests/pages.mjs">Page checks</a> sample brightness and spread.</td><td>Inspect motion and edge trails separately.</td></tr>
+<tr><td>Ship broadly?</td><td><a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/src/engine/gpu/device.ts">Device gate</a> requires indirect-first-instance.</td><td>Plan an unsupported screen or another backend.</td></tr></tbody></table>
+<h3>First experiment · isolate the missing pass</h3>
+<p>Open all three switches, then restore full resolution and history. The reflection stays absent until you close the transparency switch. That predicts draw eligibility only: waves, visibility and material response still affect the final image.</p>
+
+</main>
+<footer><a href="https://github.com/palych65/hyper-realistic-3d-game-engine">palych65 · MIT code</a> <a href="https://github.com/palych65/hyper-realistic-3d-game-engine/blob/5e3137b0f07accd129c1adf55ba117df60e09351/CREDITS.md">RallyBench · @matthewabides · film.pack CC BY 4.0</a> <a href="https://github.com/palych65/hyper-realistic-3d-game-engine/tree/5e3137b0f07accd129c1adf55ba117df60e09351">2026-12-27 UTC · 5e3137b0f07accd129c1adf55ba117df60e09351</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
