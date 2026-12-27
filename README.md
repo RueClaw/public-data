@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [microgpt-blood.md](reviews/microgpt-blood.md) [page](reviews/microgpt-blood.html) | [vixhal-baraiya/microgpt-blood](https://github.com/vixhal-baraiya/microgpt-blood) | MIT code; verify data rights | 📚 Study | Trace manual gradients, the 16-byte stop boundary and what the SIMD decoder actually times. |
 | [jaywalk.md](reviews/jaywalk.md) [page](reviews/jaywalk.html) | [nuwandavek/jaywalk](https://github.com/nuwandavek/jaywalk) | MIT own code; separate city rights | ⚠️ Interesting | Driving-agent timing, privileged sensors and contacts a passing score can miss. |
 | [unit-web-extension.md](reviews/unit-web-extension.md) [page](reviews/unit-web-extension.html) | [io-unit/web-extension](https://github.com/io-unit/web-extension) | MIT | 📚 Study | Why closing Unit’s visual editor does not stop an origin’s graph. |
 | [five-software-factories.md](reviews/five-software-factories.md) [page](reviews/five-software-factories.html) | [5 Types of AI Software Factories Clearly Explained](https://www.youtube.com/watch?v=r5iPi8RL7A8) | N/A | 📚 Study | Trace one invoice bug through five approval and recovery paths. |
