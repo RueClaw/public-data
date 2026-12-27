@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PixRenderer · The missing twelfth frame · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(30px,4vw,44px);margin-top:42px}
+.lab{margin-top:24px;background:var(--panel);padding:clamp(12px,2vw,26px);border:1px solid var(--line);border-radius:18px}
+.switches,.strip,.scenes,#key-points{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+summary{padding:9px 4px;font-size:16px}
+details[open]{background:var(--wash)}details p{padding:6px;font-size:15px}
+.strip{grid-template-columns:repeat(12,1fr);gap:4px;margin:8px 0 15px}
+.strip span{background:var(--green);color:var(--panel);font:700 14px/2 var(--mono);text-align:center;border-radius:3px}
+.scenes{grid-template-columns:1fr 1fr;gap:16px}
+svg{width:100%;display:block;background:var(--raised);margin-top:6px}
+.rail{stroke:var(--muted);fill:none;stroke-width:2}
+.proxy{fill:none;stroke:var(--green);stroke-width:4}
+.sun{fill:var(--gold)}.coat{fill:var(--blue)}.gate{fill:var(--accent)}
+.echo{opacity:.28}.dash{stroke-dasharray:6 5}
+.bank{display:flex;gap:6px;margin:9px 0 16px;font:700 13px/1.5 var(--mono)}
+.bank span{padding:8px;background:var(--wash);text-align:center;flex:1}
+.bank .old{flex:2;color:var(--green)}.bank .hot{color:var(--green)}
+.result{border-left:4px solid var(--gold);padding:4px 12px;margin-top:14px}
+.wait,.three,.wide{display:none}
+.lab:has(.hold[open]) .wait,.lab:has(.fast[open]) .three,.lab:has(.loose[open]) .wide{display:inline}
+.lab:has(.hold[open]) .ready,.lab:has(.fast[open]) .four,.lab:has(.loose[open]) .thin{display:none}
+.lab:has(.hold[open]) .strip span:last-child,.lab:has(.fast[open]) .old{background:var(--raised);color:var(--muted);text-decoration:line-through}
+.step{border-top:2px solid var(--accent);padding:12px 0}
+@media(max-width:700px){.switches,#key-points{grid-template-columns:1fr;gap:3px}.strip{gap:2px}.strip span{font-size:12px}.bank span{padding:5px 1px}.bank{font-size:11px}.scenes{gap:6px}summary{padding:6px}.k{letter-spacing:0}.result{font-size:15px}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Video synthesis</span><span class="offline-theme"></span></header>
+<main>
+<h1>PixRenderer</h1>
+<p class="lead">Can the courier clear the gate? Use this renderer to explore a costume in motion. Keep collision checks in the game engine.</p>
+<figure class="lab">
+<div class="switches">
+<details class="hold"><summary>Withhold frame 57</summary><p>Frame 46 has arrived, but this block cannot finish with eleven inputs.</p></details>
+<details class="fast"><summary>Use fast mode</summary><p>The shortcut drops direct access to frames 10–29. It does not shrink the input block.</p></details>
+<details class="loose"><summary>Relax the outline</summary><p>Strength 0.6 instead of 1 adds noise to structure features. A wider silhouette becomes plausible.</p></details></div>
+<p class="k">01 / Live structure · 24 fps · one-based frames</p>
+<div class="strip"><span>46</span><span>47</span><span>48</span><span>49</span><span>50</span><span>51</span><span>52</span><span>53</span><span>54</span><span>55</span><span>56</span><span>57</span></div>
+<div class="k">02 / Direct context · <span class="four">9</span><span class="three">4</span> recent latents + anchors</div>
+<div class="bank"><span>Image</span><span>1–9</span><span class="old">10–29</span><span class="hot">30–45</span></div>
+<div class="scenes">
+<div><div class="k">03 / Proxy path</div>
+<svg viewBox="0 0 320 155" role="img" aria-label="Narrow box passes below a gate and moves right">
+<path class="rail" d="M0 137H320 M20 137L90 108H320 M120 137L175 108 M220 137L260 108"/>
+<path class="gate" d="M190 15H210V137H190Z M0 15H190V29H0Z"/>
+<path class="proxy echo" d="M24 48H68V134H24Z M79 48H123V134H79Z"/>
+<path class="proxy" d="M134 48H178V134H134Z M134 48L178 134 M134 134L178 48"/>
+<path class="rail" d="M27 95H115L104 86M115 95L104 104"/>
+</svg></div>
+<div><div class="k">04 / <span class="ready">Blue coat · <span class="four">4</span><span class="three">3</span> steps</span><span class="wait">Waiting · 11/12</span></div>
+<svg viewBox="0 0 320 155" role="img" aria-label="Illustrative output: the loose coat can cross the post; missing input stalls output">
+<g class="ready"><circle class="sun" cx="260" cy="49" r="26"/>
+<path class="rail" d="M0 137H320M0 118L79 70L145 118L240 89L320 112"/>
+<path class="gate" d="M190 15H210V137H190Z M0 15H190V29H0Z"/>
+<circle class="sun" cx="157" cy="60" r="12"/>
+<path class="coat" d="M146 72H168L178 107H135Z M142 106H153L142 135H130Z M157 105H168L181 135H169Z"/>
+<path class="wide coat" d="M149 74L97 103L136 111H215L166 74Z"/>
+<path class="proxy dash" d="M134 48H178V134H134Z"/></g>
+<path class="wait rail dash" d="M90 24H230V131H90Z M90 24L230 131 M90 131L230 24"/>
+</svg></div></div>
+<div class="result"><strong class="ready">12 frames out.</strong><strong class="wait">No pixels yet.</strong> At 24 fps the first arrival waits 11/24 s (458 ms) for the last, before rendering. <span class="ready"><span class="thin">The coat fits in this drawing, not by contract.</span><span class="wide">The hem now covers the post despite the proxy clearing it.</span></span></div>
+<figcaption>Illustration, not model output. Green marks the structural bounds and retained recent frames. Open any combination above. The <a href="https://github.com/Enderfga/PixRenderer/blob/573aeb6800fb990bac25380843b2f290cd4667fd/pixrenderer/memory.py">cache</a> and <a href="https://github.com/Enderfga/PixRenderer/blob/573aeb6800fb990bac25380843b2f290cd4667fd/docs/streaming.md">block rules</a> determine availability, not the shape of the coat.</figcaption></figure>
+<h2>Key points</h2><div id="key-points"><div class="step"><b>Blocks, not individual frames.</b> The opening nine need eight intervals (333 ms); later full blocks need eleven. No future block is required.</div>
+<div class="step"><b>Memory has a boundary.</b> The live ring overwrites old context. The <a href="https://github.com/Enderfga/PixRenderer/blob/573aeb6800fb990bac25380843b2f290cd4667fd/scripts/render.py">file runner</a> still loads the input clip and retains output for optional refinement.</div>
+<div class="step"><b>Appearance is inferred.</b> An aligned first image can suggest proportions different from the proxy. <a href="https://github.com/Enderfga/PixRenderer/blob/573aeb6800fb990bac25380843b2f290cd4667fd/docs/inference.md">Strong draft colours</a> can still leak through.</div></div>
+<h2>Which clock?</h2><table><caption>Author results · <a href="https://arxiv.org/html/2612.41443v1">Figure 2 and Table 4</a> · 1280 × 704</caption><thead><tr><th>Path</th><th>Reported</th><th>Decision</th></tr></thead><tbody>
+<tr><td>3D VAE baseline</td><td>2.79 fps<br>39.27 GiB</td><td>Same WorldDraft Overall (60.38) as the replacement.</td></tr>
+<tr><td>One GPU, BF16</td><td>5.83 fps<br>21.34 GiB</td><td>1.71 s from last input to last output; 2.06 s per chunk including cache work.</td></tr>
+<tr><td>Two GPUs, 8-bit</td><td>25.65 fps</td><td><a href="https://github.com/Enderfga/PixRenderer/blob/573aeb6800fb990bac25380843b2f290cd4667fd/README.md">Engine not released</a>. Throughput does not specify control latency.</td></tr></tbody></table>
+<h2>⚠️ Interesting for previs</h2><p>On a suitable CUDA setup, compare two 57-frame runs of your own gate crossing at strengths 1 and 0.6. Fix the hardware, seed, prompt and image. Overlay the post edge on both outputs and timestamp block arrivals and delivery. Expect the same block boundaries, not identical clearance. Even a clean pass cannot certify contact.</p>
+</main>
+<footer>Guian Fang et al. · Enderfga/PixRenderer · Apache-2.0 code and weights · 573aeb68 · Reviewed 2026-12-27 UTC</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
