@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [bloodwright.md](reviews/bloodwright.md) [page](reviews/bloodwright.html) | [raihankhan-rk/bloodwright](https://github.com/raihankhan-rk/bloodwright) | Apache-2.0 | ⚠️ Interesting | Compare Playwright locator behavior with raw CDP and separate Chrome results from a browser swap. |
 | [tinyasr.md](reviews/tinyasr.md) [page](reviews/tinyasr.html) | [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) | GPL-3.0-or-later; Silero MIT | ⚠️ Interesting | Trace live transcript revisions and compare the decoder’s audio window with whole-file browser memory. |
 | [sandrunes.md](reviews/sandrunes.md) [page](reviews/sandrunes.html) | [KyaniteLabs/SandRunes](https://github.com/KyaniteLabs/SandRunes) | MIT + third-party notices | ⚠️ Interesting | Trace a Vulkan weight layout and distinguish same-binary tuning gains from a llama.cpp comparison. |
 | [arbor-specialisation.md](reviews/arbor-specialisation.md) [page](reviews/arbor-specialisation.html) | [Arbor I: Specialisation](https://www.callosum.com/blog/arbor-specialisation) | N/A | 📚 Study | Test when a cross-vendor cache handoff misses the first-token deadline and why power projections change with prompt length. |
