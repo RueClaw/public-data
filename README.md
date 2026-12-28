@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [opencircuit.md](reviews/opencircuit.md) [page](reviews/opencircuit.html) | [perezjuanj/OpenCircuit](https://github.com/perezjuanj/OpenCircuit) | PolyForm Noncommercial 1.0.0 | 📚 Study | Switch wearables at bedtime and trace which sleep estimates and HRV labels reach Apple Health. |
 | [bloodwright.md](reviews/bloodwright.md) [page](reviews/bloodwright.html) | [raihankhan-rk/bloodwright](https://github.com/raihankhan-rk/bloodwright) | Apache-2.0 | ⚠️ Interesting | Compare Playwright locator behavior with raw CDP and separate Chrome results from a browser swap. |
 | [tinyasr.md](reviews/tinyasr.md) [page](reviews/tinyasr.html) | [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) | GPL-3.0-or-later; Silero MIT | ⚠️ Interesting | Trace live transcript revisions and compare the decoder’s audio window with whole-file browser memory. |
 | [sandrunes.md](reviews/sandrunes.md) [page](reviews/sandrunes.html) | [KyaniteLabs/SandRunes](https://github.com/KyaniteLabs/SandRunes) | MIT + third-party notices | ⚠️ Interesting | Trace a Vulkan weight layout and distinguish same-binary tuning gains from a llama.cpp comparison. |
