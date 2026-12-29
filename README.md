@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [ourfamily.md](reviews/ourfamily.md) [page](reviews/ourfamily.html) | [idogoldd/ourfamily.md](https://github.com/idogoldd/ourfamily.md) | MIT | ⚠️ Interesting | See why a family portrait disappears while a profile survives without its citation. |
 | [opencircuit.md](reviews/opencircuit.md) [page](reviews/opencircuit.html) | [perezjuanj/OpenCircuit](https://github.com/perezjuanj/OpenCircuit) | PolyForm Noncommercial 1.0.0 | 📚 Study | Switch wearables at bedtime and trace which sleep estimates and HRV labels reach Apple Health. |
 | [bloodwright.md](reviews/bloodwright.md) [page](reviews/bloodwright.html) | [raihankhan-rk/bloodwright](https://github.com/raihankhan-rk/bloodwright) | Apache-2.0 | ⚠️ Interesting | Compare Playwright locator behavior with raw CDP and separate Chrome results from a browser swap. |
 | [tinyasr.md](reviews/tinyasr.md) [page](reviews/tinyasr.html) | [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) | GPL-3.0-or-later; Silero MIT | ⚠️ Interesting | Trace live transcript revisions and compare the decoder’s audio window with whole-file browser memory. |
