@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [pixelogy.md](reviews/pixelogy.md) [page](reviews/pixelogy.html) | [jameshyojaelee/Pixelogy](https://github.com/jameshyojaelee/Pixelogy) | MIT | ⚠️ Interesting | Merge two labels without changing area, then check what survives recipe translation and metrics-only sharing. |
 | [omari.md](reviews/omari.md) [page](reviews/omari.html) | [yamz8/omari](https://github.com/yamz8/omari) | MIT | ⚠️ Interesting | Shift an MRI overlay and expand a synthetic region to see why paired values and volume estimates change independently. |
 | [memoria.md](reviews/memoria.md) [page](reviews/memoria.html) | [DecapodLabs/memoria](https://github.com/DecapodLabs/memoria) | MIT | ⚠️ Interesting | Follow a workshop note through Git-backed recall and see why an offline edit conflicts with a withdrawal. |
 | [adaptation-agentic-ai.md](reviews/adaptation-agentic-ai.md) [page](reviews/adaptation-agentic-ai.html) | [Jiang et al. · arXiv:2512.16301v3](https://arxiv.org/abs/2512.16301v3) | CC BY 4.0 | 🔥🔥🔥🔥🔥 | Trace a stale policy answer through four ways to train an agent or its retriever. |
