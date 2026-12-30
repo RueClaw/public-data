@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [bloodykernel.md](reviews/bloodykernel.md) [page](reviews/bloodykernel.html) | [Ataraxy-Labs/bloodykernel](https://github.com/Ataraxy-Labs/bloodykernel) | MIT | 📚 Study | Compare fresh and reused Firecracker guests, then see why a readable ext4 project can still reject edits. |
 | [assemblium.md](reviews/assemblium.md) [page](reviews/assemblium.html) | [abedelez/assemblium](https://github.com/abedelez/assemblium) | MIT | ⚠️ Interesting | Change a link without failing the crawl benchmark, then see why warm WASM reverses the speed comparison. |
 | [nodehq.md](reviews/nodehq.md) [page](reviews/nodehq.html) | [tylerscott-scott/nodehq](https://github.com/tylerscott-scott/nodehq) | MIT | ⚠️ Interesting | Trace where terminal input lands and why unpinning a sensitive clip leaves it without an expiry. |
 | [ourfamily.md](reviews/ourfamily.md) [page](reviews/ourfamily.html) | [idogoldd/ourfamily.md](https://github.com/idogoldd/ourfamily.md) | MIT | ⚠️ Interesting | See why a family portrait disappears while a profile survives without its citation. |
