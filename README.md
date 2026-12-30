@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [memoria.md](reviews/memoria.md) [page](reviews/memoria.html) | [DecapodLabs/memoria](https://github.com/DecapodLabs/memoria) | MIT | ⚠️ Interesting | Follow a workshop note through Git-backed recall and see why an offline edit conflicts with a withdrawal. |
 | [adaptation-agentic-ai.md](reviews/adaptation-agentic-ai.md) [page](reviews/adaptation-agentic-ai.html) | [Jiang et al. · arXiv:2512.16301v3](https://arxiv.org/abs/2512.16301v3) | CC BY 4.0 | 🔥🔥🔥🔥🔥 | Trace a stale policy answer through four ways to train an agent or its retriever. |
 | [spool.md](reviews/spool.md) [page](reviews/spool.html) | [matt-quant-heads-io/spool](https://github.com/matt-quant-heads-io/spool) | MIT | 📚 Study | Trace two verified votes back to one mistaken assumption and compare model calls across swarm protocols. |
 | [bloodykernel.md](reviews/bloodykernel.md) [page](reviews/bloodykernel.html) | [Ataraxy-Labs/bloodykernel](https://github.com/Ataraxy-Labs/bloodykernel) | MIT | 📚 Study | Compare fresh and reused Firecracker guests, then see why a readable ext4 project can still reject edits. |
