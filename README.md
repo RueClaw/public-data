@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [vite.md](reviews/vite.md) [page](reviews/vite.html) | [vitejs/vite](https://github.com/vitejs/vite) | MIT | ✅ Deploy candidate | Follow a formatter edit to an HMR boundary, then see how Rolldown packages a lazy receipt route. |
 | [jolt-physics-js.md](reviews/jolt-physics-js.md) [page](reviews/jolt-physics-js.html) | [jrouwe/JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | MIT | ⚠️ Interesting | Trace a 100 ms hitch through the JS binding, then check WASM loading, shape ownership and worker requirements. |
 | [loci-app.md](reviews/loci-app.md) [page](reviews/loci-app.html) | [sidd-bme/loci-app](https://github.com/sidd-bme/loci-app) | Apache-2.0 | ⚠️ Interesting | Trace a measurement from a plotted point to a corrected mask, then check what survives moving the study. |
 | [pixelogy.md](reviews/pixelogy.md) [page](reviews/pixelogy.html) | [jameshyojaelee/Pixelogy](https://github.com/jameshyojaelee/Pixelogy) | MIT | ⚠️ Interesting | Merge two labels without changing area, then check what survives recipe translation and metrics-only sharing. |
