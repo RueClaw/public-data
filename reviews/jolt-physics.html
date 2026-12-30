@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jolt Physics · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lab,.points{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:26px 0}
+.lab{background:var(--panel);padding:clamp(14px,3vw,36px);border-top:3px solid var(--accent);align-items:center}
+svg{width:100%;display:block;background:var(--bg)}
+.ink{fill:var(--text);font:700 16px var(--mono)}
+.box{fill:var(--wash);stroke:var(--accent);stroke-width:3}
+.brace,.lane{fill:none;stroke:var(--rule);stroke-width:2}
+.lane{stroke-dasharray:5 6}
+.deck{fill:var(--blue)}
+.arrow{stroke:var(--green);stroke-width:5;fill:none}
+.gone,.awake,.drop,.float,.check{display:none}
+.lab:has(.remove[open]) .floor,.lab:has(.wake[open]) .sleep,.lab:has(details[open]) .rest{display:none}
+.lab:has(.remove[open]) .gone,.lab:has(.wake[open]) .awake,.lab:has(.remove[open]):not(:has(.wake[open])) .float,.lab:has(.wake[open]):not(:has(.remove[open])) .check,.lab:has(.wake[open]):has(.remove[open]) .drop{display:block}
+.lab:has(.wake[open]) .box{stroke:var(--green)}
+details p{padding-top:12px}
+.readout{border-left:4px solid var(--gold);padding:12px 16px;margin-top:20px;background:var(--bg);min-height:7em}
+.step{border-top:1px solid var(--rule);padding:16px 0}
+h3{margin-bottom:10px}
+h2{margin-top:42px}
+@media(max-width:740px){.lab,.points{grid-template-columns:1fr;gap:14px}h1{font-size:44px}.lab figure{grid-row:1}summary{padding:10px 0}}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Game physics</span><span class="offline-theme"></span></header>
+<main>
+
+<h1>Jolt Physics</h1>
+<p class="lead">Deploy candidate for games and VR if you can own the wake rules. Remove the floor under a sleeping crate. What gets it moving?</p>
+<section class="lab" aria-label="Support and activation model">
+<div><h3>Change the next tick</h3>
+<details class="remove"><summary>01 · Remove floor</summary><p>RemoveBody takes the support out of the broad phase. The crate is a different body.</p></details>
+<details class="wake"><summary>02 · Activate crate</summary><p>Explicitly wake the dynamic body by ID before the update. Try this with the floor still in place.</p></details>
+<div class="readout" aria-live="polite">
+<div class="rest"><strong>Supported · asleep</strong><br>At rest, the crate can skip integration. Switch either input above.</div>
+<div class="float"><strong>Unsupported · asleep</strong><br>The crate can hang in midair. Removing a neighbor does not wake it. Activate the crate too.</div>
+<div class="check"><strong>Supported · active</strong><br>Gravity now matters, but the floor contact can still hold the crate up.</div>
+<div class="drop"><strong>Unsupported · active</strong><br>Gravity can now pull the crate into the gap. Restore the floor to see why waking alone is not enough.</div>
+</div></div>
+<figure>
+<svg viewBox="0 0 400 252" aria-label="Crate A above removable floor B. A downward arrow means active with no support.">
+<path class="lane" d="M140 12V240 M260 12V240"/>
+<path class="brace" d="M12 24H38M12 54H26M12 84H38M12 114H26M12 144H38M12 174H26M12 204H38M12 234H26"/>
+<rect class="box" x="149" y="40" width="102" height="104" rx="4"/>
+<path class="brace" d="M154 45L246 139M246 45L154 139"/>
+<text class="ink" x="195" y="96">A</text>
+<text class="sleep ink" x="272" y="95">ASLEEP</text><text class="awake ink" x="272" y="95">ACTIVE</text>
+<g class="floor"><rect class="deck" x="61" y="145" width="278" height="16"/><text class="ink" x="70" y="188">B / FLOOR</text></g>
+<g class="gone"><path class="lane" d="M61 145H339"/><text class="ink" x="70" y="188">B / OUT</text></g>
+<path class="drop arrow" d="M200 158V229M183 212L200 229L217 212"/>
+<path class="check arrow" d="M122 135V78M105 95L122 78L139 95"/>
+</svg>
+<figcaption>Before integration · illustrative states, not a Jolt run. Arrows show expected fall or support, not force magnitudes. Assume gravity, no other contacts or wake events. Close a control to reset that input.</figcaption>
+</figure></section>
+<section id="key-points"><span class="k">Key points</span><h2>What the host controls</h2>
+<div class="points">
+<article class="step"><h3>Unload with a wake list</h3><p><a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/Jolt/Physics/Body/BodyInterface.cpp#L139-L153">Removal</a> affects the target. Keep affected IDs or use a <a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/Jolt/Physics/Body/BodyInterface.cpp#L230-L235">filtered box</a> over the old support, allowing for extra candidates.</p></article>
+<article class="step"><h3>Choose the sampling interval</h3><p>At 60 Hz, two <a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/Jolt/Physics/PhysicsSystem.cpp#L222">collision steps</a> give 8.33 ms each. At a constant 12 m/s that is 10 cm instead of 20 cm per step. Even 10 cm can skip a thin surface.</p></article>
+<article class="step"><h3>Replay the edit too</h3><p>A <a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/Docs/Architecture.md#L850-L854">snapshot</a> cannot undo the missing floor on its own. Restore membership and IDs, then replay the removal and wake in order.</p></article>
+<article class="step"><h3>Count missing contacts</h3><p><a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/Jolt/Physics/EPhysicsUpdateError.h">Update flags</a> can mean contacts were dropped. Record each flag in dense scenes before blaming a shape or the solver.</p></article>
+</div></section>
+<table><caption>Evidence · static reading, not independent engine tests</caption>
+<thead><tr><th>Source</th><th>What it establishes</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/README.md#L21-L31">Design notes</a></td><td>Deliberate wake policy and approximate game physics, not engineering validation.</td></tr>
+<tr><td><a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/Docs/Architecture.md#L673-L681">LinearCast</a></td><td>Extra translation check, not a sweep of all intermediate orientations.</td></tr>
+<tr><td><a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/.github/workflows/determinism_check.yml#L35-L63">CI scenes</a></td><td>Selected replay checks cannot guarantee your event ordering or network logic.</td></tr>
+</tbody></table>
+<h2>First experiment</h2>
+<p>In a test scene, wait until one dynamic box sleeps. Remove its static floor between ticks. Record active state and height for ten fixed ticks. Repeat from the same setup with explicit activation. Expect a height decrease in the second run only; a stray contact can wake the control box. No engine code runs here.</p>
+<a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/jolt-physics.md">Read the technical review →</a>
+
+</main>
+<footer><span>Jorrit Rouwe · MIT · Native C++ · Reviewed 2026-12-30 UTC</span><a href="https://github.com/jrouwe/JoltPhysics/blob/294d99a680c085d9afcd398a8e38c84854e249eb/LICENSE">Jolt Physics / 294d99a · license</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
