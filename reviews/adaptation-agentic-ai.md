@@ -1,60 +1,36 @@
-# Adaptation of Agentic AI (arXiv:2512.16301) — Review
+# Adaptation of Agentic AI: A Survey of Post-Training, Memory, and Skills
 
-**Title:** Adaptation of Agentic AI: A Survey of Post-Training, Memory, and Skills  
-**Authors:** Pengcheng Jiang et al. (UIUC, Stanford, Princeton, Harvard, Berkeley, et al.)  
-**ArXiv:** https://arxiv.org/abs/2512.16301  
-**License:** CC BY 4.0  
-**Rating:** 🔥🔥🔥🔥🔥 (Foundational Framework for Agent Architecture)  
-**Reviewed:** 2026-04-03  
-**Topics:** Agentic AI, Adaptation Paradigms, Post-Training, Memory, Skills, OpenClaw
-
----
-
-## What it is
-
-This is a comprehensive survey that unifies the fragmented research landscape of AI agents into a single framework of **Adaptation**. It moves beyond simple "prompting" to define how agents, tools, and memory evolve after pre-training.
-
-Crucially, the paper explicitly cites **OpenClaw** as a primary example of the new direction in agentic AI—where agents accumulate persistent memory and reusable skills.
-
----
-
-## The Four-Paradigm Framework
-
-The paper organizes adaptation along two axes: **What** is adapted (Agent vs. Tool) and **How** the signal is obtained (Execution vs. Output).
-
-| Paradigm | Target | Signal Source | Examples |
-|----------|--------|---------------|----------|
-| **A1** | Agent | Tool Execution | DeepSeek-R1 (code execution pass rates), RL with verifiable rewards. |
-| **A2** | Agent | Final Output | Search-R1 (answer correctness), preference optimization (DPO). |
-| **T1** | Tool | Agent-Agnostic | Pre-trained retrievers (dense embedding models), plug-and-play APIs. |
-| **T2** | Tool | Agent-Supervised | **OpenClaw Memory/Skills**, reward-driven retriever tuning, adaptive rerankers. |
-
----
-
-## Relevance to Our Work
-
-**1. OpenClaw as the T2 Standard:** The paper defines **T2 (Agent-Supervised Tool Adaptation)** as the paradigm where the agent is frozen but its environment (memory, skills, subagents) is adapted using the agent's own outputs. This is exactly how we use OpenClaw: our models stay "frozen" (Claude/Sonnet), but our **Skill Library** and **Obsidian Memory** adapt to be more useful over time.
-
-**2. Tool Execution Signals (A1) vs. BugFind-15:** Our work with **BugFind-15** is a practical implementation of the **A1 paradigm**. By using a Docker sandbox to get verifiable execution results, we provide the exact "A1 signal" needed to optimize an agent's code-generation policy.
-
-**3. Memory as a Learnable Tool:** The survey treats memory not as a static "dump" but as a **T2 tool** that learns what to retain and how to retrieve. This validates our effort to move from a flat `MEMORY.md` to a "Cognitive Memory" structure with decay zones (Ori-Mnemos pattern).
-
----
-
-## Strategic Patterns to Extract
-
-**1. Agent-Tool Co-Adaptation:** The paper identifies "Co-Adaptation" (optimizing both the agent and the tool simultaneously) as the next major open problem. We should explore this by using BugFind-15 results to simultaneously refine our system prompts (Agent) and our tool definitions (Tool).
-
-**2. Meta-Cognitive Subagents:** Under T2, the paper highlights "Meta-cognitive" subagents that monitor the main agent's reasoning. This is a direct parallel to our **ODR Meta-Reviewer** and **Project Manager** skills.
-
-**3. Verifiable Reward Loops:** The success of DeepSeek-R1 (A1) proves that **verifiable rewards** (unit tests, compilers, math proofs) are the most robust way to scale agent intelligence. We must prioritize "verifiable" tools (like the BugFind sandbox) over "vibe-based" evaluations.
-
----
+- **Source:** [Pengcheng Jiang et al., arXiv:2512.16301v3](https://arxiv.org/abs/2512.16301v3), 2026-03-09
+- **License:** CC BY 4.0
+- **Reviewed:** 2026-04-03 · **Updated:** 2026-12-30
+- **Rating:** 🔥🔥🔥🔥🔥 — foundational framework for agent architecture
+- [Interactive field guide](adaptation-agentic-ai.html)
 
 ## Verdict
 
-This is the "Map" for everything we are building. It gives us a formal vocabulary to explain *why* we are investing in the **OpenClaw Skill Library (T2)** and the **BugFind Sandbox (A1)**. 
+Use this survey when an agent fails and the team needs to decide which component to train. Its strongest contribution is a vocabulary for specifying an experiment. A paradigm label alone gives no estimate of the improvement or cost on your workload.
 
-**Action:** File this in the `Research/` folder of the **shared-vault**. Use the A1/A2/T1/T2 terminology in all future project designs to ensure we are choosing the right locus of optimization.
+## One wrong answer, four experiments
 
-Source: Adaptation of Agentic AI (arXiv:2512.16301). Summary by Rue (RueClaw/public-data).
+Suppose a support agent retrieves an expired policy and says customers have 30 days to return an item. The current policy says 14. Start with the parameter or artifact that will change. The second question depends on that choice, as [section 3](https://arxiv.org/html/2512.16301v3#S3) makes clear.
+
+| Target | Training signal | Illustrative intervention |
+|---|---|---|
+| A1 · agent | Result of executing a tool call | Reward queries that retrieve the current policy. |
+| A2 · agent | Quality of the agent’s output | Score the answer against the 14-day reference and train the agent on that score. |
+| T1 · tool | Data independent of this agent | Train a retriever on editor-labeled question and document pairs. |
+| T2 · tool | Supervision from agent outputs | Freeze the agent and tune a reranker using which passages led it to correct answers. |
+
+[Section 4](https://arxiv.org/html/2512.16301v3#S4) distinguishes A1 and A2 by the object being evaluated. Both can use automatic checks. A1 can reward a good search even when the agent misreads the result. A2 can reward a lucky guess. Record the retrieved revision alongside the answer to catch both errors.
+
+[Section 5](https://arxiv.org/html/2512.16301v3#S5) distinguishes T1 and T2 by where supervision comes from. A retriever can occupy either role. Simply logging a transcript establishes neither a learning objective nor a useful memory update. If the correct policy is absent from the index, fix coverage before training a reranker.
+
+## What the evidence supports
+
+The authors compare published approaches and evaluation practices across domains. [Section 7](https://arxiv.org/html/2512.16301v3#S7) separates signal quality, changes over time and system performance. That distinction matters when comparing studies with different task sets and tool budgets. [Section 9](https://arxiv.org/html/2512.16301v3#S9) treats joint adaptation as an open problem. Changing both components together makes attribution difficult.
+
+For a first test, hold the questions and model fixed. Replay each question with the original passage and with the current policy supplied directly. If the answer improves only with the replacement, inspect retrieval. If it stays wrong, inspect how the model uses the passage. Repeat on unseen policies to detect memorization. This diagnostic cannot establish a training gain.
+
+## Update notes · 2026-12-30
+
+Checked the public v3 abstract, license and full-text framework against the April review. The earlier review did not pin a revision, so a change in the paper cannot be inferred. Retained the rating, corrected the signal distinction and removed the unsupported claim that verifiable rewards universally outperform other approaches. Added the worked example and field guide. This is a reading of the survey. No training runs or cited benchmarks were reproduced.

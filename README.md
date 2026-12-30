@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [adaptation-agentic-ai.md](reviews/adaptation-agentic-ai.md) [page](reviews/adaptation-agentic-ai.html) | [Jiang et al. · arXiv:2512.16301v3](https://arxiv.org/abs/2512.16301v3) | CC BY 4.0 | 🔥🔥🔥🔥🔥 | Trace a stale policy answer through four ways to train an agent or its retriever. |
 | [spool.md](reviews/spool.md) [page](reviews/spool.html) | [matt-quant-heads-io/spool](https://github.com/matt-quant-heads-io/spool) | MIT | 📚 Study | Trace two verified votes back to one mistaken assumption and compare model calls across swarm protocols. |
 | [bloodykernel.md](reviews/bloodykernel.md) [page](reviews/bloodykernel.html) | [Ataraxy-Labs/bloodykernel](https://github.com/Ataraxy-Labs/bloodykernel) | MIT | 📚 Study | Compare fresh and reused Firecracker guests, then see why a readable ext4 project can still reject edits. |
 | [assemblium.md](reviews/assemblium.md) [page](reviews/assemblium.html) | [abedelez/assemblium](https://github.com/abedelez/assemblium) | MIT | ⚠️ Interesting | Change a link without failing the crawl benchmark, then see why warm WASM reverses the speed comparison. |
