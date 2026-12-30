@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [loci-app.md](reviews/loci-app.md) [page](reviews/loci-app.html) | [sidd-bme/loci-app](https://github.com/sidd-bme/loci-app) | Apache-2.0 | ⚠️ Interesting | Trace a measurement from a plotted point to a corrected mask, then check what survives moving the study. |
 | [pixelogy.md](reviews/pixelogy.md) [page](reviews/pixelogy.html) | [jameshyojaelee/Pixelogy](https://github.com/jameshyojaelee/Pixelogy) | MIT | ⚠️ Interesting | Merge two labels without changing area, then check what survives recipe translation and metrics-only sharing. |
 | [omari.md](reviews/omari.md) [page](reviews/omari.html) | [yamz8/omari](https://github.com/yamz8/omari) | MIT | ⚠️ Interesting | Shift an MRI overlay and expand a synthetic region to see why paired values and volume estimates change independently. |
 | [memoria.md](reviews/memoria.md) [page](reviews/memoria.html) | [DecapodLabs/memoria](https://github.com/DecapodLabs/memoria) | MIT | ⚠️ Interesting | Follow a workshop note through Git-backed recall and see why an offline edit conflicts with a withdrawal. |
