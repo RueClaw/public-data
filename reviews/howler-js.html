@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Howler.js · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hero{display:grid;grid-template-columns:4fr 6fr;gap:5%;align-items:center;margin:34px 0}
+h1{font-size:clamp(48px,6vw,82px)}
+figure{padding:20px;border:1px solid var(--rule);border-radius:16px;background:var(--panel)}
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+details{border:0;text-align:center}
+summary{list-style:none;background:var(--raised);border:1px solid var(--rule);padding:9px 1px;border-radius:6px;font-size:15px}
+details[open] summary{background:var(--accent);color:var(--bg)}
+details .k{display:none}
+.frame{display:none}
+figure:not(:has(details[open])) .f0{display:block}
+.frame strong{font-size:24px}
+code{color:var(--blue);display:block;margin:10px 0;font-size:15px}
+.lane{display:grid;grid-template-columns:105px 1fr;align-items:center;font:700 14px var(--mono);color:var(--muted)}
+svg{width:100%;height:auto}
+.zone{fill:var(--raised);stroke:var(--rule)}
+.ticks{stroke:var(--muted)}
+.moving{color:var(--green)}.held{color:var(--gold)}.reset{color:var(--red)}
+.head,.trail{fill:currentColor}.trail{opacity:.4}.idle .head{display:none}
+.frame p{margin-top:10px;min-height:5em}
+section{border-top:1px solid var(--rule);padding:32px 0}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+.step p{margin-top:10px}
+@media(max-width:850px){.hero,.points{display:block}.hero{margin:18px 0}figure,.step{margin-top:20px}figure{padding:13px}.lane{grid-template-columns:92px 1fr;font-size:13px}summary{font-size:14px}h1{margin:12px 0}.frame p{font-size:16px}}
+figure:has(.s1[open]) .f1{display:block}
+figure:has(.s2[open]) .f2{display:block}
+figure:has(.s3[open]) .f3{display:block}
+figure:has(.s4[open]) .f4{display:block}
+figure:has(.s5[open]) .f5{display:block}
+figure:has(.s6[open]) .f6{display:block}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Browser audio</span><span class="offline-theme"></span></header>
+<main>
+<div class="hero"><div><span class="tag">Deploy candidate · browser playback</span>
+<h1>Howler.js</h1><p class="lead">An ID is a ticket, not a start signal. Watch one request fail and two later voices share a sprite.</p>
+<p>Use Howler for overlapping clips and group controls. Choose a dedicated transport if every beat needs a shared clock.</p></div>
+<figure><div class="k">Silent model / one Howl / select a checkpoint</div>
+<div class="deck"><details name="stage" class="s1"><summary>Denied</summary><span class="k">Stage 2</span></details>
+<details name="stage" class="s2"><summary>Retry</summary><span class="k">Stage 3</span></details>
+<details name="stage" class="s3"><summary>Playing</summary><span class="k">Stage 4</span></details>
+<details name="stage" class="s4"><summary>Pause 42</summary><span class="k">Stage 5</span></details>
+<details name="stage" class="s5"><summary>Stop 42</summary><span class="k">Stage 6</span></details>
+<details name="stage" class="s6"><summary>Unload</summary><span class="k">Stage 7</span></details>
+</div><div class="frame f0"><div class="row"><strong>Queued</strong><span class="tag">Howl · Loading</span></div><code>play() → ID 41</code><div class="lane idle"><b>Waiting</b><svg viewBox="0 0 220 38" aria-label="Waiting"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><div class="lane idle"><b>No start yet</b><svg viewBox="0 0 220 38" aria-label="No start yet"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><p>The group can queue a request before load. Keep the ID but leave the active indicator off.</p></div>
+<div class="frame f1"><div class="row"><strong>Denied</strong><span class="tag">Howl · Loaded</span></div><code>load → playerror(41)</code><div class="lane idle"><b>Rejected</b><svg viewBox="0 0 220 38" aria-label="Rejected"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><div class="lane idle"><b>Offer retry</b><svg viewBox="0 0 220 38" aria-label="Offer retry"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><p>The element’s play promise rejected. No play confirmation. Keep a retry control visible.</p></div>
+<div class="frame f2"><div class="row"><strong>Retry</strong><span class="tag">Howl · Loaded</span></div><code>gesture → unlock · new request</code><div class="lane idle"><b>Retired</b><svg viewBox="0 0 220 38" aria-label="Retired"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><div class="lane idle"><b>42 pending</b><svg viewBox="0 0 220 38" aria-label="42 pending"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><p>One possible order: a gesture unlocks the context and the app requests a fresh voice. Unlock is global, not a receipt for 42.</p></div>
+<div class="frame f3"><div class="row"><strong>Playing</strong><span class="tag">Howl · Loaded</span></div><code>play(42) · play(43)</code><div class="lane moving"><b>42 moving</b><svg viewBox="0 0 220 38" aria-label="42 moving"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="120" height="24"/><circle class="head" cx="130" cy="19" r="7"/></svg></div><div class="lane moving"><b>43 moving</b><svg viewBox="0 0 220 38" aria-label="43 moving"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="50" height="24"/><circle class="head" cx="60" cy="19" r="7"/></svg></div><p>The app requested the sprite twice. Two IDs share one group; each has its own cursor.</p></div>
+<div class="frame f4"><div class="row"><strong>Pause 42</strong><span class="tag">Howl · Loaded</span></div><code>pause(42)</code><div class="lane held"><b>42 held</b><svg viewBox="0 0 220 38" aria-label="42 held"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="120" height="24"/><circle class="head" cx="130" cy="19" r="7"/></svg></div><div class="lane moving"><b>43 moving</b><svg viewBox="0 0 220 38" aria-label="43 moving"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="104" height="24"/><circle class="head" cx="114" cy="19" r="7"/></svg></div><p>Only 42 keeps its previous position for resume. The second voice continues. Neither is available for recycling.</p></div>
+<div class="frame f5"><div class="row"><strong>Stop 42</strong><span class="tag">Howl · Loaded</span></div><code>stop(42)</code><div class="lane reset"><b>42 reset</b><svg viewBox="0 0 220 38" aria-label="42 reset"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><div class="lane moving"><b>43 moving</b><svg viewBox="0 0 220 38" aria-label="43 moving"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="156" height="24"/><circle class="head" cx="166" cy="19" r="7"/></svg></div><p>42 returns to the sprite start and becomes reusable. This is an alternative to resuming the paused voice.</p></div>
+<div class="frame f6"><div class="row"><strong>Unload</strong><span class="tag">Howl · Unloaded</span></div><code>group.unload()</code><div class="lane idle"><b>Removed</b><svg viewBox="0 0 220 38" aria-label="Removed"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><div class="lane idle"><b>Removed</b><svg viewBox="0 0 220 38" aria-label="Removed"><rect class="zone" x="10" y="7" width="200" height="24" rx="4"/><path class="ticks" d="M60 7v24 M110 7v24 M160 7v24"/><rect class="trail" x="10" y="7" width="0" height="24"/><circle class="head" cx="10" cy="19" r="7"/></svg></div><p>The group tears down both slots. Discard its IDs. Unloaded is a group state, not a per-ID event.</p></div>
+<figcaption>Close the active step to return to Queued. Each strip spans one sprite, left to right. Dots mark illustrative positions, not measurements. No sound is loaded.</figcaption></figure></div>
+<section id="key-points"><h2>Key points</h2><div class="points">
+<article class="step"><h3>Wait for the right event</h3><p>A <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L788-L809">queued request</a> already has an ID. Track <b>play</b> by ID; an <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L383-L412">unlock</a> alone says nothing about which voice started.</p></article>
+<article class="step"><h3>Budget for live voices</h3><p>The <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L2055-L2105">pool drains ended slots</a>. Pause 42 and request another sprite: even with pool set to one, 42 can remain reserved. Enforce overlap limits yourself.</p></article>
+<article class="step"><h3>Pick the backend first</h3><p>Web Audio <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L2387-L2482">caches a full decode</a>. HTML5 allows progressive playback, but the <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/plugins/howler.spatial.js#L259-L270">position method</a> skips that path. Keep an alternative visual cue.</p></article>
+</div></section>
+<section><h2>Which boundary failed?</h2><table><caption>Static evidence · separate resource, permission and lifecycle signals</caption>
+<thead><tr><th>Signal</th><th>What to check</th><th>Decision</th></tr></thead><tbody>
+<tr><td>loaderror</td><td><a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L666-L715">Format selection</a> predicts support; actual decoding can fail.</td><td>Check the encoding and delivery. A gesture cannot fix a bad file.</td></tr>
+<tr><td>playerror</td><td>The <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L914-L946">element promise</a> can reject after load.</td><td>Offer a deliberate retry. Do not assume policy was the only possible cause.</td></tr>
+<tr><td>end</td><td>A <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/src/howler.core.js#L1951-L2007">loop boundary</a> also emits end.</td><td>Check looping before releasing a voice in your UI.</td></tr>
+</tbody></table>
+<p>James Simpson / GoldFire Studios · <a href="https://github.com/goldfire/howler.js/blob/1d3053576a860e9854645493ad6c4a72c6cc6e45/LICENSE.md">MIT</a> · reviewed 2026-12-30 UTC at <a href="https://github.com/goldfire/howler.js/commit/1d3053576a860e9854645493ad6c4a72c6cc6e45">master 1d30535</a>. <a href="https://github.com/goldfire/howler.js/releases/tag/v2.2.4">v2.2.4</a> is the latest GitHub release checked. Static source only; no upstream tests or device trials.</p></section>
+<section><h3>First experiment · predict the next cursor</h3><p>Select Playing, Pause 42, then Stop 42. Expect the first dot to hold and then reset while the second advances. Try Denied: neither strip should show progress. This diagram models selected outcomes, not browser timing or guaranteed recovery.</p></section>
+</main>
+<footer><a href="https://github.com/goldfire/howler.js">goldfire/howler.js</a> · <a href="https://github.com/RueClaw/public-data/blob/main/reviews/howler-js.md">Full review</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
