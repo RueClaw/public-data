@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three.js · Shared texture · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:clamp(38px,6vw,76px)}
+.lab{margin:24px 0;display:grid;grid-template-columns:3fr 2fr;background:var(--panel);border:1px solid var(--rule);border-radius:16px}
+figure,.desk{padding:clamp(14px,3vw,36px)}
+.desk{background:var(--wash);border-radius:16px}
+svg{width:100%;display:block}
+svg text{font:700 18px var(--mono);text-anchor:middle;fill:var(--text)}
+.cube{fill:var(--blue);stroke:var(--panel);stroke-width:2}
+.side{fill:var(--accent)}
+.wire{stroke:var(--green);stroke-width:4;fill:none}
+.tile{fill:var(--gold)}
+.ink{fill:var(--raised)}
+.lab:has(.a[open]) .left,.lab:has(.b[open]) .right{opacity:.25}
+.lab:has(.a[open]) .left .wire,.lab:has(.b[open]) .right .wire,.lab:has(.drop[open]) .tile{display:none}
+.lab:has(.drop[open]) .frame{stroke:var(--red);stroke-dasharray:6 4;stroke-width:3}
+summary:focus-visible{outline-offset:-2px}summary{padding-left:7px;font:700 16px var(--mono);color:var(--blue)}
+details[open] summary{color:var(--gold)}
+.result{margin-top:18px;border-left:4px solid;padding-left:14px;color:var(--green)}
+.result b{font-size:22px;display:block;line-height:1.25;margin-bottom:6px}
+.one,.none,.ok,.bad,.lab:has(.a[open],.b[open],.drop[open]) .two{display:none}
+.lab:has(.a[open],.b[open]):not(:has(.a[open]):has(.b[open])):not(:has(.drop[open])) .one,
+.lab:has(.a[open]):has(.b[open]):not(:has(.drop[open])) .none,
+.lab:has(.a[open]):has(.b[open]):has(.drop[open]) .ok,
+.lab:has(.drop[open]):not(:has(.a[open]):has(.b[open])) .bad{display:block}
+.bad{color:var(--red)}.none{color:var(--gold)}
+section{margin:44px 0}
+.points{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{border-top:2px solid var(--accent);padding-top:15px}
+h3{margin-bottom:10px}
+@media(max-width:760px){.lab,.points{grid-template-columns:1fr}header,footer{padding:12px 0}h1{margin:14px 0}.lab{margin:14px 0}figcaption{margin-top:6px;font-size:14px}summary{padding:13px 0}}
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Three.js / r188</span><span class="offline-theme"></span></header>
+<main>
+<h1>Three.js / Who owns the map?</h1>
+<p><strong>✅ Deploy candidate</strong> for custom WebGL 2 viewers. Choose it if you can manage GPU resources yourself. Treat WebGPU as a separate port.</p>
+<div class="lab">
+<figure>
+<svg viewBox="0 0 440 238" aria-label="Two meshes with separate geometry and material linked to one shared checker texture. Lines mark active users.">
+<g class="left">
+<text x="110" y="21">Mesh A</text>
+<path class="cube" d="M110 32 l50 22 v49 l-50 22 -50 -22 v-49 Z"/>
+<path class="cube side" d="M110 76 l50 -22 v49 l-50 22 Z"/>
+<path class="cube ink" d="M110 32 l50 22 -50 22 -50 -22 Z"/>
+<text x="110" y="148">material.map</text>
+<path class="wire" d="M110 157 V191 H220"/>
+</g><g class="right">
+<text x="330" y="21">Mesh B</text>
+<path class="cube" d="M330 32 l50 22 v49 l-50 22 -50 -22 v-49 Z"/>
+<path class="cube side" d="M330 76 l50 -22 v49 l-50 22 Z"/>
+<path class="cube ink" d="M330 32 l50 22 -50 22 -50 -22 Z"/>
+<text x="330" y="148">material.map</text>
+<path class="wire" d="M330 157 V191 H220"/>
+</g>
+<rect class="ink frame" x="190" y="161" width="60" height="60"/>
+<path class="tile" d="M190 161h30v30h-30Z M220 191h30v30h-30Z"/>
+</svg>
+<figcaption>One texture, private geometries and materials. Each line is an active user. A dim cube has left the scene for good. No cache or other owners in this model.</figcaption>
+</figure>
+<div class="desk">
+<div class="k">Try disposing first · toggle to undo</div>
+<details class="a"><summary>Retire mesh A</summary>A out · private resources disposed.</details>
+<details class="b"><summary>Retire mesh B</summary>B out · private resources disposed.</details>
+<details class="drop"><summary>map.dispose()</summary>Texture disposal requested.</details>
+<div class="result two"><b>2 users · keep</b>Both materials need the checker.</div>
+<div class="result one"><b>1 user · keep</b>The remaining cube still samples the same texture.</div>
+<div class="result none"><b>0 users · release due</b>Neither material disposed the map. Call map.dispose() now.</div>
+<div class="result bad"><b>Too early · still in use</b>A later draw may upload the texture again. Undo disposal, then retire both meshes.</div>
+<div class="result ok"><b>0 users · released</b>Safe if both retired before disposal. Check for hidden owners in a real app.</div>
+</div></div>
+<p class="lead">These switches compare snapshots, not event history. The checker represents a resource, not a prediction of missing pixels.</p>
+<section id="key-points"><h2>Key points</h2><div class="points">
+<article class="step"><h3>Removal changes the tree</h3><p><a href="https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/core/Object3D.js#L822-L851">remove()</a> detaches a child. Retirement here also calls two explicit disposals. Skip those if the mesh will return.</p></article>
+<article class="step"><h3>Count users per resource</h3><p>The <a href="https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/manual/pages/how-to-dispose-of-objects.html">disposal guide</a> separates textures from materials. A third owner in a cache would change the zero-user answer to keep.</p></article>
+<article class="step"><h3>Fallback keeps the new API</h3><p>The <a href="https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/manual/pages/webgpurenderer.html#L144-L158">WebGPU guide</a> excludes legacy shader hooks even with a WebGL 2 backend. Keep WebGLRenderer or port to nodes and TSL.</p></article>
+</div></section>
+<table><caption>Evidence · r188 static review, not a GPU measurement</caption>
+<thead><tr><th>Check</th><th>What the source shows</th><th>Decision</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/loaders/TextureLoader.js#L50-L73">Loader</a></td><td>The texture handle returns before the image callback.</td><td>Wait for loading before judging color.</td></tr>
+<tr><td><a href="https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/renderers/WebGLRenderer.js#L688-L689">Buffer</a></td><td>Pixel ratio scales both dimensions.</td><td>Budget four times the pixels at 2×.</td></tr>
+<tr><td><a href="https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/objects/InstancedMesh.js#L268-L308">Picking</a></td><td>After a sphere hit, raycasting visits instances.</td><td>Time picking separately from drawing.</td></tr>
+</tbody></table>
+<section><h2>Try one scene swap</h2><p>Render two boxes sharing one map. Retire A and confirm B keeps its pattern. Retire B, release the map and repeat. Watch WebGL renderer.info.memory for a plateau, not zero: internal caches can persist. A correct picture alone cannot rule out wasteful reuploads.</p></section>
+</main>
+<footer>three.js authors · MIT core · 2026-12-30 UTC · Independent model <a href="https://github.com/RueClaw/public-data/blob/main/reviews/three-js.md">Full review</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>
