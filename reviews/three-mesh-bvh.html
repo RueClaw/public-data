@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>three-mesh-bvh · Field guide</title>
+<style>
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1{font-size:clamp(38px,6vw,76px)}
+.lead{max-width:78ch}
+figure{margin:24px 0;background:var(--panel);border:1px solid var(--rule);padding:clamp(12px,2vw,26px);border-radius:12px}
+.lab{display:grid;grid-template-columns:1fr 2fr;gap:4%}
+svg{width:100%;display:block}
+text{fill:var(--text);font:15px var(--mono)}
+.box,.ray,.trace{stroke:var(--gold);stroke-width:2;fill:none}
+.ray{stroke:var(--blue);stroke-dasharray:4 4}
+.tri{fill:var(--accent);fill-opacity:.42;stroke:var(--accent)}
+.hit{fill:var(--green);stroke:var(--bg);stroke-width:2}
+.trace{stroke:var(--muted);stroke-width:1}
+.result{padding:10px 14px;background:var(--bg);border-left:4px solid var(--gold)}
+details[open]{background:var(--wash)}
+summary{padding:12px 6px}
+section{margin:50px 0}
+.step{display:grid;grid-template-columns:1fr 2fr;gap:16px;padding:16px 0;border-top:1px solid var(--rule)}
+.alt,figure:has(details[open]) .base{display:none}
+@media(max-width:700px){.lab,.step{display:block}summary{padding:9px 4px}.step h3{margin-bottom:8px}svg{margin:10px 0}}
+figure:has(.p0[open]) .v0{display:block}
+figure:has(.p1[open]) .v1{display:block}
+figure:has(.p2[open]) .v2{display:block}
+figure:has(.p3[open]) .v3{display:block}
+
+</style>
+</head>
+<body>
+<header><span class="k"><span class="mark"></span>Field guides / Spatial queries</span><span class="offline-theme"></span></header>
+<main>
+<h1>Why did the pick miss?</h1>
+<p class="lead"><b>three-mesh-bvh · Deploy candidate</b> for repeated picks on dense, stable meshes. The speedup comes from skipping triangles. A stale box can skip the very face you want.</p>
+<figure><div class="lab"><div><span class="k">Edit the geometry</span><details name="pose" class="p0"><summary>01 / Move A</summary></details><details name="pose" class="p1"><summary>02 / Refit A</summary></details><details name="pose" class="p2"><summary>03 / Add B, refit only</summary></details><details name="pose" class="p3"><summary>04 / Rebuild for A + B</summary></details></div><div>
+<svg viewBox="0 0 360 209" aria-label="Front view of triangle A and optional B. The gold box limits triangle tests. A dashed blue ray points into the page at the crosshair.">
+<path class="trace" d="M20 148H340 M30 144v8 M90 144v8 M150 144v8 M210 144v8 M270 144v8 M330 144v8"/>
+<text x="25" y="170">0</text><text x="85" y="170">2</text><text x="145" y="170">4</text><text x="205" y="170">6</text><text x="265" y="170">8</text><text x="325" y="170">10</text><text x="23" y="23">XY / local</text><text x="215" y="23">ray along −Z</text><g class="base"><polygon class="tri" points="30,132 60,42 90,132"/><text x="54" y="123">A</text><rect class="box" x="30" y="42" width="60" height="90"/><circle class="ray" cx="180" cy="87" r="13"/><path class="ray" d="M156 87h48 M180 63v48"/><text x="16" y="197">Box x: 0–2</text><text x="199" y="197">Ray x: 5</text></g><g class="alt v0"><polygon class="tri" points="150,132 180,42 210,132"/><text x="174" y="123">A</text><rect class="box" x="30" y="42" width="60" height="90"/><circle class="ray" cx="180" cy="87" r="13"/><path class="ray" d="M156 87h48 M180 63v48"/><text x="16" y="197">Box x: 0–2</text><text x="199" y="197">Ray x: 5</text></g><g class="alt v1"><polygon class="tri" points="150,132 180,42 210,132"/><text x="174" y="123">A</text><rect class="box" x="150" y="42" width="60" height="90"/><circle class="ray" cx="180" cy="87" r="13"/><path class="ray" d="M156 87h48 M180 63v48"/><circle class="hit" cx="180" cy="87" r="6"/><text x="16" y="197">Box x: 4–6</text><text x="199" y="197">Ray x: 5</text></g><g class="alt v2"><polygon class="tri" points="150,132 180,42 210,132"/><text x="174" y="123">A</text><polygon class="tri" points="270,132 300,42 330,132"/><text x="294" y="123">B</text><rect class="box" x="150" y="42" width="60" height="90"/><circle class="ray" cx="300" cy="87" r="13"/><path class="ray" d="M276 87h48 M300 63v48"/><text x="16" y="197">Box x: 4–6</text><text x="199" y="197">Ray x: 9</text></g><g class="alt v3"><polygon class="tri" points="150,132 180,42 210,132"/><text x="174" y="123">A</text><polygon class="tri" points="270,132 300,42 330,132"/><text x="294" y="123">B</text><rect class="box" x="150" y="42" width="180" height="90"/><circle class="ray" cx="300" cy="87" r="13"/><path class="ray" d="M276 87h48 M300 63v48"/><circle class="hit" cx="300" cy="87" r="6"/><text x="16" y="197">Box x: 4–10</text><text x="199" y="197">Ray x: 9</text></g></svg><div class="result"><p class="base"><b>Skip root → Clean miss.</b> A is left of the ray. Move A onto the crosshair without updating its box.</p><p class="alt v0"><b>Skip root → False miss.</b> A moved four units. The old box rejects the ray before the triangle test.</p><p class="alt v1"><b>Test A → Hit A.</b> The same leaf now surrounds A. The ray reaches the triangle at z = 0.</p><p class="alt v2"><b>Skip root → False miss.</b> Aim at B. Updating the old leaf cannot add a triangle to its range.</p><p class="alt v3"><b>Test A + B → Hit B.</b> The fresh leaf covers both triangles. Only B crosses the new ray.</p></div></div></div>
+<figcaption>Synthetic single-leaf tree, not a runtime trace. Gold = stored bounds, purple = current faces, blue = aim. Each step selects a snapshot; close it to reset. The <a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/core/cast/raycast.template.js">root test</a> runs before any face test.</figcaption></figure>
+<section id="key-points"><h2>Key points</h2>
+<div class="step"><h3>Move the object or edit a face?</h3><p>Object motion changes the transform, not local vertices. For vertex edits, <a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/core/MeshBVH.js#L488">refit</a> updates boxes, not membership. Rebuild after topology changes or when deformation makes too many boxes overlap.</p></div>
+<div class="step"><h3>Which distance?</h3><p>Scale X by two. A local +X hit at 3 lies 6 world units away, outside a world far limit of 5. The <a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/core/MeshBVH.js#L431">mesh adapter</a> clips at 2.5 locally. Along unscaled Y the same limit stays 5.</p></div>
+<div class="step"><h3>First in which tree?</h3><p>With ordinary Raycaster traversal, firstHitOnly selects one closest hit per accelerated mesh, not a scene stop. <a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/core/ObjectBVH.js#L171">ObjectBVH.raycast</a> can instead track one closest hit across its indexed set.</p></div>
+<div class="step"><h3>Can face IDs move?</h3><p>Default builds can reorder the index. Choose <a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/core/GeometryBVH.js#L157">indirect mode</a> for external face labels. Neither layout restores faces omitted from the covered ranges.</p></div></section>
+<h2>Before shipping</h2>
+<table><caption>Evidence from v0.10.1 · static reading, no upstream tests or timing</caption><thead><tr><th>Check</th><th>Decision</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/benchmark/run-benchmark.js">Build cost</a></td><td>Compare native picks against CENTER and SAH including construction and memory. Synthetic geometry cannot predict your frame budget.</td></tr>
+<tr><td><a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/workers/GenerateMeshBVHWorker.js">Ownership</a></td><td>Copies by default. Transferring ordinary buffers interrupts access until returned.</td></tr>
+<tr><td><a href="https://github.com/gkjohnson/three-mesh-bvh/blob/3db180e5d24e44036b88a76fbdb6579278b80730/src/core/SkinnedMeshBVH.js">Pose</a></td><td>For skinning, update the skeleton and refit the posed tree. A static index does not follow bones.</td></tr>
+</tbody></table>
+<h3>Try two rays first</h3><p>Compare native and accelerated picks at x = 5 and 9 on fresh copies with updated geometry bounds. After moving A and refitting, expect A only at 5. After adding B and rebuilding, expect both picks to land. Keep groups and material sides identical or the comparison tests a different question.</p>
+<a class="cta" href="https://github.com/RueClaw/public-data/blob/main/reviews/three-mesh-bvh.md">Read the review</a>
+</main>
+<footer><span>2026-12-30 · Garrett Johnson · MIT · v0.10.1</span><a href="https://github.com/gkjohnson/three-mesh-bvh/tree/3db180e5d24e44036b88a76fbdb6579278b80730">Reviewed source</a></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
+</script>
+</body>
+</html>

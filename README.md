@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [three-mesh-bvh.md](reviews/three-mesh-bvh.md) [page](reviews/three-mesh-bvh.html) | [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | MIT | ✅ Deploy candidate | Move a triangle past its stored box to see when to refit, rebuild or index the scene instead. |
 | [vite.md](reviews/vite.md) [page](reviews/vite.html) | [vitejs/vite](https://github.com/vitejs/vite) | MIT | ✅ Deploy candidate | Follow a formatter edit to an HMR boundary, then see how Rolldown packages a lazy receipt route. |
 | [jolt-physics-js.md](reviews/jolt-physics-js.md) [page](reviews/jolt-physics-js.html) | [jrouwe/JoltPhysics.js](https://github.com/jrouwe/JoltPhysics.js) | MIT | ⚠️ Interesting | Trace a 100 ms hitch through the JS binding, then check WASM loading, shape ownership and worker requirements. |
 | [loci-app.md](reviews/loci-app.md) [page](reviews/loci-app.html) | [sidd-bme/loci-app](https://github.com/sidd-bme/loci-app) | Apache-2.0 | ⚠️ Interesting | Trace a measurement from a plotted point to a corrected mask, then check what survives moving the study. |
