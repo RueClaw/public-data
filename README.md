@@ -63,6 +63,7 @@ Repository tracking:
 
 | File | Source | License | Rating | Description |
 |------|--------|---------|--------|-------------|
+| [hadrian.md](reviews/hadrian.md) [page](reviews/hadrian.html) | [hadriangateway/hadrian](https://github.com/hadriangateway/hadrian) | Apache-2.0 OR MIT | 📚 Study | Settle two chats in either order to see why atomic reservations cannot cap the final bill. |
 | [three-js.md](reviews/three-js.md) [page](reviews/three-js.html) | [mrdoob/three.js](https://github.com/mrdoob/three.js) | MIT core | ✅ Deploy candidate | Retire two meshes sharing one texture and see when disposal is safe. Compare WebGL 2 and WebGPU migration paths. |
 | [three-mesh-bvh.md](reviews/three-mesh-bvh.md) [page](reviews/three-mesh-bvh.html) | [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | MIT | ✅ Deploy candidate | Move a triangle past its stored box to see when to refit, rebuild or index the scene instead. |
 | [tone-js.md](reviews/tone-js.md) [page](reviews/tone-js.html) | [Tonejs/Tone.js](https://github.com/Tonejs/Tone.js) | MIT | ✅ Deploy candidate | Shift callback arrival against a fixed Transport target, then separate frame timing, loading and cleanup. |
