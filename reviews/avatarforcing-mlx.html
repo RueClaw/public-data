@@ -1,306 +1,198 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AvatarForcing MLX — Review</title>
-<meta name="description" content="Interactive talking-head research on Apple Silicon, with MLX motion generation and PyTorch MPS decoding.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AvatarForcing MLX · Field guide</title>
 <style>
-  :root {
-    --bg: #0b0e14; --bg-raised: #11151f; --bg-card: #151a26; --line: #232a3a;
-    --text: #e6e9f0; --text-dim: #9aa3b5; --text-faint: #626c80;
-    --accent: #7aa2ff; --accent-soft: rgba(122,162,255,.12);
-    --deploy: #3fb96f; --interesting: #d9a13b; --study: #4f8fdd; --harvest: #9a6fd8; --pass: #d15454;
-    --verdict: var(--interesting);
-    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg); color: var(--text); font-family: var(--sans);
-    line-height: 1.6; -webkit-font-smoothing: antialiased;
-  }
-  ::selection { background: var(--accent-soft); }
+:root{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="catppuccin"]{--bg:#181825;--panel:#1e1e2e;--raised:#252536;--hover:#2d2b40;--line:#363449;--text:#cdd6f4;--muted:#a6adc8;--accent:#cba6f7;--soft:#cba6f714;--green:#a6e3a1;--gold:#f9e2af;--blue:#89b4fa;--red:#f38ba8;--shadow:#0003;color-scheme:dark}
+html[data-theme="dracula"]{--bg:#21222c;--panel:#282a36;--raised:#30323f;--hover:#3b3d50;--line:#45475b;--text:#f8f8f2;--muted:#b4b6cc;--accent:#bd93f9;--soft:#bd93f916;--green:#50fa7b;--gold:#f1fa8c;--blue:#8be9fd;--red:#ff79c6}
+html[data-theme="nord"]{--bg:#272d38;--panel:#2e3440;--raised:#353e4c;--hover:#3b4656;--line:#465365;--text:#eceff4;--muted:#b5c1d3;--accent:#88c0d0;--soft:#88c0d014;--green:#a3be8c;--gold:#ebcb8b;--blue:#81a1c1;--red:#bf616a}
+html[data-theme="tokyo"]{--bg:#16161e;--panel:#1a1b26;--raised:#212334;--hover:#292d43;--line:#353a54;--text:#c0caf5;--muted:#a0abd1;--accent:#7aa2f7;--soft:#7aa2f714;--green:#9ece6a;--gold:#e0af68;--blue:#7dcfff;--red:#f7768e}
+html[data-theme="solarized"]{--bg:#eee8d5;--panel:#fdf6e3;--raised:#f6eed9;--hover:#e9e0c7;--line:#d5cbb1;--text:#334e55;--muted:#586e75;--accent:#8e4b12;--soft:#b5890012;--green:#5d7100;--gold:#8e6100;--blue:#226e9c;--red:#b42b28;--shadow:#6a5a3012;color-scheme:light}
+html[data-theme="paper"]{--bg:#f0efeb;--panel:#faf9f6;--raised:#f1f0ec;--hover:#e9e7e0;--line:#dedbd3;--text:#252b29;--muted:#646a64;--accent:#6e4eb5;--soft:#6e4eb510;--green:#306f4f;--gold:#8b6413;--blue:#376da8;--red:#ad4250;--shadow:#30251a12;color-scheme:light}
+*{box-sizing:border-box}
+:root{--mono:ui-monospace,Consolas,monospace;--wash:color-mix(in srgb,var(--accent) 12%,var(--panel));--rule:color-mix(in srgb,var(--muted) 36%,var(--bg))}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1160px,91%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0}
+header{border-bottom:1px solid var(--rule)}
+footer{color:var(--muted);font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.k,th,.tag,select{font:700 12px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.k{color:var(--accent)}
+.mark{display:inline-block;vertical-align:middle;width:24px;height:18px;background:repeating-linear-gradient(115deg,var(--accent) 0 4px,transparent 4px 7px);margin-right:12px}
+select{padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--rule);border-radius:6px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{letter-spacing:-.055em;line-height:1.02}
+h1{font-size:clamp(52px,7.4vw,98px);margin:22px 0}
+h2{font-size:clamp(34px,4.5vw,60px);margin:12px 0 24px}
+h3{font-size:21px;line-height:1.25;letter-spacing:-.025em}
+p{max-width:68ch}
+p+p{margin-top:12px}
+.lead,figcaption{color:var(--muted)}
+.lead{font-size:clamp(18px,1.7vw,22px);max-width:44ch}
+.tag{color:var(--green);border:1px solid currentColor;border-radius:30px;padding:4px 12px;display:inline-block}
+.cta{display:inline-block;color:var(--bg);background:var(--accent);font-weight:750;text-decoration:none;padding:13px 21px;border-radius:7px;margin-top:24px}
+.cta:hover{color:var(--bg);background:var(--blue)}
+figcaption{font-size:15px;margin-top:16px}
+details{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:16px 0;font-weight:700}
+summary:hover,details[open] summary{color:var(--accent)}
+details p{padding:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:26px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);padding:10px 0}
+td,th{padding:14px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{background:var(--panel);color:var(--muted)}
+@media(max-width:760px){td,th{padding:10px 5px}td{font-size:14px}th{letter-spacing:0}header{gap:8px}.k,select{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  /* ── Nav ─────────────────────────────────────────── */
-  nav {
-    position: sticky; top: 0; z-index: 50; display: flex; gap: 4px; align-items: center;
-    padding: 10px 20px; background: rgba(11,14,20,.85); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line); overflow-x: auto;
-  }
-  nav .brand { font-family: var(--mono); font-size: 13px; color: var(--text-faint); margin-right: auto; white-space: nowrap; }
-  nav a {
-    color: var(--text-dim); text-decoration: none; font-size: 13px; padding: 6px 12px;
-    border-radius: 8px; white-space: nowrap; transition: color .15s, background .15s;
-  }
-  nav a:hover { color: var(--text); background: var(--bg-card); }
-  nav a.active { color: var(--accent); background: var(--accent-soft); }
+section{padding:38px 0;border-bottom:1px solid var(--rule)}
+.split,.points{display:grid;gap:28px;align-items:center;grid-template-columns:4fr 5fr}
+.points{grid-template-columns:repeat(3,1fr);align-items:start}
+h1{font-size:clamp(35px,5.6vw,76px)}
+h3,h4{margin:15px 0 8px}
+h4{color:var(--blue)}
+figure{background:var(--panel);padding:clamp(14px,3vw,32px);border:1px solid var(--rule);border-radius:16px}
+.reel{display:flex;gap:3px;margin:12px 0 26px;width:80%}
+.reel span{flex:1;aspect-ratio:2/3;background:var(--wash);border-block:4px dotted var(--accent);display:grid;place-items:center;color:var(--accent);font:700 12px var(--mono)}
+.track{position:relative;height:36px;background:var(--raised);display:flex;margin:8px 0}
+.track:after{content:"";position:absolute;left:80%;top:-12px;bottom:-10px;border-left:2px dashed var(--text)}
+.work{width:47%;background:var(--green)}
+.extra{width:0;background:repeating-linear-gradient(120deg,var(--gold) 0 5px,var(--panel) 5px 8px)}
+.axis{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--muted)}
+.axis b{position:absolute;left:80%;transform:translateX(-50%);color:var(--text)}
+.axis{position:relative}
+summary:focus-visible{outline-offset:-2px}
+summary{padding-inline:6px}
+.out{font:bold clamp(23px,3vw,35px)/1.2 system-ui;color:var(--green);margin-top:22px}
+.late,figure:has(details[open]) .early{display:none}
+figure:has(details[open]) .late{display:block;color:var(--gold)}
+figure:has(details[open]) .extra{width:40%}
+figure details{margin-top:12px;border-top:1px solid var(--rule)}
+td:first-child{width:31%}
+p,td,a{overflow-wrap:anywhere}
+@media(max-width:850px){.split,.points{grid-template-columns:1fr;gap:14px}section{padding:23px 0}}
 
-  main { max-width: 880px; margin: 0 auto; padding: 0 20px 120px; }
-  section { padding-top: 72px; margin-top: -40px; }
-
-  /* ── Hero ────────────────────────────────────────── */
-  .hero { padding: 88px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero .kicker {
-    font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--text-faint); margin-bottom: 16px;
-  }
-  .hero h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-  .hero .one-liner { font-size: 18px; color: var(--text-dim); max-width: 640px; margin-top: 16px; }
-  .verdict-pill {
-    display: inline-flex; align-items: center; gap: 8px; margin-top: 24px;
-    padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px;
-    color: var(--verdict); background: color-mix(in srgb, var(--verdict) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--verdict) 40%, transparent);
-  }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
-  .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-    padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised);
-  }
-  .chip a { color: var(--accent); text-decoration: none; }
-  .stats { display: flex; gap: 40px; margin-top: 32px; }
-  .stat .num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat .lbl { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; }
-
-  /* ── Section headers ─────────────────────────────── */
-  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
-  .section-sub { color: var(--text-dim); margin-bottom: 32px; }
-
-  /* ── Key points walkthrough ──────────────────────── */
-  .steps { display: flex; flex-direction: column; gap: 16px; counter-reset: step; }
-  .step {
-    display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 24px;
-    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
-    opacity: 0; transform: translateY(16px); transition: opacity .5s ease, transform .5s ease;
-  }
-  .step.revealed { opacity: 1; transform: none; }
-  .step .n {
-    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-    font-family: var(--mono); font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid rgba(122,162,255,.25);
-  }
-  .step h3 { font-size: 17px; margin-bottom: 6px; }
-  .step p { color: var(--text-dim); font-size: 15px; }
-  .step code, dd code, p code, li code {
-    font-family: var(--mono); font-size: .88em; background: var(--bg);
-    padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line);
-  }
-
-  /* ── Deep dive tabs ──────────────────────────────── */
-  .tabbar { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
-  .tabbar button {
-    appearance: none; background: none; border: none; cursor: pointer; padding: 10px 16px;
-    color: var(--text-dim); font: inherit; font-size: 14px; font-weight: 600;
-    border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
-  }
-  .tabbar button:hover { color: var(--text); }
-  .tabbar button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
-  .panel[hidden] { display: none; }
-  .panel h4 { font-size: 16px; margin: 24px 0 8px; }
-  .panel p, .panel li { color: var(--text-dim); font-size: 15px; }
-  .panel ul { padding-left: 22px; }
-  .panel li { margin-bottom: 6px; }
-  .panel pre {
-    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px; overflow-x: auto; margin: 12px 0;
-  }
-  .panel pre code { font-family: var(--mono); font-size: 13px; color: var(--text); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 16px; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
-  td:first-child { color: var(--text-dim); font-weight: 600; white-space: nowrap; }
-
-  /* ── Verdict ─────────────────────────────────────── */
-  .verdict-block {
-    border: 1px solid color-mix(in srgb, var(--verdict) 35%, transparent);
-    background: color-mix(in srgb, var(--verdict) 7%, var(--bg-card));
-    border-radius: 16px; padding: 32px;
-  }
-  .verdict-block .big { font-size: 22px; font-weight: 700; margin-bottom: 10px; color: var(--verdict); }
-  .verdict-block p { color: var(--text-dim); }
-
-  footer {
-    margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--line);
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    font-size: 13px; color: var(--text-faint);
-  }
-  footer a { color: var(--accent); text-decoration: none; }
-
-  @media (max-width: 640px) {
-    .step { grid-template-columns: 1fr; }
-    .stats { gap: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .step { opacity: 1; transform: none; transition: none; }
-  }
 </style>
 </head>
 <body>
-
-<nav>
-  <span class="brand">review / avatarforcing-mlx</span>
-  <a href="#overview">Overview</a>
-  <a href="#key-points">Key points</a>
-  <a href="#deep-dive">Deep dive</a>
-  <a href="#verdict">Verdict</a>
-</nav>
-
+<header><span class="k"><span class="mark"></span>Field guides / Video synthesis</span><span class="offline-theme"></span></header>
 <main>
-
-  <section class="hero" id="overview">
-    <div class="kicker">johnrobinsn/avatarforcing-mlx · reviewed 2026-11-27</div>
-    <h1>AvatarForcing MLX</h1>
-    <p class="one-liner">Interactive talking-head research on Apple Silicon, with MLX motion generation and PyTorch MPS decoding.</p>
-    <div class="verdict-pill">⚠️ Interesting</div>
-    <div class="chips">
-      <span class="chip">CC BY-NC 4.0; model rights separate</span>
-      <span class="chip">Python · MLX · PyTorch MPS</span>
-      <span class="chip"><a href="https://github.com/johnrobinsn/avatarforcing-mlx">johnrobinsn/avatarforcing-mlx ↗</a></span>
-      <span class="chip"><a href="https://github.com/johnrobinsn/avatarforcing-mlx/commit/d83df52b1d891cae7d12d68b247af7be6e6def07">source d83df52</a></span>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="num">9</div><div class="lbl">Stars</div></div>
-      <div class="stat"><div class="num">2</div><div class="lbl">Forks</div></div>
-    </div>
-  </section>
-
-  <section id="key-points">
-    <h2>Key points</h2>
-    <p class="section-sub">What matters most, in order.</p>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><div><h3>Hybrid acceleration, not an all-MLX rewrite</h3><p>The transformer and sampler run in MLX; encoders and optimized decoding stay on PyTorch MPS. Partner audio and face conditioning are implemented.</p></div></div>
-      <div class="step"><div class="n">2</div><div><h3>Warm throughput is not conversational latency</h3><p>The author reports 210–235 ms per 400 ms video block on an M5 with 32 GB. Startup, feature extraction, encoding and presentation are outside that timing.</p></div></div>
-      <div class="step"><div class="n">3</div><div><h3>Useful parity evidence, unresolved deployment gates</h3><p>Strict sampling tests use CPU fp32 with a scaled 1e-3 tolerance, not blanket GPU 1e-5 parity. Model integrity, crash recovery, consent and non-commercial/derivative rights need attention.</p></div></div>
-
-    </div>
-  </section>
-
-  <section id="deep-dive">
-    <h2>Deep dive</h2>
-    <p class="section-sub">Into the repo itself.</p>
-    <div class="tabbar" role="tablist" aria-label="Deep dive sections">
-      <button role="tab" aria-selected="true" aria-controls="tab-stack" id="btn-stack">Stack</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-features" id="btn-features">Features</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-arch" id="btn-arch">Architecture</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-compare" id="btn-compare">Comparison</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-selfhost" id="btn-selfhost">Self-hosting</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="tab-stack" aria-labelledby="btn-stack">
-      <table><tbody>
+<section class="split">
+<div><span class="tag">Interesting · Research port</span>
+<h1>AvatarForcing MLX</h1>
+<p class="lead">Can a talking portrait keep up with speech? On one M5 Mac, warm synthesis beats the playback clock. The first reply is still an open question.</p>
+<p>Study John Robinson’s hybrid pipeline for local experiments. Before promising live conversation, measure the wait from speech to the first visible frame.</p>
+<p class="k">Static review · 27 November 2026</p></div>
+<figure>
+<h3>Ten frames buy 400 ms</h3>
+<p>At 25 fps, each frame plays for 40 ms.</p>
+<div class="reel"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+<div class="k">Warm synthesis · 235 ms</div>
+<div class="track"><div class="work"></div><div class="extra"></div></div>
+<div class="axis"><span>0 ms</span><b>400</b><span>500</span></div>
+<div class="out"><span class="early">165 ms to spare</span><span class="late">35 ms behind per block</span></div>
+<details><summary>Add 200 ms of serial work</summary>
+<p>The striped segment represents hypothetical processing that cannot overlap synthesis. At 435 ms per block, ten blocks accumulate 350 ms of delay unless the player drops work or draws on a buffer.</p></details>
+<figcaption>The dashed line marks the playback deadline. Green uses the slower end of the author’s <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/docs/PERF.md">210–235 ms range</a>. Only 165 ms of extra serial work fits at that pace. Startup is outside this calculation.</figcaption>
+</figure></section>
+<section id="key-points"><h2>Key points</h2><div class="points">
+<div class="step"><span class="k">01 / Portrait + speech</span><h3>Start the clock at input</h3><p>The CLI reads the whole clip and the primer uses up to 50 frames of conditioning. A zero in the primer’s timing field leaves startup unmeasured.</p></div>
+<div class="step"><span class="k">02 / Motion → pixels</span><h3>Profile the decoder first</h3><p>MLX generates motion in about 58–65 ms. PyTorch MPS spends 150–165 ms turning it into pixels. A flow-only benchmark skips the larger cost.</p></div>
+<div class="step"><span class="k">03 / Frames → file</span><h3>Budget for the whole clip</h3><p>The CLI keeps frames in memory until MP4 export. Try short clips first. An interrupted job has no durable sampler checkpoint to resume from.</p></div>
+</div></section>
+<section><h2>What does the benchmark settle?</h2>
+<table><caption>Evidence from the reviewed revision · Author measurements and static inspection</caption>
+<thead><tr><th>Question</th><th>Finding and limit</th></tr></thead><tbody>
+<tr><td>Can it sustain playback?</td><td><a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/docs/PERF.md">PERF</a> reports 1.7–1.9× on a base M5 MacBook Pro with 32 GB at 512×512 and nfe=10. Other Macs and long sessions remain unverified.</td></tr>
+<tr><td>When can I see a frame?</td><td>The <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/pipeline.py">pipeline</a> warms the decoder before steady timing. Loading, feature extraction and display need separate measurements.</td></tr>
+<tr><td>Should I lower precision?</td><td>On the same six-second clip, mean frame SSIM against the reference fell from 0.9975 to 0.976 with bf16 flow. Keep fp32 flow as a baseline and judge lip sync separately.</td></tr>
+</tbody></table></section>
+<section><h2>Runtime stack</h2>
+<table><tbody>
         <tr><td>Runtime</td><td>Python 3.11–3.12 · MLX 0.32.4 · torch 2.15.0 lock</td></tr><tr><td>Media</td><td>PyAV/Pillow · 512×512 · 25 fps · mono 16 kHz</td></tr><tr><td>Service</td><td>No hosted endpoint, database or authentication supplied</td></tr>
       </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-features" aria-labelledby="btn-features" hidden>
-      <p>This is an inference library and local CLI, not a training stack, voice synthesizer, webcam app or hosted service. It ports the flow transformer and diffusion-forcing sampler while retaining the original motion/audio encoders and motion decoder in PyTorch. Partner conditioning is real code, not just a roadmap item: the sampler supports unconditional, avatar-audio and user-conditioning guidance branches. With no user input, the redundant third branch is removed. [1–4]</p>
+</section>
+<section><h2>Inside the sampler</h2>
+<p>This is an inference library and local CLI, not a training stack, voice synthesizer, webcam app or hosted service. It ports the flow transformer and diffusion-forcing sampler while retaining the original motion/audio encoders and motion decoder in PyTorch. Partner conditioning is real code, not just a roadmap item: the sampler supports unconditional, avatar-audio and user-conditioning guidance branches. With no user input, the redundant third branch is removed. [1–4]</p>
 <p>The port explicitly disclaims affiliation with the original authors. It targets AvatarForcing revision <strong>507e3046ad539c938e0412ac7a74cf6e3ba2a61c</strong>, names changed and vendored files in NOTICE, and includes tests for their correspondence. It is not a GitHub fork according to public metadata; that does not negate its declared derivative relationship. Upstream authors are Taekyung Ki, Sangwon Jang, Jaehyeong Jo, Jaehong Yoon and Sung Ju Hwang. [5,9]</p>
-<h4>Selective acceleration with explicit tradeoffs</h4>
+<h3>Selective acceleration with explicit tradeoffs</h3>
 <p>The transformer uses MLX fast attention and offset-based RoPE; the decoder remains MPS because the author measured MLX high-resolution convolutions as slower. Decoder rewrites replace batch-grouped modulated convolution with shared-weight convolution and modulation, optimize up/downsampling, and cache sampling grids. Algebraic equivalence is not bitwise equality at reduced precision. The pipeline automatically applies the process-global decoder patch; it is not merely an optional fast path when using AvatarPipeline. Compilation can be disabled, but no automatic compile-failure fallback is implemented. [2–4]</p>
-<h4>Interactive conditioning and bounded latent context</h4>
+<h3>Interactive conditioning and bounded latent context</h3>
 <p>A 50-frame primer precedes 10-frame blocks with two overlap frames. The transformer has rolling 38-slot self-attention and two-slot cross-attention caches. Offset RoPE avoids the original fixed 1,024-position lookup limit; this is not evidence that unlimited sessions have been endurance-tested. Float64 schedule coefficients are precomputed in NumPy and applied in MLX; the final zero-to-zero no-op denoise step is skipped. [3,4]</p>
-<h4>Precision is measured rather than hidden</h4>
+<h3>Precision is measured rather than hidden</h3>
 <p>The default is fp32 flow with fp16 decoding, not aggressive bf16 everywhere. PERF reports default frame SSIM means 0.9987 on the upstream sample and 0.9975 on a second six-second clip; bf16 flow falls to 0.976 on the latter. These are author-reported reference-fidelity measurements, not independently established realism, lip-sync, identity preservation or fairness results. [2,7]</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-arch" aria-labelledby="btn-arch" hidden>
-      <p>Portrait → MPS motion encoder/reference features; speech → MPS wav2vec2/audio projection; optional partner audio/video → corresponding conditioning; MLX sampler → motion latents; MPS decoder → RGB; PyAV → MP4. Cross-framework bridges use CPU/NumPy conversions rather than demonstrating a zero-copy pipeline. Reference encoding warms and compiles the decoder before steady-state timing begins. [3,6]</p>
+</section>
+<section><h2>Timing, rights and recovery</h2>
+<p>Portrait → MPS motion encoder/reference features; speech → MPS wav2vec2/audio projection; optional partner audio/video → corresponding conditioning; MLX sampler → motion latents; MPS decoder → RGB; PyAV → MP4. Cross-framework bridges use CPU/NumPy conversions rather than demonstrating a zero-copy pipeline. Reference encoding warms and compiles the decoder before steady-state timing begins. [3,6]</p>
 <p>The model tree mirrors upstream parameter names. Conversion extracts flow weights, splits packed attention projections and drops the checkpoint's mask buffers because upstream inference copies parameters only and reconstructs those masks. This is a substantive compatibility detail, not an interchangeable generic checkpoint converter. Missing parameters are checked and PyTorch loads use weights_only=True; the converted artifact is safetensors. Neither mechanism authenticates its publisher or bytes. [4,8]</p>
-<h4>Throughput is not response latency</h4>
+<h3>Throughput is not response latency</h3>
 <p>PERF's machine is a <strong>base M5 MacBook Pro, 32 GB, macOS 26.6</strong>, at 25 fps, 512×512, nfe=10. It reports approximately <strong>210–235 ms per 400 ms video block</strong> (1.7–1.9× real time), about 58–65 ms flow and 150–165 ms decoding. Reported allocator memory is about 0.8 GB MLX plus 4.7 GB MPS. These are source claims on one configuration, not a minimum system-RAM specification. No M1–M4, 8/16 GB or Intel-Mac benchmark matrix is supplied. Apple Silicon is the stated platform; the package's MLX dependency is Darwin/arm64-specific, and the pipeline defaults to MPS. [1–3,10]</p>
 <p>The code synchronizes MLX evaluation and MPS before recording steady block timing, a good methodological detail. But those timings exclude model loading, reference setup/compilation, audio/user feature extraction, media encoding and display/network delay. Primer timing is not included in StreamStats; its yielded total_ms is zero. The CLI loads all speech and optional partner video first, collects all output frames in memory, then writes the MP4. Its printed generation wall time also excludes earlier feature work and final file encoding. Therefore “end to end” in PERF should be read as warm synthesis-block timing, not file-to-file or microphone-to-display latency. [2,3,6]</p>
 <p>The primer consumes up to two seconds of conditioning (padding shorter inputs), then synthesis proceeds in 0.4-second blocks. A live integrator must handle capture/lookahead, startup, buffering, backpressure, presentation and synchronization. The bench command measures only flow on synthetic features, discards three warmup blocks and defaults to 20 measured iterations. The 15.8-second performance example and roughly 10% background-load variation are disclosed, but no repeated-run distribution, thermal endurance or cold-start latency is published. The comparison with two RTX Pro 6000 GPUs lacks enough matched pipeline details to establish a hardware ranking. [2,3,6]</p>
-<h4>Numerical parity: valuable but narrowly scoped</h4>
+<h3>Numerical parity: valuable but narrowly scoped</h3>
 <p>Strict tests use MLX <strong>CPU</strong> fp32, not the deployment GPU, because the author reports larger M5 GPU fp32 matrix-multiply error. Module comparisons are around 1e-5; the sampling test accepts <strong>1e-3 × max(1, reference maximum magnitude)</strong> per block. Thus the README's blanket “full sampling loop ~1e-5” is stronger than the actual sampling-test acceptance criterion and PERF's description. Tests cover a primer plus four streaming blocks and both guidance modes; this is not long-session certification. [1,2,7]</p>
 <p>The frame comparison script shares the computed audio features and identical noise between paths, uses an original CPU-fp32 sampler plus original MPS-fp32 decoder as reference, and calculates channel-averaged uint8 SSIM with an 11×11 Gaussian window. It tests talking-only frame parity: no user-conditioning inputs are exposed there, although latent tests do cover interactive mode. The second clip is not identified sufficiently for exact independent recreation. No perceptual user study, diverse-face corpus, synchronization metric or long-run quality analysis was found in this port. [7]</p>
-<h4>Security, Privacy and Rights</h4>
-<h4>Local computation, external acquisition</h4>
+<h3>Security, Privacy and Rights</h3>
+<h3>Local computation, external acquisition</h3>
 <p>The inspected CLI/pipeline has no hosted inference endpoint, upload client, telemetry or listener. Ordinary inference uses local weights and supplied media. Initial model acquisition contacts Google Drive and Hugging Face; optional face-cropping dependencies may acquire their own detector assets. This is a code-path assessment, not a network capture or guarantee about every dependency. AvatarVoice is linked as a separate full-chat application and is outside this review; its privacy posture cannot be inferred from this library. [1,3,6,8]</p>
 <p>Inputs, generated faces, voice recordings and MP4s remain sensitive local artifacts. There is no consent ledger, retention policy, access control or watermark/provenance enforcement. Obtain explicit permission for portrait likeness, supplied voice/performance and partner audio/video; disclose synthetic output and avoid impersonation. Audio drives motion here—it does not synthesize or clone a voice—but an externally cloned recording still needs the relevant permissions. A hosted wrapper would need authenticated sessions, bounded uploads, protected storage, retention/deletion and egress rules; none is supplied. [3,6]</p>
-<h4>Download integrity and recovery are weak</h4>
+<h3>Download integrity and recovery are weak</h3>
 <p>The downloader hardcodes Drive file IDs but supplies no expected cryptographic digests; Hugging Face snapshot_download has no pinned revision. Presence of config.json alone stands in for a complete wav2vec2 download. Existing checkpoint and converted files are trusted based on existence, with no manifest tying conversion to the source hash/version. Interrupted or replaced files can therefore be skipped on a retry; --force/manual replacement exists, but the wrapper does not implement atomic validation/promotion or a verified repair protocol. Library-level download behavior is not a substitute for a package-level integrity contract. [8]</p>
 <p>Do not expose the media loader directly to untrusted requests: PyAV accepts media paths, inputs are decoded in full, and there are no explicit duration/size budgets in the loader. The CLI truncates partner frames only after loading them. Validate local-only paths, constrain parser resources and isolate workloads before turning this into a service. [6]</p>
-<h4>Code, weights and data have different rights</h4>
+<h3>Code, weights and data have different rights</h3>
 <p>The port LICENSE and pinned upstream LICENSE.md are CC BY-NC 4.0. Attribution, notices and change identification matter; this is not a permissive commercial software license. NOTICE credits FLOAT and LIA and identifies wav2vec2 as Apache-2.0. FLOAT's pinned README states CC BY-NC-ND 4.0 and research-only use; the motion-autoencoder lineage raises a real derivatives/redistribution question that the port's NC badge cannot resolve. Obtain rights-holder clarification before distributing converted/derived weights or deploying commercially. This review is not a legal determination. [5,9,11]</p>
 <p>The repository distributes no model weights. That reduces redistribution exposure but does not establish downstream permission. Upstream says its sample image was generated with Gemini and the audio comes from RealTalk; this is provenance, not a documented consent or reuse grant for every sample, training subject or output. The reviewed material does not provide an auditable training-data/likeness-consent inventory. No sample media was acquired or reproduced for this review. [8,9]</p>
-<h4>Persistence, Recovery and Maturity</h4>
+<h3>Persistence, Recovery and Maturity</h3>
 <p>Model files persist locally; sampler caches, reference embeddings and stream progress are in-memory. Each stream resets the sampler. No durable job checkpoint, resumable output, crash-recovery journal or transactional output promotion is implemented. The CLI's all-frames list costs roughly <strong>1.1 GiB/minute</strong> for RGB uint8 512×512 at 25 fps, before concatenation duplication, inputs and model memory. Bounded KV memory therefore does not mean bounded total CLI memory. A consumer can process yielded blocks incrementally, but must build its own writer/recovery path. [3,6,8]</p>
 <p>Thread-local MLX streams require pipeline creation/use on the same thread. Global decoder monkey-patching and mutable reference/cache state deserve care in concurrent applications. No multi-tenant scheduler or concurrency safety contract is supplied. [1,3,4]</p>
 <p>Anonymous metadata on the review date showed <strong>9 stars, 2 forks, 0 open issues</strong>, last push <strong>2026-11-19T19:54:11Z</strong>. The package says 0.1.0; GitHub returned no releases and the tag listing was empty. There is no .github workflow directory in the reviewed tree. Tests exist for masks/RoPE, attention/modules, cached forward passes, sampling, vendored provenance and decoder rewrites; fixtures skip reference/weight-dependent checks when prerequisites are absent. A green run without checking skips could overstate coverage. No inference tests were run here, and popularity is not a reliability signal. [7,10,12]</p>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="btn-compare" hidden>
-      <table><tbody>
+</section>
+<section><h2>Alternatives</h2>
+<table><tbody>
         <tr><td>Apple Silicon</td><td>This port: MLX + MPS</td><td>Original AvatarForcing: canonical PyTorch baseline</td></tr><tr><td>Lineage alternative</td><td>Interactive partner conditioning</td><td>FLOAT: talking portraits; NC-ND/research restrictions</td></tr>
       </tbody></table>
-    </div>
-    <div class="panel" role="tabpanel" id="tab-selfhost" aria-labelledby="btn-selfhost" hidden>
-      <ul><li>Start with a controlled, consented non-commercial experiment on the documented M5/32 GB class; measure lower-memory/older hardware rather than promising support.</li><li>Pin source, dependency lock and independently verified checkpoint hashes/revisions. Audit all expected model files, not just directory/config existence.</li><li>Keep fp32 flow until a representative lip-sync/identity/temporal-quality evaluation justifies lower precision. Measure startup and sustained interactive latency separately from warm block throughput.</li><li>Use bounded input durations and incremental output, isolate the pipeline per execution context, and implement interruption cleanup/resumption before long sessions.</li><li>Preserve attribution and clarify model/data rights before sharing weights or serving others. A commercial product needs separate permission, not just an MLX port.</li></ul>
-<h4>Evidence and Verification Limits</h4>
+</section>
+<section><h2>Setup and sources</h2>
+<ul><li>Start with a controlled, consented non-commercial experiment on the documented M5/32 GB class; measure lower-memory/older hardware rather than promising support.</li><li>Pin source, dependency lock and independently verified checkpoint hashes/revisions. Audit all expected model files, not just directory/config existence.</li><li>Keep fp32 flow until a representative lip-sync/identity/temporal-quality evaluation justifies lower precision. Measure startup and sustained interactive latency separately from warm block throughput.</li><li>Use bounded input durations and incremental output, isolate the pipeline per execution context, and implement interruption cleanup/resumption before long sessions.</li><li>Preserve attribution and clarify model/data rights before sharing weights or serving others. A commercial product needs separate permission, not just an MLX port.</li></ul>
+<h3>Evidence and Verification Limits</h3>
 <p>All numbered code citations below are pinned to the reviewed revision; upstream and FLOAT citations use their stated exact revisions. Public API metadata is a mutable observation dated above. Static inspection establishes implementation structure, not operational performance, checkpoint authenticity, copyright clearance or absence of vulnerabilities. No dependencies/source programs/tests were executed, and no model, audio, video or image assets were downloaded. Review artifacts were checked separately for template integrity, markup, links, provenance and public-only content.</p>
 <p>1. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/README.md">README</a>.<br>2. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/docs/PERF.md">Performance and accuracy</a>.<br>3. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/pipeline.py">Pipeline</a>.<br>4. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/flow_transformer.py">Flow transformer</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/sampler.py">sampler</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/decoder_fast.py">decoder rewrites</a>.<br>5. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/NOTICE">NOTICE</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/LICENSE">LICENSE</a>.<br>6. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/cli.py">CLI</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/media.py">media</a>.<br>7. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/tree/d83df52b1d891cae7d12d68b247af7be6e6def07/tests">Tests</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/scripts/compare_reference.py">frame comparison</a>.<br>8. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/src/avatarforcing_mlx/weights.py">Weights acquisition/conversion</a>.<br>9. <a href="https://github.com/TaekyungKi/AvatarForcing/blob/507e3046ad539c938e0412ac7a74cf6e3ba2a61c/README.md">Pinned original README</a>, <a href="https://github.com/TaekyungKi/AvatarForcing/blob/507e3046ad539c938e0412ac7a74cf6e3ba2a61c/LICENSE.md">original license</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/scripts/fetch_upstream.sh">port reference-fetch pin</a>.<br>10. <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/pyproject.toml">Package manifest</a>, <a href="https://github.com/johnrobinsn/avatarforcing-mlx/blob/d83df52b1d891cae7d12d68b247af7be6e6def07/uv.lock">dependency lock</a>.<br>11. <a href="https://github.com/deepbrainai-research/float/blob/3b5b2dfc3e65df26e7fbba17d9adb3f43747851c/README.md">FLOAT README and licensing</a>.<br>12. <a href="https://api.github.com/repos/johnrobinsn/avatarforcing-mlx">Public repository metadata</a>, <a href="https://api.github.com/repos/johnrobinsn/avatarforcing-mlx/releases">releases</a>.</p>
 <p>---</p>
 <p><strong>Attribution:</strong> John Robinson / johnrobinsn/avatarforcing-mlx, CC BY-NC 4.0; original AvatarForcing authors credited above. This review contains independent analysis, not redistributed code or model/media assets.</p>
-    </div>
-  </section>
-
-  <section id="verdict">
-    <h2>Verdict</h2>
-    <p class="section-sub">The call, and why.</p>
-    <div class="verdict-block">
-      <div class="big">⚠️ Interesting</div>
-      <p>A carefully explained research port, not a production avatar service. Warm block throughput is promising on one M5 configuration; live latency, checkpoint integrity, recovery, licensing and consent remain deployment gates. Static review only; tests and timings were not reproduced.</p>
-    </div>
-  </section>
-
-  <footer>
-    <span>Attribution: <a href="https://github.com/johnrobinsn/avatarforcing-mlx">johnrobinsn/avatarforcing-mlx</a> · CC BY-NC 4.0; model rights separate</span>
-    <span><a href="avatarforcing-mlx.md">full markdown review</a> · generated from the review skill</span>
-  </footer>
-
+</section>
+<section id="verdict"><h2>Verdict</h2><p><strong>Interesting for research.</strong> Live latency, checkpoint integrity, recovery, licensing and consent remain deployment gates. This static review did not reproduce the tests or timings.</p>
+<h3>Try one short, consented clip</h3><p>After verifying weight provenance and usage rights, time a cold run from launch to a playable MP4. Repeat with a warm pipeline and record synthesis blocks separately. Expect the block timer to omit setup and export. To evaluate conversation, instrument capture and display in a live client too.</p></section>
 </main>
-
+<footer><span>John Robinson / <a href="https://github.com/johnrobinsn/avatarforcing-mlx/tree/d83df52b1d891cae7d12d68b247af7be6e6def07">avatarforcing-mlx · d83df52b1d89</a> · CC BY-NC 4.0 · Separate model and media rights</span>
+<span>Original AvatarForcing by Taekyung Ki, Sangwon Jang, Jaehyeong Jo, Jaehong Yoon and Sung Ju Hwang.</span></footer>
 <script>
-  // Tabs
-  const tabs = [...document.querySelectorAll('[role="tab"]')];
-  function selectTab(btn) {
-    tabs.forEach(b => {
-      const on = b === btn;
-      b.setAttribute('aria-selected', on);
-      document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
-  }
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => selectTab(b));
-    b.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const d = e.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(i + d + tabs.length) % tabs.length];
-      next.focus(); selectTab(next);
-    });
-  });
-  // Hide tabs whose panel ended up empty (optional sections)
-  tabs.forEach(b => {
-    const p = document.getElementById(b.getAttribute('aria-controls'));
-    if (!p.textContent.replace(/\s|<[^>]*>/g, '')) { b.style.display = 'none'; p.remove(); }
-  });
-
-  // Scroll-reveal for steps
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.step').forEach(s => io.observe(s));
-
-  // Scrollspy nav
-  const navLinks = [...document.querySelectorAll('nav a')];
-  const spy = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    });
-  }, { rootMargin: '-30% 0px -60% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
+(() => {
+  const root = document.documentElement;
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label','Guide theme');
+  const modes = ['system','catppuccin','dracula','nord','tokyo','solarized','paper'];
+  for (const mode of modes) picker.add(new Option(mode,mode));
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    root.dataset.theme = picker.value === 'system' ? (media.matches ? 'catppuccin' : 'paper') : picker.value;
+  };
+  let saved;
+  try { saved = localStorage.getItem('field-guide-theme'); } catch {}
+  picker.value = modes.includes(saved) ? saved : 'catppuccin';
+  picker.onchange = () => {
+    apply();
+    try { localStorage.setItem('field-guide-theme',picker.value); } catch {}
+  };
+  media.addEventListener('change',apply);
+  apply();
+  document.querySelector('.offline-theme').append(picker);
+})();
 </script>
 </body>
 </html>
