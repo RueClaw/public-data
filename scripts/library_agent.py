@@ -12,6 +12,8 @@ import time
 from urllib.request import Request, urlopen
 from urllib.error import URLError
 
+from discovery import SearchIndex
+
 ACTIONS = ('search', 'stale', 'ask', 'refresh', 'guide')
 
 class AgentService:
@@ -20,6 +22,8 @@ class AgentService:
         self.catalog_fn = catalog_fn
         self.config = {} if config is None else config
         self.lock = threading.Lock()
+        self.search_lock = threading.Lock()
+        self.indexes = {}
         if not isinstance(self.config, dict):
             raise ValueError('Agent configuration must be an object.')
         if type(self.config.get('github', False)) is not bool:
@@ -44,7 +48,7 @@ class AgentService:
             raise ValueError('Query must be text, up to 8,000 characters.')
         items = self.catalog_fn(self.root)
         if action == 'search':
-            return {'action': action, 'results': self.search(items, query)}
+            return {'action': action, 'results': self.search(items, query, inbox=data.get('inbox') is True)}
         if action == 'stale':
             return {'action': action, 'results': self.stale(items, data)}
         command = self.config.get('commands', {}).get(action)
@@ -66,22 +70,23 @@ class AgentService:
         finally:
             self.lock.release()
 
-    def search(self, items, query):
-        words = set(re.findall(r'[\w+#.-]+', query.lower())) - {'find', 'things', 'that', 'do', 'help', 'with', 'the', 'a', 'an', 'for', 'to', 'and', 'me'}
-        if not words:
+    def search(self, items, query, *, inbox=False, compact=False):
+        if not query.strip():
             return []
-        found = []
-        for item in items:
-            text = (self.root / item['path']).read_text(errors='replace')
-            header = ' '.join(str(item.get(k, '')) for k in ('title', 'description', 'stack', 'sourceName')).lower()
-            lower = text.lower()
-            score = sum(4 * (w in header) + (w in lower) for w in words)
-            if not score:
-                continue
-            lines = text.splitlines()
-            line_no = next((n for n, line in enumerate(lines, 1) if any(w in line.lower() for w in words)), 1)
-            found.append(dict(item, score=score, line=line_no, excerpt=' '.join(lines[line_no-1:line_no+2])[:600]))
-        return sorted(found, key=lambda i: (-i['score'], i['id']))[:20]
+        with self.search_lock:
+            index = self.indexes.get(inbox)
+            if index is None or index.items is not items:
+                if index:
+                    index.close()
+                    del self.indexes[inbox]
+                index = self.indexes[inbox] = SearchIndex(self.root, items, inbox)
+            return index.search(query, compact=compact)
+
+    def close(self):
+        with self.search_lock:
+            for index in self.indexes.values():
+                index.close()
+            self.indexes.clear()
 
     def stale(self, items, data):
         days = data.get('days', 90)

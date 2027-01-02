@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import sys
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -19,6 +20,7 @@ class AgentTest(unittest.TestCase):
         (self.root/'README.md').write_text('| [demo](reviews/demo.md) | [demo](https://github.com/example/demo) | MIT | Study | Demo |\n')
         self.service = AgentService(self.root, web.catalog)
     def tearDown(self):
+        self.service.close()
         self.temp.cleanup()
     def test_full_text_evidence_and_staleness(self):
         hit=self.service.run({'query':'transactional repair'})['results'][0]
@@ -27,6 +29,49 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(self.service.run({'action':'stale','days':90})['results'][0]['activity'],'Not checked')
         (self.root/'reviews/demo.md').write_text('# Demo\nNo date')
         self.assertIsNone(self.service.run({'action':'stale'})['results'][0]['ageDays'])
+    def test_ranked_evidence_and_inbox(self):
+        (self.root/'inbox').mkdir()
+        (self.root/'inbox/tip.md').write_text('# Worktree scope\nUnreviewed tip')
+        (self.root/'patterns').mkdir()
+        (self.root/'patterns/scope.md').write_text(
+            '# Scope\n**Source:** Someone\n**Repo:** https://github.com/Example/Demo.git/\n'
+            'Scope alone\nCheck worktree scope at the end.\n')
+        (self.root/'reviews/demo.md').write_text('# Demo\nMention worktree only.')
+        hits = self.service.run({'query':'worktree scope'})['results']
+        self.assertEqual([hit['id'] for hit in hits], ['patterns/scope.md'])
+        self.assertEqual(hits[0]['line'], 5)
+        self.assertIn('Check worktree scope', hits[0]['excerpt'])
+        self.assertEqual(hits[0]['related'], ['reviews/demo.md'])
+        self.assertEqual(web.catalog(self.root)[0]['related'], ['patterns/scope.md'])
+        tips = self.service.run({'query':'worktree scope','inbox':True})['results']
+        self.assertEqual([hit['id'] for hit in tips], ['inbox/tip.md'])
+
+    def test_search_operators_prefix_and_metadata(self):
+        search = lambda q: self.service.run({'query':q})['results']
+        self.assertEqual(search('() ??? * "'), [])
+        self.assertEqual(search('demo OR " )')[0]['id'], 'reviews/demo.md')
+        self.assertEqual(search('MIT')[0]['line'], None)
+        self.assertEqual(search('dem')[0]['id'], 'reviews/demo.md')
+        (self.root/'reviews/demo.md').write_text('# Demo\nDifferent body')
+        self.assertEqual(search('transactional repair'), [])
+
+    def test_no_fts5(self):
+        with patch('discovery.sqlite3.connect') as connect:
+            connect.return_value.execute.side_effect = sqlite3.OperationalError('no such module: fts5')
+            hit = self.service.run({'query':'transactional repair'})['results'][0]
+            self.assertEqual(hit['line'], 4)
+            self.assertIn('transactional repair', hit['excerpt'])
+
+    def test_fts5_stems_title_weight_and_language_names(self):
+        (self.root/'reviews/demo.md').write_text('# Demo\nUses a worktree and C code.')
+        (self.root/'reviews/second.md').write_text('# Worktree\nC++ implementation.')
+        items = web.catalog(self.root)
+        hits = self.service.search(items, 'worktrees')
+        if self.service.indexes[False].db is None:
+            self.skipTest('SQLite lacks FTS5')
+        self.assertEqual([h['id'] for h in hits], ['reviews/second.md','reviews/demo.md'])
+        self.assertEqual([h['id'] for h in self.service.search(items, 'C++')], ['reviews/second.md'])
+
     def test_configuration_and_admission(self):
         for config in [[], {'commands':{'ask':'sh'}}, {'timeout':0}, {'github':'yes'}]:
             with self.assertRaises(ValueError): AgentService(self.root,web.catalog,config)
@@ -42,6 +87,7 @@ class AgentTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'failed'): service.run({'action':'guide','target':'reviews/demo.md'})
     def test_timeout_and_serialization(self):
         service=AgentService(self.root,web.catalog,{'commands':{'ask':[sys.executable,'-c','import time; time.sleep(10)']},'timeout':1})
+        self.addCleanup(service.close)
         with self.assertRaisesRegex(ValueError,'time or output'): service.run({'action':'ask','query':'hello'})
         service.lock.acquire()
         try:
@@ -66,6 +112,23 @@ class AgentTest(unittest.TestCase):
             self.assertEqual(fetch.call_count,20)
 
 class AgentWebTest(web_tests.WebTest):
+    def test_public_search(self):
+        self.cookie = ''
+        for n in range(25):
+            (self.root/f'reviews/{n}.md').write_text(f'# Sample {n}\nPython example')
+        data = {'query': 'Python'}
+        status, result = self.call('/api/search', 'POST', data)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(result['results']), 26)
+        self.assertIn('excerpt', result['results'][0])
+        self.assertEqual(set(result['results'][-1]), {'id'})
+        self.assertEqual(self.call('/api/search', 'POST', {'query': 'x'*257})[0], 400)
+        self.assertEqual(self.call('/api/search', 'POST', data, {'Origin':'https://example.org'})[0], 403)
+        (self.root/'reviews/demo.md').write_text('# Demo\nNewly indexed')
+        self.server.cached_at = 0
+        self.assertEqual(self.call('/api/search', 'POST', {'query':'newly indexed'})[1]['results'][0]['id'],
+                         'reviews/demo.md')
+
     def test_agent_api(self):
         self.assertEqual(self.call('/api/agent')[1]['actions'],['search','stale'])
         status,result=self.call('/api/agent','POST',{'action':'search','query':'Python'})

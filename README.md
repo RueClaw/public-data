@@ -26,6 +26,10 @@ Curated patterns, prompts, architectural ideas, and repo reviews extracted from 
 
 Run `uv run --no-project scripts/review-web.py` and open [the local library](http://127.0.0.1:8765) to browse publicly in read-only mode, read guides, save entries, switch themes, and manage file-backed review requests. See [web interface documentation](web/README.md) and [request format](review-requests/README.md). Use Login (initially **admin / admin**) for permitted actions and administrator Settings. The interface includes full-text discovery and freshness checks, with opt-in configurable agent adapters for answers, review refreshes and HTML improvements. It does not automatically commit or publish. See [agent access](web/AGENT.md) and [direct agent instructions](AGENTS.md).
 
+## Find and reuse knowledge
+
+Search full Markdown from the library or run `uv run --no-project scripts/library.py search 'parallel coding agents worktrees'`. Follow links between project reviews and patterns drawn from the same repository. See the [knowledge roadmap](KNOWLEDGE.md) for working examples, pilot topics and the rollout plan for extraction, comparisons, agent skills, maintenance and experiments.
+
 ## Review workflow
 
 Use the repository-owned [review skill](skills/review/SKILL.md) and its [publication policy](skills/review/references/publication-policy.md) for repositories, articles, guides, and papers. Public outputs are `reviews/<slug>.md`, a matching standalone HTML page, and one README row; summaries link to the published review. Authorized channel routing is configured privately by the operator, not by this repository.

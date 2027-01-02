@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """JSON CLI for direct agents; same operations as the web assistant."""
 import argparse
+from contextlib import closing
 import importlib.util
 import json
 from pathlib import Path
@@ -15,16 +16,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=ACTIONS)
     parser.add_argument('query', nargs='?', default='')
+    parser.add_argument('--inbox', action='store_true', help='Search only unreviewed inbox entries')
     parser.add_argument('--target', help='Existing review path, e.g. reviews/worktrunk.md')
     parser.add_argument('--days', type=int, default=90)
     parser.add_argument('--github', action='store_true', help='Opt in to public GitHub comparison requests (up to 20 repos)')
     parser.add_argument('--config', type=Path, help='Private operator-owned adapter configuration')
     args = parser.parse_args()
+    if args.inbox and args.action != 'search':
+        parser.error('--inbox applies only to search')
     try:
         config = json.loads(args.config.read_text()) if args.config else {}
         if args.github:
             config['github'] = True
-        result = AgentService(web.ROOT, web.catalog, config).run(vars(args))
+        with closing(AgentService(web.ROOT, web.catalog, config)) as service:
+            result = service.run(vars(args))
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, OSError) as exc:
         print(json.dumps({'error': str(exc)}), file=sys.stderr)

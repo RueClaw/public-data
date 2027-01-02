@@ -4,6 +4,7 @@ import argparse
 from http.cookies import SimpleCookie, CookieError
 from local_access import Access
 from library_agent import AgentService
+from discovery import link_projects
 import hmac
 import time
 from functools import lru_cache
@@ -108,9 +109,11 @@ def catalog(root):
             def field(label, clean=True):
                 match = re.search(r'(?:\*\*)?' + label + r':(?:\*\*)?\s*([^|\n]+)', text)
                 return (plain(match[1]) if clean else match[1].strip()) if match else ''
-            source_field = field(r'(?:Repo|Repository|Source|Article|Paper|URL)', clean=False)
-            source_url = re.search(r'https?://[^\s)>*]+', source_field)
-            item['source'] = source_url[0] if source_url else ''
+            for label in ('(?:Repo|Repository)', '(?:Source|Article|Paper|URL)'):
+                source_url = re.search(r'https?://[^\s)>*]+', field(label, clean=False))
+                if source_url:
+                    item['source'] = source_url[0]
+                    break
             item['license'] = field('License')
             item['rating'] = field('Rating')
             item.update(rows.get(path, {}))
@@ -119,6 +122,7 @@ def catalog(root):
                 paragraphs = [p.strip() for p in text.split('\n\n') if p.strip() and not p.lstrip().startswith(('#','|','-','*','>','```','---'))]
                 item['description'] = plain(what[1] if what else (paragraphs[0] if paragraphs else ''))[:500]
             result.append(item)
+    link_projects(result)
     return result
 
 class App(ThreadingHTTPServer):
@@ -129,7 +133,7 @@ class App(ThreadingHTTPServer):
         if private.is_relative_to(self.root):
             raise ValueError("Private state must be outside the repository.")
         self.access = Access(private)
-        self.agent = AgentService(self.root, catalog, agent_config)
+        self.agent = AgentService(self.root, self.get_catalog, agent_config)
         self.queue_dir = (queue_dir or root / 'review-requests').resolve()
         self.public_origin = public_origin
         self.gateway_token = gateway_token
@@ -141,6 +145,17 @@ class App(ThreadingHTTPServer):
         self.cached = None
         self.cached_at = 0
         super().__init__(address, Handler)
+
+    def get_catalog(self, root):
+        with self.catalog_lock:
+            if self.cached is None or time.monotonic() - self.cached_at > 30:
+                self.cached = catalog(root)
+                self.cached_at = time.monotonic()
+            return self.cached
+
+    def server_close(self):
+        super().server_close()
+        self.agent.close()
 
     def process_request(self, request, address):
         if not self.slots.acquire(blocking=False):
@@ -255,11 +270,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/settings/ai':
             return self.respond(200, {'configurations': self.server.access.configurations()})
         if path == '/api/catalog':
-            with self.server.catalog_lock:
-                if self.server.cached is None or time.monotonic() - self.server.cached_at > 30:
-                    self.server.cached = catalog(self.server.root)
-                    self.server.cached_at = time.monotonic()
-            return self.respond(200, {'items': self.server.cached})
+            return self.respond(200, {'items': self.server.get_catalog(self.server.root)})
         if path == '/api/requests':
             return self.respond(200, {'requests': self.requests()})
         if path == '/api/agent':
@@ -323,6 +334,13 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data, dict):
                 raise ValueError('Expected an object.')
             path = urlsplit(self.path).path
+            if self.command == 'POST' and path == '/api/search':
+                query = data.get('query')
+                if not isinstance(query, str) or len(query) > 256:
+                    raise ValueError('Enter up to 256 characters.')
+                items = self.server.get_catalog(self.server.root)
+                results = self.server.agent.search(items, query, inbox=data.get('inbox') is True, compact=True)
+                return self.respond(200, {'results': results})
             if self.command == 'POST' and path == '/api/login':
                 result = self.server.access.login(data.get('username'), data.get('password'), self.client_address[0])
                 if not result: return self.respond(401, {'error': 'Invalid username or password.'})
@@ -348,12 +366,14 @@ class Handler(BaseHTTPRequestHandler):
                     query = data.get('query', '')
                     if not isinstance(query, str) or not query.strip() or len(query) > 8000:
                         raise ValueError('Enter a question up to 8,000 characters.')
-                    result = self.server.access.ask(data.get('configuration'), query, self.server.agent.search(catalog(self.server.root), query))
+                    result = self.server.access.ask(data.get('configuration'), query, self.server.agent.search(self.server.get_catalog(self.server.root), query))
                 else:
                     if action == 'ask' and self.user['role'] != 'admin':
                         return self.respond(403, {'error': 'Administrator access required.'})
                     result = self.server.agent.run(data)
-                self.server.cached = None
+                if action in ('refresh', 'guide'):
+                    with self.server.catalog_lock:
+                        self.server.cached = None
                 return self.respond(200, result)
             with LOCK:
                 path = urlsplit(self.path).path

@@ -36,6 +36,20 @@ focused check. Public rate limits apply; no token is required or sent. Age check
 include undated entries. GitHub checks include every checked repo (including unknown
 and identical outcomes); commit counts measure activity, not change significance.
 
+## Discovery
+
+```sh
+uv run --no-project scripts/library.py search 'parallel coding agents worktrees'
+uv run --no-project scripts/library.py search --inbox 'worktrees'
+uv run --no-project scripts/evaluate_search.py
+```
+
+The CLI and Assistant return up to 20 ranked entries. Each hit has a path, score, excerpt and one-based Markdown line. A null line indicates a metadata-only match. Optional `related` IDs point to reviews or patterns whose declared GitHub project matches. Read the evidence before drawing conclusions. Scores are meaningful only within a query. The inbox is excluded by default and searched separately with `--inbox` or `"inbox": true` on a search action.
+
+SQLite FTS5 ranks title and source name, catalog summary and Markdown with BM25 weights of 4, 2 and 1. Search uses word tokens, English stemming and a short English stop list. Up to four significant terms must all match. Longer questions rank matches to any of the first 24 significant terms. Single words of three or more characters also match title prefixes. Punctuation does not invoke query operators. SQLite builds without FTS5 fall back to literal matching without stemming. The evaluation checks known top-ten hits on the full checkout with FTS5.
+
+The public card grid uses `POST /api/search` with the same JSON and origin headers as the Assistant, a `query` of up to 256 characters and an optional boolean `inbox`. It returns ranked IDs for local filtering and pagination, with evidence for the first 20. It requires no local login and cannot invoke a model or adapter. Existing gateway rules apply. The server builds separate in-memory indexes on demand and refreshes them with the catalog.
+
 ## Adapter protocol
 
 Each command receives one UTF-8 JSON object on stdin and runs with the repository

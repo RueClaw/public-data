@@ -26,8 +26,87 @@ function ratingClass(r){return /Deploy/.test(r)?'deploy':/Study/.test(r)?'study'
 function dateLabel(date){if(!date)return 'Undated';return new Date(date+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
 function displayTitle(item){return item.title.replace(/\s*[—–]\s*(?:Repo Review|Repository Review|Review)\s*$/i,'')}
 function updateCounts(){const reviews=items.filter(i=>i.section==='reviews');const guides=reviews.filter(i=>i.html);$('#library-count').textContent=reviews.length;$('#guide-count').textContent=guides.length;$('#saved-count').textContent=saved.size;$('#queue-count').textContent=requests.filter(r=>['queued','reviewing'].includes(r.status)).length||'0';$('#stats').innerHTML=[ [reviews.length,'Published reviews','& counting'],[guides.length,'Visual guides','field guides'],[reviews.filter(i=>i.rating.includes('Deploy')).length,'Deploy candidates','worth a look'],[Object.keys(sections).length,'Collections','ideas to reuse'] ].map(([n,label,note])=>`<div class="stat"><strong>${n}</strong><small>${note}</small><span>${label}</span></div>`).join('');$('#collections').innerHTML=Object.entries(sections).filter(([id])=>id!=='reviews').map(([id,[icon,label]])=>`<button class="nav-item ${section===id&&view==='library'?'active':''}" data-section="${id}"><span>${icon}</span>${label}<b>${items.filter(i=>i.section===id).length}</b></button>`).join('')}
-function setView(next,collection='reviews',sync=true){if((next==='settings'&&currentUser?.role!=='admin')||(next==='agent'&&!currentUser))next='library';view=next;section=collection;limit=24;$('#library-view').hidden=['requests','agent','settings'].includes(next);$('#agent-view').hidden=next!=='agent';$('#settings-view').hidden=next!=='settings';if(next==='settings')loadSettings();$('#requests-view').hidden=next!=='requests';$('#crumb').textContent=next==='guides'?'Visual guides':next==='saved'?'Saved for later':next==='requests'?'Review queue':next==='agent'?'Assistant':next==='settings'?'Settings':sections[section][1];$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next&&section==='reviews'));$('#collection-title').textContent=next==='guides'?'Visual guides':next==='saved'?'Saved for later':section==='reviews'?'The collection':sections[section][1];$('#spotlight').hidden=next!=='library'||section!=='reviews';$('#rating').hidden=next==='library'&&section!=='reviews';$('#search').value='';$('#rating').value='';$('.sidebar').classList.remove('open');$('#mobile-menu').setAttribute('aria-expanded','false');if(sync)history.replaceState(null,'',`#${next}${collection!=='reviews'?'/'+collection:''}`);updateCounts();if(next==='requests')loadQueue();else if(!['agent','settings'].includes(next))renderCards()}
-function renderCards(){const query=$('#search').value.trim().toLowerCase();const rating=$('#rating').value;let list=items.filter(i=>(view==='saved'?saved.has(i.id):view==='guides'?i.section==='reviews'&&i.html:i.section===section)&&(!rating||(rating==='legacy'?/[🔥⭐]/u.test(i.rating):i.rating.includes(rating)))&&(!query||[i.title,i.description,i.stack,i.sourceName,i.license].join(' ').toLowerCase().includes(query)));const order=$('#sort').value;list.sort(order==='az'?(a,b)=>a.title.localeCompare(b.title):order==='guides'?(a,b)=>Number(!!b.html)-Number(!!a.html)||(b.date||'').localeCompare(a.date||''):(a,b)=>(b.date||'').localeCompare(a.date||'')||a.id.localeCompare(b.id));$('#result-count').textContent=`${list.length.toLocaleString()} ${list.length===1?'entry':'entries'}`;$('#cards').className=`cards ${layout==='list'?'list':''}`;$('#grid-mode').classList.toggle('active',layout==='grid');$('#list-mode').classList.toggle('active',layout==='list');$('#cards').innerHTML=list.slice(0,limit).map((item,index)=>{const title=displayTitle(item);const glyphs=['⌘','⟐','{ }','✳','⌁','⧉','↗','◈'];return `<article class="card color-${index%4}" data-id="${escapeHTML(item.id)}"><button class="save-button ${saved.has(item.id)?'saved':''}" aria-label="${saved.has(item.id)?'Unsave':'Save'} ${escapeHTML(title)}" aria-pressed="${saved.has(item.id)}" data-save="${escapeHTML(item.id)}">${saved.has(item.id)?'◆':'◇'}</button><div class="card-art">${item.html?'<span class="guide-label">◈ VISUAL GUIDE</span>':''}<span class="card-initial">${escapeHTML((item.sourceName||title).split('/').pop().slice(0,20).toUpperCase())}</span><span class="card-glyph" aria-hidden="true">${glyphs[index%glyphs.length]}</span></div><div class="card-body"><div class="card-meta"><span class="rating ${ratingClass(item.rating)}">${escapeHTML(item.rating||sections[item.section][1])}</span><time>${escapeHTML(dateLabel(item.date))}</time></div><h3><button class="card-title" aria-haspopup="dialog" data-open="${escapeHTML(item.id)}">${escapeHTML(title)}</button></h3><div class="source-name">${escapeHTML(item.sourceName||item.path)}</div><p class="description">${escapeHTML(item.description||'Open the field notes to explore this entry.')}</p><div class="card-footer"><span title="${escapeHTML(item.license||item.stack)}">${escapeHTML(item.license||item.stack||sections[item.section][1])}</span><span class="open-review" aria-hidden="true">${item.html?'Explore guide':'Read notes'} ↗</span></div></div></article>`}).join('')||`<div class="empty"><h3>${view==='saved'?'Your reading list starts here.':'Nothing here just yet.'}</h3><p>${view==='saved'?'Save an entry with the diamond icon to return to it later.':'Try another search or clear the filters.'}</p><button class="quiet-button" id="clear-filters">${view==='saved'?'Explore the library':'Clear filters'}</button></div>`;$('#load-more').hidden=list.length<=limit;$('#page-count').textContent=list.length?`Showing ${Math.min(limit,list.length)} of ${list.length}`:''}
+function setView(next,collection='reviews',sync=true){if((next==='settings'&&currentUser?.role!=='admin')||(next==='agent'&&!currentUser))next='library';view=next;section=collection;limit=24;$('#library-view').hidden=['requests','agent','settings'].includes(next);$('#agent-view').hidden=next!=='agent';$('#settings-view').hidden=next!=='settings';if(next==='settings')loadSettings();$('#requests-view').hidden=next!=='requests';$('#crumb').textContent=next==='guides'?'Visual guides':next==='saved'?'Saved for later':next==='requests'?'Review queue':next==='agent'?'Assistant':next==='settings'?'Settings':sections[section][1];$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next&&section==='reviews'));$('#collection-title').textContent=next==='guides'?'Visual guides':next==='saved'?'Saved for later':section==='reviews'?'The collection':sections[section][1];$('#spotlight').hidden=next!=='library'||section!=='reviews';$('#rating').hidden=next==='library'&&section!=='reviews';$('#search').value='';$('#rating').value='';$('.sidebar').classList.remove('open');$('#mobile-menu').setAttribute('aria-expanded','false');if(sync)history.replaceState(null,'',`#${next}${collection!=='reviews'?'/'+collection:''}`);updateCounts();if(next==='requests')loadQueue();searchCards()}
+let searchTimer, searchController, matches, browseSort;
+
+function searchCards() {
+  clearTimeout(searchTimer);
+  searchController?.abort();
+  matches = null;
+  limit = 24;
+  const query = $('#search').value.trim();
+  const relevance = $('#sort option[value="relevance"]');
+  relevance.hidden = !query;
+  if (!query) {
+    if (browseSort) $('#sort').value = browseSort;
+    browseSort = null;
+    renderCards();
+    return;
+  }
+  if (!browseSort) {
+    browseSort = $('#sort').value;
+    $('#sort').value = 'relevance';
+  }
+  $('#active-filter').textContent = 'Searching the full text…';
+  $('#cards').inert = true;
+  $('#result-count').textContent = $('#page-count').textContent = '';
+  $('#load-more').hidden = true;
+  const controller = searchController = new AbortController();
+  searchTimer = setTimeout(async()=>{
+    try {
+      const data = await api('/api/search', {
+        method:'POST', signal:controller.signal,
+        body:JSON.stringify({query, inbox:section==='inbox'})
+      });
+      if (controller.signal.aborted) return;
+      matches = new Map(data.results.map((hit,rank)=>[hit.id, {...hit,rank}]));
+      renderCards();
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      $('#cards').inert = false;
+      $('#active-filter').textContent = 'Search unavailable. Change the query or try again.';
+      $('#cards').innerHTML = '<button class="quiet-button" id="retry-search">Retry search</button>';
+    }
+  }, 180);
+}
+
+function renderCards() {
+  const searching = !!$('#search').value.trim();
+  if (searching && !matches) return;
+  $('#cards').inert = false;
+  const acrossLibrary = searching && view==='library' && section==='reviews';
+  const rating = $('#rating').value;
+  const list = items.filter(item=>{
+    if (searching && !matches.has(item.id)) return false;
+    if (rating && !(rating==='legacy' ? /[🔥⭐]/u.test(item.rating) : item.rating.includes(rating))) return false;
+    if (view==='saved') return saved.has(item.id);
+    if (view==='guides') return item.section==='reviews' && item.html;
+    return acrossLibrary || item.section===section;
+  });
+  const order = $('#sort').value;
+  list.sort((a,b)=>{
+    if (order==='relevance' && searching) return matches.get(a.id).rank - matches.get(b.id).rank;
+    if (order==='az') return a.title.localeCompare(b.title);
+    if (order==='guides' && !!a.html!==!!b.html) return a.html ? -1 : 1;
+    return (b.date||'').localeCompare(a.date||'') || a.id.localeCompare(b.id);
+  });
+  $('#active-filter').textContent = searching
+    ? (acrossLibrary ? 'Full text across collections · Source inbox excluded' : 'Full text in this view')
+    : '';
+  $('#result-count').textContent = `${list.length.toLocaleString()} ${list.length===1?'entry':'entries'}`;
+  $('#cards').className = `cards ${layout==='list'?'list':''}`;
+  $('#grid-mode').classList.toggle('active',layout==='grid');
+  $('#list-mode').classList.toggle('active',layout==='list');
+  $('#cards').innerHTML = list.slice(0,limit).map((item,index)=>{
+    const title = displayTitle(item);
+    const glyphs = ['⌘','⟐','{ }','✳','⌁','⧉','↗','◈'];
+    const hit = searching && matches.get(item.id);
+    const passage = hit?.line && !hit.excerpt.startsWith('# ');
+    const label = passage ? `${item.path} · L${hit.line}` : item.sourceName||item.path;
+    const description = passage
+      ? hit.excerpt.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*\*|`|<br\s*\/?>/gi,'')
+      : item.description;
+    return `<article class="card color-${index%4}" data-id="${escapeHTML(item.id)}"><button class="save-button ${saved.has(item.id)?'saved':''}" aria-label="${saved.has(item.id)?'Unsave':'Save'} ${escapeHTML(title)}" aria-pressed="${saved.has(item.id)}" data-save="${escapeHTML(item.id)}">${saved.has(item.id)?'◆':'◇'}</button><div class="card-art">${item.html?'<span class="guide-label">◈ VISUAL GUIDE</span>':''}<span class="card-initial">${escapeHTML((item.sourceName||title).split('/').pop().slice(0,20).toUpperCase())}</span><span class="card-glyph" aria-hidden="true">${glyphs[index%glyphs.length]}</span></div><div class="card-body"><div class="card-meta"><span class="rating ${ratingClass(item.rating)}">${escapeHTML(item.rating||sections[item.section][1])}</span><time>${escapeHTML(dateLabel(item.date))}</time></div><h3><button class="card-title" aria-haspopup="dialog" data-open="${escapeHTML(item.id)}">${escapeHTML(title)}</button></h3><div class="source-name">${escapeHTML(label)}</div><p class="description">${escapeHTML(description||'Open the field notes to explore this entry.')}</p><div class="card-footer"><span title="${escapeHTML(item.license||item.stack)}">${escapeHTML(item.license||item.stack||sections[item.section][1])}</span><span class="open-review" aria-hidden="true">${item.html?'Explore guide':'Read notes'} ↗</span></div></div></article>`}).join('')||`<div class="empty"><h3>${view==='saved'?'Your reading list starts here.':'Nothing here just yet.'}</h3><p>${view==='saved'?'Save an entry with the diamond icon to return to it later.':'Try another search or clear the filters.'}</p><button class="quiet-button" id="clear-filters">${view==='saved'?'Explore the library':'Clear filters'}</button></div>`;$('#load-more').hidden=list.length<=limit;$('#page-count').textContent=list.length?`Showing ${Math.min(limit,list.length)} of ${list.length}`:''}
 function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);store.set('pd-saved',[...saved]);updateCounts();renderCards();if(current)$('#reader-save').textContent=saved.has(current.id)?'Saved ◆':'Save ◇'}
 function inline(text){return escapeHTML(text).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(all,label,url)=>safeURL(url.replace(/&amp;/g,'&'))?`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`:label).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>')}
 function markdown(text){const lines=text.split('\n');let html='',code=false,buffer=[],list=false,table=false;const closeList=()=>{if(list){html+='</ul>';list=false}};const closeTable=()=>{if(table){html+='</tbody></table>';table=false}};for(let i=0;i<lines.length;i++){const line=lines[i];if(line.startsWith('```')){closeList();closeTable();if(code){html+=`<pre><code>${escapeHTML(buffer.join('\n'))}</code></pre>`;buffer=[]}code=!code;continue}if(code){buffer.push(line);continue}if(line.startsWith('|')){closeList();if(/^\|?\s*:?-+/.test(line))continue;const cells=line.replace(/^\||\|$/g,'').split(/(?<!\\)\|/);if(!table){table=true;html+='<table><tbody>'}html+='<tr>'+cells.map(c=>`<td>${inline(c)}</td>`).join('')+'</tr>';continue}closeTable();const heading=line.match(/^(#{1,6})\s+(.+)/);if(heading){closeList();html+=`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`;continue}if(/^[-*+]\s|^\d+\.\s/.test(line)){if(!list){list=true;html+='<ul>'}html+=`<li>${inline(line.replace(/^([-*+]|\d+\.)\s+/,''))}</li>`;continue}closeList();if(/^---+$/.test(line)){html+='<hr>';continue}if(line.startsWith('>')){html+=`<blockquote>${inline(line.replace(/^>\s?/,''))}</blockquote>`;continue}if(line.trim())html+=`<p>${inline(line)}</p>`}closeList();closeTable();if(code)html+=`<pre><code>${escapeHTML(buffer.join('\n'))}</code></pre>`;return html}
@@ -77,12 +156,22 @@ function openReader(id, opener) {
   current = item;
   readerHTML = !!item.html;
   $('#reader-title').textContent = displayTitle(item);
+  const related = $('#reader-related');
+  const links = (item.related || []).map(id=>items.find(entry=>entry.id===id)).filter(Boolean);
+  related.hidden = !links.length;
+  related.replaceChildren(...links.map(entry=>{
+    const button = document.createElement('button');
+    button.dataset.open = entry.id;
+    button.textContent = (entry.section==='reviews' ? 'Project review' : 'Related pattern') + ' · ' + displayTitle(entry) + ' →';
+    return button;
+  }));
   $('#reader-save').textContent = saved.has(id) ? 'Saved ◆' : 'Save ◇';
   $('#reader-mode').hidden = !item.html;
   const url = safeURL(item.source);
   $('#reader-source').hidden = !url;
   if (url) $('#reader-source').href = url;
   if (!reader.open) reader.showModal();
+  else $('#reader-close').focus({preventScroll:true});
   history.replaceState(null,'',`#entry/${encodeURIComponent(id)}`);
   showReaderMode();
 }
@@ -158,13 +247,15 @@ document.addEventListener('click',event=>{
   if (target.dataset.section) setView('library',target.dataset.section);
   if (target.dataset.open) openReader(target.dataset.open,target);
   if (target.dataset.save) toggleSave(target.dataset.save);
+  if (target.id === 'retry-search') searchCards();
   if (target.id === 'clear-filters') {
     if (view === 'saved') setView('library');
-    else { $('#search').value=''; $('#rating').value=''; renderCards() }
+    else { $('#search').value=''; $('#rating').value=''; searchCards() }
   }
   if (target.id === 'retry-queue') loadQueue();
 });
-$('#search').addEventListener('input',()=>{limit=24;renderCards()});['rating','sort'].forEach(id=>$('#'+id).addEventListener('change',()=>{limit=24;renderCards()}));$('#grid-mode').onclick=()=>{layout='grid';store.set('pd-layout',layout);renderCards()};$('#list-mode').onclick=()=>{layout='list';store.set('pd-layout',layout);renderCards()};$('#load-more').onclick=()=>{limit+=24;renderCards()};$('#browse-guides').onclick=()=>setView('guides');$('#new-request').onclick=openSubmit;$('#queue-submit').onclick=openSubmit;$('.close-submit').onclick=()=>$('#submit-dialog').close();$('#reader-save').onclick=()=>toggleSave(current.id);$('#reader-mode').onclick=()=>{readerHTML=!readerHTML;showReaderMode()};$('#mobile-menu').onclick=()=>{const open=$('.sidebar').classList.toggle('open');$('#mobile-menu').setAttribute('aria-expanded',String(open))};document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();$('#search').focus()}});
+$('#search').addEventListener('input',searchCards);
+['rating','sort'].forEach(id=>$('#'+id).addEventListener('change',()=>{limit=24;renderCards()}));$('#grid-mode').onclick=()=>{layout='grid';store.set('pd-layout',layout);renderCards()};$('#list-mode').onclick=()=>{layout='list';store.set('pd-layout',layout);renderCards()};$('#load-more').onclick=()=>{limit+=24;renderCards()};$('#browse-guides').onclick=()=>setView('guides');$('#new-request').onclick=openSubmit;$('#queue-submit').onclick=openSubmit;$('.close-submit').onclick=()=>$('#submit-dialog').close();$('#reader-save').onclick=()=>toggleSave(current.id);$('#reader-mode').onclick=()=>{readerHTML=!readerHTML;showReaderMode()};$('#mobile-menu').onclick=()=>{const open=$('.sidebar').classList.toggle('open');$('#mobile-menu').setAttribute('aria-expanded',String(open))};document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();$('#search').focus()}});
 function restoreRoute(){const hash=location.hash.slice(1);if(hash.startsWith('entry/')){setView('library','reviews',false);openReader(decodeURIComponent(hash.slice(6)))}else{const [next,collection]=hash.split('/');setView(['library','guides','saved','requests','agent','settings'].includes(next)?next:'library',Object.hasOwn(sections,collection)?collection:'reviews',false)}}
 window.addEventListener('hashchange',restoreRoute);
 async function startLibrary(){items=(await api('/api/catalog')).items;restoreRoute();requests=(await api('/api/requests')).requests;updateCounts();if(currentUser)await loadAgent()}
