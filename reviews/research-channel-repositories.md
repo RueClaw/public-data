@@ -5,81 +5,81 @@ Public repository links, review coverage and review artifact dates. Private sour
 | Repository | Reviewed | Last review | Review artifact |
 |---|---|---|---|
 | [nchudleigh/oma-cast](https://github.com/nchudleigh/oma-cast) | yes | 2026-11-10 | [reviews/nchudleigh-oma-cast.md](nchudleigh-oma-cast.md) |
-| [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | yes | 2026-08-30 | [reviews/reverse-skill.md](reviews/reverse-skill.md) |
-| [0xSero/local-ai-registry](https://github.com/0xSero/local-ai-registry) | yes | 2026-08-30 | [reviews/local-ai-registry.md](reviews/local-ai-registry.md) |
-| [open-telemetry/semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) | yes | 2026-08-29 | [reviews/semantic-conventions-genai.md](reviews/semantic-conventions-genai.md) |
-| [sodiumsun/agenttrail](https://github.com/sodiumsun/agenttrail) | yes | 2026-08-29 | [reviews/agenttrail.md](reviews/agenttrail.md) |
-| [MengTo/threeui](https://github.com/MengTo/threeui) | yes | 2026-08-26 | [reviews/threeui.md](reviews/threeui.md) |
-| [andrewyng/openworker](https://github.com/andrewyng/openworker) | yes | 2026-08-26 | [reviews/openworker.md](reviews/openworker.md) |
-| [helloianneo/ian-xiaohei-illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations) | yes | 2026-08-20 | [reviews/ian-xiaohei-illustrations.md](reviews/ian-xiaohei-illustrations.md) |
-| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | yes | 2026-08-18 | [reviews/magnitude.md](reviews/magnitude.md) |
-| [cloudflare/computer](https://github.com/cloudflare/computer) | yes | 2026-08-07 | [reviews/cloudflare-computer.md](reviews/cloudflare-computer.md) |
-| [boldsoftware/meat](https://github.com/boldsoftware/meat) | yes | 2026-08-03 | [reviews/meat.md](reviews/meat.md) |
-| [trycompai/crm](https://github.com/trycompai/crm) | yes | 2026-08-01 | [reviews/crm.md](reviews/crm.md) |
-| [elder-plinius/GL4SS](https://github.com/elder-plinius/GL4SS) | yes | 2026-08-01 | [reviews/gl4ss.md](reviews/gl4ss.md) |
-| [JustVugg/colibri](https://github.com/JustVugg/colibri) | yes | 2026-08-01 | [reviews/colibri.md](reviews/colibri.md) |
-| [cosmtrek/mindwalk](https://github.com/cosmtrek/mindwalk) | yes | 2026-07-19 | [reviews/mindwalk.md](reviews/mindwalk.md) |
-| [oso95/scroll-world](https://github.com/oso95/scroll-world) | yes | 2026-08-01 | [reviews/scroll-world.md](reviews/scroll-world.md) |
-| [MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark](https://github.com/MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark) | yes | 2026-08-01 | [reviews/deepseek-v4-flash-dspark-dgx-spark.md](reviews/deepseek-v4-flash-dspark-dgx-spark.md) |
-| [ArchAstro/scopey](https://github.com/ArchAstro/scopey) | yes | 2026-08-01 | [reviews/scopey.md](reviews/scopey.md) |
-| [codejunkie99/sageroute](https://github.com/codejunkie99/sageroute) | yes | 2026-07-30 | [reviews/sageroute.md](reviews/sageroute.md) |
-| [synthetic-sciences/openscience](https://github.com/synthetic-sciences/openscience) | yes | 2026-07-30 | [reviews/openscience.md](reviews/openscience.md) |
-| [MoonshotAI/MoonEP](https://github.com/MoonshotAI/MoonEP) | yes | 2026-07-27 | [reviews/moonep.md](reviews/moonep.md) |
-| [marcelroed/gigatoken](https://github.com/marcelroed/gigatoken) | yes | 2026-07-25 | [reviews/gigatoken.md](reviews/gigatoken.md) |
-| [gherghett/ClaudeCodePSymphony](https://github.com/gherghett/ClaudeCodePSymphony) | yes | 2026-07-25 | [reviews/claudecodepsymphony.md](reviews/claudecodepsymphony.md) |
-| [cactus-compute/needle](https://github.com/cactus-compute/needle) | yes | 2026-07-25 | [reviews/needle.md](reviews/needle.md) |
-| [Automattic/harper](https://github.com/Automattic/harper) | yes | 2026-07-25 | [reviews/harper.md](reviews/harper.md) |
-| [UditAkhourii/adhd](https://github.com/UditAkhourii/adhd) | yes | 2026-07-25 | [reviews/adhd.md](reviews/adhd.md) |
-| [JailbrokenAI/wallbreaker](https://github.com/JailbrokenAI/wallbreaker) | yes | 2026-07-18 | [reviews/wallbreaker.md](reviews/wallbreaker.md) |
-| [kunchenguid/whathappened](https://github.com/kunchenguid/whathappened) | yes | 2026-07-16 | [reviews/whathappened.md](reviews/whathappened.md) |
-| [stackblitz/bolt-slides](https://github.com/stackblitz/bolt-slides) | yes | 2026-07-16 | [reviews/bolt-slides.md](reviews/bolt-slides.md) |
-| [sants2001/personal-claude-code-cheatsheet](https://github.com/sants2001/personal-claude-code-cheatsheet) | yes | 2026-07-12 | [reviews/personal-claude-code-cheatsheet.md](reviews/personal-claude-code-cheatsheet.md) |
-| [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) | yes | 2026-07-12 | [reviews/compound-engineering-plugin.md](reviews/compound-engineering-plugin.md) |
-| [0xNyk/awesome-hermes-agent](https://github.com/0xNyk/awesome-hermes-agent) | yes | 2026-07-05 | [reviews/awesome-hermes-agent.md](reviews/awesome-hermes-agent.md) |
-| [farhankhwaja/codesherpa](https://github.com/farhankhwaja/codesherpa) | yes | 2026-07-05 | [reviews/codesherpa.md](reviews/codesherpa.md) |
-| [dzhng/skills](https://github.com/dzhng/skills) | yes | 2026-07-05 | [reviews/dzhng-skills.md](reviews/dzhng-skills.md) |
-| [opendatalab/MinerU](https://github.com/opendatalab/MinerU) | yes | 2026-06-24 | [reviews/mineru.md](reviews/mineru.md) |
-| [azz-kikkr/kulshan](https://github.com/azz-kikkr/kulshan) | yes | 2026-06-20 | [reviews/kulshan.md](reviews/kulshan.md) |
-| [nubo-db/dynoxide](https://github.com/nubo-db/dynoxide) | yes | 2026-06-20 | [reviews/dynoxide.md](reviews/dynoxide.md) |
-| [modem-dev/hunk](https://github.com/modem-dev/hunk) | yes | 2026-06-20 | [reviews/hunk.md](reviews/hunk.md) |
-| [stanford-oval/storm](https://github.com/stanford-oval/storm) | yes | 2026-06-18 | [reviews/storm.md](reviews/storm.md) |
-| [kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes) | yes | 2026-08-30 | [reviews/no-mistakes.md](reviews/no-mistakes.md) |
-| [trymirai/lalamo](https://github.com/trymirai/lalamo) | yes | 2026-06-09 | [reviews/lalamo.md](reviews/lalamo.md) |
-| [trymirai/uzu](https://github.com/trymirai/uzu) | yes | 2026-06-09 | [reviews/uzu.md](reviews/uzu.md) |
-| [harehare/mq](https://github.com/harehare/mq) | yes | 2026-06-07 | [reviews/mq.md](reviews/mq.md) |
-| [3awny/qship](https://github.com/3awny/qship) | yes | 2026-06-07 | [reviews/qship.md](reviews/qship.md) |
-| [dsweet99/agent_coding](https://github.com/dsweet99/agent_coding) | yes | 2026-06-07 | [reviews/agent-coding.md](reviews/agent-coding.md) |
-| [cuevhv/mamma](https://github.com/cuevhv/mamma) | yes | 2026-06-06 | [reviews/mamma.md](reviews/mamma.md) |
-| [OpenPipe/ART](https://github.com/OpenPipe/ART) | yes | 2026-06-06 | [reviews/art.md](reviews/art.md) |
-| [RyanCodrai/turbovec](https://github.com/RyanCodrai/turbovec) | yes | 2026-06-06 | [reviews/turbovec.md](reviews/turbovec.md) |
-| [elpapi42/pi-observational-memory](https://github.com/elpapi42/pi-observational-memory) | yes | 2026-06-06 | [reviews/pi-observational-memory.md](reviews/pi-observational-memory.md) |
-| [ssreeni1/tracebase](https://github.com/ssreeni1/tracebase) | yes | 2026-05-29 | [reviews/tracebase.md](reviews/tracebase.md) |
-| [transitive-bullshit/kindle-ai-export](https://github.com/transitive-bullshit/kindle-ai-export) | yes | 2026-05-26 | [reviews/kindle-ai-export.md](reviews/kindle-ai-export.md) |
-| [microsoft/Webwright](https://github.com/microsoft/Webwright) | yes | 2026-05-26 | [reviews/webwright.md](reviews/webwright.md) |
-| [iii-hq/iii](https://github.com/iii-hq/iii) | yes | 2026-05-25 | [reviews/iii.md](reviews/iii.md) |
-| [modaic-ai/gepa-viz](https://github.com/modaic-ai/gepa-viz) | yes | 2026-05-24 | [reviews/gepa-viz.md](reviews/gepa-viz.md) |
-| [Light-Heart-Labs/DreamServer](https://github.com/Light-Heart-Labs/DreamServer) | yes | 2026-05-24 | [reviews/dreamserver.md](reviews/dreamserver.md) |
-| [lfnovo/open-notebook](https://github.com/lfnovo/open-notebook) | yes | 2026-05-24 | [reviews/open-notebook.md](reviews/open-notebook.md) |
-| [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) | yes | 2026-05-24 | [reviews/claude-bughunter.md](reviews/claude-bughunter.md) |
-| [brandonsimpson/devils-advocate](https://github.com/brandonsimpson/devils-advocate) | yes | 2026-05-24 | [reviews/devils-advocate.md](reviews/devils-advocate.md) |
-| [Lightricks/ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo) | yes | 2026-05-24 | [reviews/comfyui-ltxvideo.md](reviews/comfyui-ltxvideo.md) |
-| [asimons81/hermes-vault](https://github.com/asimons81/hermes-vault) | yes | 2026-05-24 | [reviews/hermes-vault.md](reviews/hermes-vault.md) |
-| [humanlayer/12-factor-agents](https://github.com/humanlayer/12-factor-agents) | yes | 2026-05-23 | [reviews/12-factor-agents.md](reviews/12-factor-agents.md) |
-| [HKUDS/ViMax](https://github.com/HKUDS/ViMax) | yes | 2026-05-23 | [reviews/vimax.md](reviews/vimax.md) |
-| [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser) | yes | 2026-05-23 | [reviews/cloakbrowser.md](reviews/cloakbrowser.md) |
-| [supertone-inc/supertonic](https://github.com/supertone-inc/supertonic) | yes | 2026-05-23 | [reviews/supertonic.md](reviews/supertonic.md) |
-| [ruvnet/RuView](https://github.com/ruvnet/RuView) | yes | 2026-05-23 | [reviews/ruview.md](reviews/ruview.md) |
-| [tinyhumansai/openhuman](https://github.com/tinyhumansai/openhuman) | yes | 2026-05-23 | [reviews/openhuman.md](reviews/openhuman.md) |
-| [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) | yes | 2026-05-23 | [reviews/codegraph.md](reviews/codegraph.md) |
-| [nkzw-tech/cloudsail](https://github.com/nkzw-tech/cloudsail) | yes | 2026-05-23 | [reviews/cloudsail.md](reviews/cloudsail.md) |
-| [elie222/inbox-zero](https://github.com/elie222/inbox-zero) | yes | 2026-05-23 | [reviews/inbox-zero.md](reviews/inbox-zero.md) |
-| [tldraw/tldraw](https://github.com/tldraw/tldraw) | yes | 2026-05-23 | [reviews/tldraw.md](reviews/tldraw.md) |
-| [twentyhq/twenty](https://github.com/twentyhq/twenty) | yes | 2026-05-23 | [reviews/twenty.md](reviews/twenty.md) |
-| [anyproto/anytype-ts](https://github.com/anyproto/anytype-ts) | yes | 2026-05-23 | [reviews/anytype-ts.md](reviews/anytype-ts.md) |
-| [perplexityai/bumblebee](https://github.com/perplexityai/bumblebee) | yes | 2026-05-23 | [reviews/bumblebee.md](reviews/bumblebee.md) |
-| [AgriciDaniel/claude-ads](https://github.com/AgriciDaniel/claude-ads) | yes | 2026-05-23 | [reviews/claude-ads.md](reviews/claude-ads.md) |
-| [santinic/audiblez](https://github.com/santinic/audiblez) | yes | 2026-05-18 | [reviews/audiblez.md](reviews/audiblez.md) |
-| [InsForge/InsForge](https://github.com/InsForge/InsForge) | yes | 2026-05-18 | [reviews/insforge.md](reviews/insforge.md) |
+| [zhaoxuya520/reverse-skill](https://github.com/zhaoxuya520/reverse-skill) | yes | 2026-08-30 | [reviews/reverse-skill.md](reverse-skill.md) |
+| [0xSero/local-ai-registry](https://github.com/0xSero/local-ai-registry) | yes | 2026-08-30 | [reviews/local-ai-registry.md](local-ai-registry.md) |
+| [open-telemetry/semantic-conventions-genai](https://github.com/open-telemetry/semantic-conventions-genai) | yes | 2026-08-29 | [reviews/semantic-conventions-genai.md](semantic-conventions-genai.md) |
+| [sodiumsun/agenttrail](https://github.com/sodiumsun/agenttrail) | yes | 2026-08-29 | [reviews/agenttrail.md](agenttrail.md) |
+| [MengTo/threeui](https://github.com/MengTo/threeui) | yes | 2026-08-26 | [reviews/threeui.md](threeui.md) |
+| [andrewyng/openworker](https://github.com/andrewyng/openworker) | yes | 2026-08-26 | [reviews/openworker.md](openworker.md) |
+| [helloianneo/ian-xiaohei-illustrations](https://github.com/helloianneo/ian-xiaohei-illustrations) | yes | 2026-08-20 | [reviews/ian-xiaohei-illustrations.md](ian-xiaohei-illustrations.md) |
+| [magnitudedev/magnitude](https://github.com/magnitudedev/magnitude) | yes | 2026-08-18 | [reviews/magnitude.md](magnitude.md) |
+| [cloudflare/computer](https://github.com/cloudflare/computer) | yes | 2026-08-07 | [reviews/cloudflare-computer.md](cloudflare-computer.md) |
+| [boldsoftware/meat](https://github.com/boldsoftware/meat) | yes | 2026-08-03 | [reviews/meat.md](meat.md) |
+| [trycompai/crm](https://github.com/trycompai/crm) | yes | 2026-08-01 | [reviews/crm.md](crm.md) |
+| [elder-plinius/GL4SS](https://github.com/elder-plinius/GL4SS) | yes | 2026-08-01 | [reviews/gl4ss.md](gl4ss.md) |
+| [JustVugg/colibri](https://github.com/JustVugg/colibri) | yes | 2026-08-01 | [reviews/colibri.md](colibri.md) |
+| [cosmtrek/mindwalk](https://github.com/cosmtrek/mindwalk) | yes | 2026-07-19 | [reviews/mindwalk.md](mindwalk.md) |
+| [oso95/scroll-world](https://github.com/oso95/scroll-world) | yes | 2026-08-01 | [reviews/scroll-world.md](scroll-world.md) |
+| [MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark](https://github.com/MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark) | yes | 2026-08-01 | [reviews/deepseek-v4-flash-dspark-dgx-spark.md](deepseek-v4-flash-dspark-dgx-spark.md) |
+| [ArchAstro/scopey](https://github.com/ArchAstro/scopey) | yes | 2026-08-01 | [reviews/scopey.md](scopey.md) |
+| [codejunkie99/sageroute](https://github.com/codejunkie99/sageroute) | yes | 2026-07-30 | [reviews/sageroute.md](sageroute.md) |
+| [synthetic-sciences/openscience](https://github.com/synthetic-sciences/openscience) | yes | 2026-07-30 | [reviews/openscience.md](openscience.md) |
+| [MoonshotAI/MoonEP](https://github.com/MoonshotAI/MoonEP) | yes | 2026-07-27 | [reviews/moonep.md](moonep.md) |
+| [marcelroed/gigatoken](https://github.com/marcelroed/gigatoken) | yes | 2026-07-25 | [reviews/gigatoken.md](gigatoken.md) |
+| [gherghett/ClaudeCodePSymphony](https://github.com/gherghett/ClaudeCodePSymphony) | yes | 2026-07-25 | [reviews/claudecodepsymphony.md](claudecodepsymphony.md) |
+| [cactus-compute/needle](https://github.com/cactus-compute/needle) | yes | 2026-07-25 | [reviews/needle.md](needle.md) |
+| [Automattic/harper](https://github.com/Automattic/harper) | yes | 2026-07-25 | [reviews/harper.md](harper.md) |
+| [UditAkhourii/adhd](https://github.com/UditAkhourii/adhd) | yes | 2026-07-25 | [reviews/adhd.md](adhd.md) |
+| [JailbrokenAI/wallbreaker](https://github.com/JailbrokenAI/wallbreaker) | yes | 2026-07-18 | [reviews/wallbreaker.md](wallbreaker.md) |
+| [kunchenguid/whathappened](https://github.com/kunchenguid/whathappened) | yes | 2026-07-16 | [reviews/whathappened.md](whathappened.md) |
+| [stackblitz/bolt-slides](https://github.com/stackblitz/bolt-slides) | yes | 2026-07-16 | [reviews/bolt-slides.md](bolt-slides.md) |
+| [sants2001/personal-claude-code-cheatsheet](https://github.com/sants2001/personal-claude-code-cheatsheet) | yes | 2026-07-12 | [reviews/personal-claude-code-cheatsheet.md](personal-claude-code-cheatsheet.md) |
+| [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) | yes | 2026-07-12 | [reviews/compound-engineering-plugin.md](compound-engineering-plugin.md) |
+| [0xNyk/awesome-hermes-agent](https://github.com/0xNyk/awesome-hermes-agent) | yes | 2026-07-05 | [reviews/awesome-hermes-agent.md](awesome-hermes-agent.md) |
+| [farhankhwaja/codesherpa](https://github.com/farhankhwaja/codesherpa) | yes | 2026-07-05 | [reviews/codesherpa.md](codesherpa.md) |
+| [dzhng/skills](https://github.com/dzhng/skills) | yes | 2026-07-05 | [reviews/dzhng-skills.md](dzhng-skills.md) |
+| [opendatalab/MinerU](https://github.com/opendatalab/MinerU) | yes | 2026-06-24 | [reviews/mineru.md](mineru.md) |
+| [azz-kikkr/kulshan](https://github.com/azz-kikkr/kulshan) | yes | 2026-06-20 | [reviews/kulshan.md](kulshan.md) |
+| [nubo-db/dynoxide](https://github.com/nubo-db/dynoxide) | yes | 2026-06-20 | [reviews/dynoxide.md](dynoxide.md) |
+| [modem-dev/hunk](https://github.com/modem-dev/hunk) | yes | 2026-06-20 | [reviews/hunk.md](hunk.md) |
+| [stanford-oval/storm](https://github.com/stanford-oval/storm) | yes | 2026-06-18 | [reviews/storm.md](storm.md) |
+| [kunchenguid/no-mistakes](https://github.com/kunchenguid/no-mistakes) | yes | 2026-08-30 | [reviews/no-mistakes.md](no-mistakes.md) |
+| [trymirai/lalamo](https://github.com/trymirai/lalamo) | yes | 2026-06-09 | [reviews/lalamo.md](lalamo.md) |
+| [trymirai/uzu](https://github.com/trymirai/uzu) | yes | 2026-06-09 | [reviews/uzu.md](uzu.md) |
+| [harehare/mq](https://github.com/harehare/mq) | yes | 2026-06-07 | [reviews/mq.md](mq.md) |
+| [3awny/qship](https://github.com/3awny/qship) | yes | 2026-06-07 | [reviews/qship.md](qship.md) |
+| [dsweet99/agent_coding](https://github.com/dsweet99/agent_coding) | yes | 2026-06-07 | [reviews/agent-coding.md](agent-coding.md) |
+| [cuevhv/mamma](https://github.com/cuevhv/mamma) | yes | 2026-06-06 | [reviews/mamma.md](mamma.md) |
+| [OpenPipe/ART](https://github.com/OpenPipe/ART) | yes | 2026-06-06 | [reviews/art.md](art.md) |
+| [RyanCodrai/turbovec](https://github.com/RyanCodrai/turbovec) | yes | 2026-06-06 | [reviews/turbovec.md](turbovec.md) |
+| [elpapi42/pi-observational-memory](https://github.com/elpapi42/pi-observational-memory) | yes | 2026-06-06 | [reviews/pi-observational-memory.md](pi-observational-memory.md) |
+| [ssreeni1/tracebase](https://github.com/ssreeni1/tracebase) | yes | 2026-05-29 | [reviews/tracebase.md](tracebase.md) |
+| [transitive-bullshit/kindle-ai-export](https://github.com/transitive-bullshit/kindle-ai-export) | yes | 2026-05-26 | [reviews/kindle-ai-export.md](kindle-ai-export.md) |
+| [microsoft/Webwright](https://github.com/microsoft/Webwright) | yes | 2026-05-26 | [reviews/webwright.md](webwright.md) |
+| [iii-hq/iii](https://github.com/iii-hq/iii) | yes | 2026-05-25 | [reviews/iii.md](iii.md) |
+| [modaic-ai/gepa-viz](https://github.com/modaic-ai/gepa-viz) | yes | 2026-05-24 | [reviews/gepa-viz.md](gepa-viz.md) |
+| [Light-Heart-Labs/DreamServer](https://github.com/Light-Heart-Labs/DreamServer) | yes | 2026-05-24 | [reviews/dreamserver.md](dreamserver.md) |
+| [lfnovo/open-notebook](https://github.com/lfnovo/open-notebook) | yes | 2026-05-24 | [reviews/open-notebook.md](open-notebook.md) |
+| [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) | yes | 2026-05-24 | [reviews/claude-bughunter.md](claude-bughunter.md) |
+| [brandonsimpson/devils-advocate](https://github.com/brandonsimpson/devils-advocate) | yes | 2026-05-24 | [reviews/devils-advocate.md](devils-advocate.md) |
+| [Lightricks/ComfyUI-LTXVideo](https://github.com/Lightricks/ComfyUI-LTXVideo) | yes | 2026-05-24 | [reviews/comfyui-ltxvideo.md](comfyui-ltxvideo.md) |
+| [asimons81/hermes-vault](https://github.com/asimons81/hermes-vault) | yes | 2026-05-24 | [reviews/hermes-vault.md](hermes-vault.md) |
+| [humanlayer/12-factor-agents](https://github.com/humanlayer/12-factor-agents) | yes | 2026-05-23 | [reviews/12-factor-agents.md](12-factor-agents.md) |
+| [HKUDS/ViMax](https://github.com/HKUDS/ViMax) | yes | 2026-05-23 | [reviews/vimax.md](vimax.md) |
+| [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser) | yes | 2026-05-23 | [reviews/cloakbrowser.md](cloakbrowser.md) |
+| [supertone-inc/supertonic](https://github.com/supertone-inc/supertonic) | yes | 2026-05-23 | [reviews/supertonic.md](supertonic.md) |
+| [ruvnet/RuView](https://github.com/ruvnet/RuView) | yes | 2026-05-23 | [reviews/ruview.md](ruview.md) |
+| [tinyhumansai/openhuman](https://github.com/tinyhumansai/openhuman) | yes | 2026-05-23 | [reviews/openhuman.md](openhuman.md) |
+| [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) | yes | 2026-05-23 | [reviews/codegraph.md](codegraph.md) |
+| [nkzw-tech/cloudsail](https://github.com/nkzw-tech/cloudsail) | yes | 2026-05-23 | [reviews/cloudsail.md](cloudsail.md) |
+| [elie222/inbox-zero](https://github.com/elie222/inbox-zero) | yes | 2026-05-23 | [reviews/inbox-zero.md](inbox-zero.md) |
+| [tldraw/tldraw](https://github.com/tldraw/tldraw) | yes | 2026-05-23 | [reviews/tldraw.md](tldraw.md) |
+| [twentyhq/twenty](https://github.com/twentyhq/twenty) | yes | 2026-05-23 | [reviews/twenty.md](twenty.md) |
+| [anyproto/anytype-ts](https://github.com/anyproto/anytype-ts) | yes | 2026-05-23 | [reviews/anytype-ts.md](anytype-ts.md) |
+| [perplexityai/bumblebee](https://github.com/perplexityai/bumblebee) | yes | 2026-05-23 | [reviews/bumblebee.md](bumblebee.md) |
+| [AgriciDaniel/claude-ads](https://github.com/AgriciDaniel/claude-ads) | yes | 2026-05-23 | [reviews/claude-ads.md](claude-ads.md) |
+| [santinic/audiblez](https://github.com/santinic/audiblez) | yes | 2026-05-18 | [reviews/audiblez.md](audiblez.md) |
+| [InsForge/InsForge](https://github.com/InsForge/InsForge) | yes | 2026-05-18 | [reviews/insforge.md](insforge.md) |
 | [jlondrejcka/supaswarm](https://github.com/jlondrejcka/supaswarm) | no |  |  |
 | [ViktorAxelsen/MemSkill](https://github.com/ViktorAxelsen/MemSkill) | no |  |  |
 | [aaronn/openclaw-search-tool](https://github.com/aaronn/openclaw-search-tool) | no |  |  |
@@ -109,7 +109,7 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [nicobailon/pi-messenger](https://github.com/nicobailon/pi-messenger) | no |  |  |
 | [CloudAI-X/threejs-skills](https://github.com/CloudAI-X/threejs-skills) | no |  |  |
 | [rowboatlabs/rowboat](https://github.com/rowboatlabs/rowboat) | no |  |  |
-| [xdevplatform/xurl](https://github.com/xdevplatform/xurl) | yes | 2026-05-24 | [reviews/xurl.md](reviews/xurl.md) |
+| [xdevplatform/xurl](https://github.com/xdevplatform/xurl) | yes | 2026-05-24 | [reviews/xurl.md](xurl.md) |
 | [VectifyAI/PageIndex](https://github.com/VectifyAI/PageIndex) | yes | 2026-02-24 | Research/repo-reviews/pageindex.md |
 | [github/awesome-copilot](https://github.com/github/awesome-copilot) | no |  |  |
 | [Timmoth/RackPeek](https://github.com/Timmoth/RackPeek) | no |  |  |
@@ -147,15 +147,15 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [kimsungwhee/apple-docs-mcp](https://github.com/kimsungwhee/apple-docs-mcp) | no |  |  |
 | [manaflow-ai/cmux](https://github.com/manaflow-ai/cmux) | no |  |  |
 | [gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done) | yes | 2026-02-26 | Research/repo-reviews/get-shit-done.md |
-| [nicobailon/visual-explainer](https://github.com/nicobailon/visual-explainer) | yes | 2026-06-25 | [reviews/visual-explainer.md](reviews/visual-explainer.md) |
-| [utsengar/htmlbin-cli](https://github.com/utsengar/htmlbin-cli) | yes | 2026-06-25 | [reviews/htmlbin-cli.md](reviews/htmlbin-cli.md) |
-| [NovusEdge/palpatine](https://github.com/NovusEdge/palpatine) | yes | 2026-06-25 | [reviews/palpatine.md](reviews/palpatine.md) |
+| [nicobailon/visual-explainer](https://github.com/nicobailon/visual-explainer) | yes | 2026-06-25 | [reviews/visual-explainer.md](visual-explainer.md) |
+| [utsengar/htmlbin-cli](https://github.com/utsengar/htmlbin-cli) | yes | 2026-06-25 | [reviews/htmlbin-cli.md](htmlbin-cli.md) |
+| [NovusEdge/palpatine](https://github.com/NovusEdge/palpatine) | yes | 2026-06-25 | [reviews/palpatine.md](palpatine.md) |
 | [hamelsmu/research-council](https://github.com/hamelsmu/research-council) | yes | 2026-02-26 | Research/repo-reviews/research-council.md |
 | [apple/python-apple-fm-sdk](https://github.com/apple/python-apple-fm-sdk) | yes | 2026-02-26 | Research/repo-reviews/apple-fm-sdk.md |
 | [Whamp/pi-token-burden](https://github.com/Whamp/pi-token-burden) | yes | 2026-02-26 | Research/repo-reviews/pi-token-burden.md |
 | [gemini-cli-extensions/nanobanana](https://github.com/gemini-cli-extensions/nanobanana) | no |  |  |
 | [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) | yes | 2026-02-26 | Research/repo-reviews/agent-browser.md |
-| [DecapodLabs/decapod](https://github.com/DecapodLabs/decapod) | yes | 2026-05-17 | [reviews/decapod.md](reviews/decapod.md) |
+| [DecapodLabs/decapod](https://github.com/DecapodLabs/decapod) | yes | 2026-05-17 | [reviews/decapod.md](decapod.md) |
 | [praetorian-inc/titus](https://github.com/praetorian-inc/titus) | yes | 2026-02-26 | Research/repo-reviews/titus.md |
 | [supermemoryai/claude-supermemory](https://github.com/supermemoryai/claude-supermemory) | yes | 2026-02-26 | Research/repo-reviews/claude-supermemory.md |
 | [vbario/sleeping-llm](https://github.com/vbario/sleeping-llm) | yes | 2026-02-26 | Research/repo-reviews/sleeping-llm.md |
@@ -198,7 +198,7 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [AvdLee/SwiftUI-Agent-Skill](https://github.com/AvdLee/SwiftUI-Agent-Skill) | no |  |  |
 | [callstackincubator/agent-device](https://github.com/callstackincubator/agent-device) | no |  |  |
 | [financial-datasets/mcp-server](https://github.com/financial-datasets/mcp-server) | no |  |  |
-| [grp06/openclaw-studio](https://github.com/grp06/openclaw-studio) | yes | 2026-04-04 | [reviews/openclaw-studio.md](reviews/openclaw-studio.md) |
+| [grp06/openclaw-studio](https://github.com/grp06/openclaw-studio) | yes | 2026-04-04 | [reviews/openclaw-studio.md](openclaw-studio.md) |
 | [ARahim3/unsloth-mlx](https://github.com/ARahim3/unsloth-mlx) | yes | 2026-02-28 | Research/repo-reviews/unsloth-mlx.md |
 | [am-will/taskery](https://github.com/am-will/taskery) | no |  |  |
 | [GoogleCloudPlatform/kubectl-ai](https://github.com/GoogleCloudPlatform/kubectl-ai) | yes | 2026-02-28 | Research/repo-reviews/kubectl-ai.md |
@@ -230,7 +230,7 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [clawbeacon/clawbeacon](https://github.com/clawbeacon/clawbeacon) | no |  |  |
 | [jbhoorasingh/aws-vpc-flow-logs-visualizer](https://github.com/jbhoorasingh/aws-vpc-flow-logs-visualizer) | no |  |  |
 | [hamelsmu/evals-skills](https://github.com/hamelsmu/evals-skills) | no |  |  |
-| [matthart1983/netwatch](https://github.com/matthart1983/netwatch) | yes | 2026-04-03 | [reviews/netwatch.md](reviews/netwatch.md) |
+| [matthart1983/netwatch](https://github.com/matthart1983/netwatch) | yes | 2026-04-03 | [reviews/netwatch.md](netwatch.md) |
 | [nearai/ironclaw](https://github.com/nearai/ironclaw) | no |  |  |
 | [janwilmake/agent-friendly](https://github.com/janwilmake/agent-friendly) | no |  |  |
 | [altstackHQ/altstack-data](https://github.com/altstackHQ/altstack-data) | no |  |  |
@@ -241,8 +241,8 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) | no |  |  |
 | [VoltAgent/awesome-claude-code-subagents](https://github.com/VoltAgent/awesome-claude-code-subagents) | no |  |  |
 | [mgonto/executive-assistant-skills](https://github.com/mgonto/executive-assistant-skills) | no |  |  |
-| [maderix/ANE](https://github.com/maderix/ANE) | yes | 2026-03-21 | [reviews/ane-training.md](reviews/ane-training.md) |
-| [openai/symphony](https://github.com/openai/symphony) | yes | 2026-07-25 | [reviews/symphony.md](reviews/symphony.md) |
+| [maderix/ANE](https://github.com/maderix/ANE) | yes | 2026-03-21 | [reviews/ane-training.md](ane-training.md) |
+| [openai/symphony](https://github.com/openai/symphony) | yes | 2026-07-25 | [reviews/symphony.md](symphony.md) |
 | [paperclipai/paperclip](https://github.com/paperclipai/paperclip) | no |  |  |
 | [LeoYeAI/openclaw-backup](https://github.com/LeoYeAI/openclaw-backup) | no |  |  |
 | [gemini-cli-extensions/conductor](https://github.com/gemini-cli-extensions/conductor) | no |  |  |
@@ -365,48 +365,48 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [unslothai/unsloth](https://github.com/unslothai/unsloth) | no |  |  |
 | [yazinsai/OpenGranola](https://github.com/yazinsai/OpenGranola) | no |  |  |
 | [google-labs-code/stitch-sdk](https://github.com/google-labs-code/stitch-sdk) | no |  |  |
-| [Clyra-AI/gait](https://github.com/Clyra-AI/gait) | yes | 2026-03-17 | [reviews/gait.md](reviews/gait.md) |
-| [l33tdawg/sage](https://github.com/l33tdawg/sage) | yes | 2026-03-17 | [reviews/sage.md](reviews/sage.md) |
-| [calesthio/Crucix](https://github.com/calesthio/Crucix) | yes | 2026-03-17 | [reviews/crucix.md](reviews/crucix.md) |
+| [Clyra-AI/gait](https://github.com/Clyra-AI/gait) | yes | 2026-03-17 | [reviews/gait.md](gait.md) |
+| [l33tdawg/sage](https://github.com/l33tdawg/sage) | yes | 2026-03-17 | [reviews/sage.md](sage.md) |
+| [calesthio/Crucix](https://github.com/calesthio/Crucix) | yes | 2026-03-17 | [reviews/crucix.md](crucix.md) |
 | [danveloper/flash-moe](https://github.com/danveloper/flash-moe) | no |  |  |
-| [stolot0mt0m/claude-chromium-native-messaging](https://github.com/stolot0mt0m/claude-chromium-native-messaging) | yes | 2026-03-18 | [reviews/claude-chromium-native-messaging.md](reviews/claude-chromium-native-messaging.md) |
-| [TraderAlice/OpenAlice](https://github.com/TraderAlice/OpenAlice) | yes | 2026-03-18 | [reviews/openalice.md](reviews/openalice.md) |
-| [disler/the-library](https://github.com/disler/the-library) | yes | 2026-03-18 | [reviews/the-library.md](reviews/the-library.md) |
+| [stolot0mt0m/claude-chromium-native-messaging](https://github.com/stolot0mt0m/claude-chromium-native-messaging) | yes | 2026-03-18 | [reviews/claude-chromium-native-messaging.md](claude-chromium-native-messaging.md) |
+| [TraderAlice/OpenAlice](https://github.com/TraderAlice/OpenAlice) | yes | 2026-03-18 | [reviews/openalice.md](openalice.md) |
+| [disler/the-library](https://github.com/disler/the-library) | yes | 2026-03-18 | [reviews/the-library.md](the-library.md) |
 | [paolodalprato/notebooklm-mcp-structured](https://github.com/paolodalprato/notebooklm-mcp-structured) | no |  |  |
 | [Keyoku-ai/keyoku-engine](https://github.com/Keyoku-ai/keyoku-engine) | no |  |  |
 | [aayoawoyemi/Ori-Mnemos](https://github.com/aayoawoyemi/Ori-Mnemos) | no |  |  |
-| [alibaba/page-agent](https://github.com/alibaba/page-agent) | yes | 2026-03-20 | [reviews/page-agent.md](reviews/page-agent.md) |
-| [yazinsai/OpenOats](https://github.com/yazinsai/OpenOats) | yes | 2026-03-20 | [reviews/openoats.md](reviews/openoats.md) |
-| [langchain-ai/local-deep-researcher](https://github.com/langchain-ai/local-deep-researcher) | yes | 2026-03-20 | [reviews/local-deep-researcher.md](reviews/local-deep-researcher.md) |
-| [petersolopov/obsidian-claude-ide](https://github.com/petersolopov/obsidian-claude-ide) | yes | 2026-03-21 | [reviews/obsidian-claude-ide.md](reviews/obsidian-claude-ide.md) |
-| [jjang-ai/vmlx](https://github.com/jjang-ai/vmlx) | yes | 2026-03-21 | [reviews/vmlx.md](reviews/vmlx.md) |
-| [ghostwright/ghost-os](https://github.com/ghostwright/ghost-os) | yes | 2026-03-21 | [reviews/ghost-os.md](reviews/ghost-os.md) |
-| [onecli/onecli](https://github.com/onecli/onecli) | yes | 2026-03-21 | [reviews/onecli.md](reviews/onecli.md) |
+| [alibaba/page-agent](https://github.com/alibaba/page-agent) | yes | 2026-03-20 | [reviews/page-agent.md](page-agent.md) |
+| [yazinsai/OpenOats](https://github.com/yazinsai/OpenOats) | yes | 2026-03-20 | [reviews/openoats.md](openoats.md) |
+| [langchain-ai/local-deep-researcher](https://github.com/langchain-ai/local-deep-researcher) | yes | 2026-03-20 | [reviews/local-deep-researcher.md](local-deep-researcher.md) |
+| [petersolopov/obsidian-claude-ide](https://github.com/petersolopov/obsidian-claude-ide) | yes | 2026-03-21 | [reviews/obsidian-claude-ide.md](obsidian-claude-ide.md) |
+| [jjang-ai/vmlx](https://github.com/jjang-ai/vmlx) | yes | 2026-03-21 | [reviews/vmlx.md](vmlx.md) |
+| [ghostwright/ghost-os](https://github.com/ghostwright/ghost-os) | yes | 2026-03-21 | [reviews/ghost-os.md](ghost-os.md) |
+| [onecli/onecli](https://github.com/onecli/onecli) | yes | 2026-03-21 | [reviews/onecli.md](onecli.md) |
 | [RueClaw/public-data](https://github.com/RueClaw/public-data) | no |  |  |
-| [Crosstalk-Solutions/project-nomad](https://github.com/Crosstalk-Solutions/project-nomad) | yes | unknown | [reviews/project-nomad.md](reviews/project-nomad.md) |
-| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | yes | unknown | [reviews/remotion.md](reviews/remotion.md) |
-| [eyaltoledano/claude-task-master](https://github.com/eyaltoledano/claude-task-master) | yes | unknown | [reviews/claude-task-master.md](reviews/claude-task-master.md) |
-| [sterlingcrispin/claude_slash_commands](https://github.com/sterlingcrispin/claude_slash_commands) | yes | unknown | [reviews/claude-slash-commands.md](reviews/claude-slash-commands.md) |
-| [roborev-dev/roborev](https://github.com/roborev-dev/roborev) | yes | unknown | [reviews/roborev.md](reviews/roborev.md) |
-| [github/spec-kit](https://github.com/github/spec-kit) | yes | unknown | [reviews/spec-kit.md](reviews/spec-kit.md) |
-| [tw93/Mole](https://github.com/tw93/Mole) | yes | unknown | [reviews/mole.md](reviews/mole.md) |
-| [gnekt/My-Brain-Is-Full-Crew](https://github.com/gnekt/My-Brain-Is-Full-Crew) | yes | unknown | [reviews/my-brain-is-full-crew.md](reviews/my-brain-is-full-crew.md) |
-| [dangoldbj/openclaw-simplex](https://github.com/dangoldbj/openclaw-simplex) | yes | unknown | [reviews/openclaw-simplex.md](reviews/openclaw-simplex.md) |
+| [Crosstalk-Solutions/project-nomad](https://github.com/Crosstalk-Solutions/project-nomad) | yes | unknown | [reviews/project-nomad.md](project-nomad.md) |
+| [remotion-dev/remotion](https://github.com/remotion-dev/remotion) | yes | unknown | [reviews/remotion.md](remotion.md) |
+| [eyaltoledano/claude-task-master](https://github.com/eyaltoledano/claude-task-master) | yes | unknown | [reviews/claude-task-master.md](claude-task-master.md) |
+| [sterlingcrispin/claude_slash_commands](https://github.com/sterlingcrispin/claude_slash_commands) | yes | unknown | [reviews/claude-slash-commands.md](claude-slash-commands.md) |
+| [roborev-dev/roborev](https://github.com/roborev-dev/roborev) | yes | unknown | [reviews/roborev.md](roborev.md) |
+| [github/spec-kit](https://github.com/github/spec-kit) | yes | unknown | [reviews/spec-kit.md](spec-kit.md) |
+| [tw93/Mole](https://github.com/tw93/Mole) | yes | unknown | [reviews/mole.md](mole.md) |
+| [gnekt/My-Brain-Is-Full-Crew](https://github.com/gnekt/My-Brain-Is-Full-Crew) | yes | unknown | [reviews/my-brain-is-full-crew.md](my-brain-is-full-crew.md) |
+| [dangoldbj/openclaw-simplex](https://github.com/dangoldbj/openclaw-simplex) | yes | unknown | [reviews/openclaw-simplex.md](openclaw-simplex.md) |
 | [archisvaze/arcdlp](https://github.com/archisvaze/arcdlp) | no |  |  |
 | [CyberStrategyInstitute/ai-safe2-framework](https://github.com/CyberStrategyInstitute/ai-safe2-framework) | no |  |  |
 | [superagent-ai/grok-cli](https://github.com/superagent-ai/grok-cli) | no |  |  |
 | [vercel-labs/json-render](https://github.com/vercel-labs/json-render) | no |  |  |
 | [semos-labs/glyph](https://github.com/semos-labs/glyph) | no |  |  |
 | [0xSero/ai-data-extraction](https://github.com/0xSero/ai-data-extraction) | no |  |  |
-| [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) | yes | 2026-06-20 | [reviews/understand-anything.md](reviews/understand-anything.md) |
-| [fasouto/termaid](https://github.com/fasouto/termaid) | yes | 2026-03-25 | [reviews/termaid.md](reviews/termaid.md) |
-| [aliirz/phntm-cli](https://github.com/aliirz/phntm-cli) | yes | 2026-03-25 | [reviews/phntm-cli.md](reviews/phntm-cli.md) |
-| [SawyerHood/dev-browser](https://github.com/SawyerHood/dev-browser) | yes | 2026-03-25 | [reviews/dev-browser.md](reviews/dev-browser.md) |
-| [walter-grace/mac-code](https://github.com/walter-grace/mac-code) | yes | 2026-03-25 | [reviews/mac-code.md](reviews/mac-code.md) |
-| [FujiwaraChoki/MoneyPrinterV2](https://github.com/FujiwaraChoki/MoneyPrinterV2) | yes | 2026-03-25 | [reviews/moneyprinterv2.md](reviews/moneyprinterv2.md) |
+| [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything) | yes | 2026-06-20 | [reviews/understand-anything.md](understand-anything.md) |
+| [fasouto/termaid](https://github.com/fasouto/termaid) | yes | 2026-03-25 | [reviews/termaid.md](termaid.md) |
+| [aliirz/phntm-cli](https://github.com/aliirz/phntm-cli) | yes | 2026-03-25 | [reviews/phntm-cli.md](phntm-cli.md) |
+| [SawyerHood/dev-browser](https://github.com/SawyerHood/dev-browser) | yes | 2026-03-25 | [reviews/dev-browser.md](dev-browser.md) |
+| [walter-grace/mac-code](https://github.com/walter-grace/mac-code) | yes | 2026-03-25 | [reviews/mac-code.md](mac-code.md) |
+| [FujiwaraChoki/MoneyPrinterV2](https://github.com/FujiwaraChoki/MoneyPrinterV2) | yes | 2026-03-25 | [reviews/moneyprinterv2.md](moneyprinterv2.md) |
 | [harry0703/MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo) | no |  |  |
-| [nicedreamzapp/claude-code-local](https://github.com/nicedreamzapp/claude-code-local) | yes | 2026-03-26 | [reviews/claude-code-local.md](reviews/claude-code-local.md) |
-| [ForLoopCodes/contextplus](https://github.com/ForLoopCodes/contextplus) | yes | 2026-03-26 | [reviews/contextplus.md](reviews/contextplus.md) |
+| [nicedreamzapp/claude-code-local](https://github.com/nicedreamzapp/claude-code-local) | yes | 2026-03-26 | [reviews/claude-code-local.md](claude-code-local.md) |
+| [ForLoopCodes/contextplus](https://github.com/ForLoopCodes/contextplus) | yes | 2026-03-26 | [reviews/contextplus.md](contextplus.md) |
 | [foxj77/claudectx](https://github.com/foxj77/claudectx) | no |  |  |
 | [nulone/claude-rules-doctor](https://github.com/nulone/claude-rules-doctor) | no |  |  |
 | [chroma-core/context-1-data-gen](https://github.com/chroma-core/context-1-data-gen) | no |  |  |
@@ -438,35 +438,35 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [karpathy/reader3](https://github.com/karpathy/reader3) | no |  |  |
 | [34306/vphone-aio](https://github.com/34306/vphone-aio) | no |  |  |
 | [0xMassi/webclaw](https://github.com/0xMassi/webclaw) | no |  |  |
-| [rivet-dev/agent-os](https://github.com/rivet-dev/agent-os) | yes | 2026-03-31 | [reviews/agent-os.md](reviews/agent-os.md) |
-| [paoloanzn/free-code](https://github.com/paoloanzn/free-code) | yes | 2026-03-31 | [reviews/free-code.md](reviews/free-code.md) |
-| [lirantal/npm-security-best-practices](https://github.com/lirantal/npm-security-best-practices) | yes | 2026-03-31 | [reviews/npm-security-best-practices.md](reviews/npm-security-best-practices.md) |
-| [openagents-org/openagents](https://github.com/openagents-org/openagents) | yes | 2026-03-31 | [reviews/openagents.md](reviews/openagents.md) |
-| [Leonxlnx/claude-code-system-prompts](https://github.com/Leonxlnx/claude-code-system-prompts) | yes | 2026-03-31 | [reviews/claude-code-system-prompts.md](reviews/claude-code-system-prompts.md) |
-| [ssrajadh/sentrysearch](https://github.com/ssrajadh/sentrysearch) | yes | 2026-03-31 | [reviews/sentrysearch.md](reviews/sentrysearch.md) |
-| [microsoft/BitNet](https://github.com/microsoft/BitNet) | yes | 2026-04-01 | [reviews/bitnet.md](reviews/bitnet.md) |
-| [elC0mpa/aws-doctor](https://github.com/elC0mpa/aws-doctor) | yes | 2026-04-01 | [reviews/aws-doctor.md](reviews/aws-doctor.md) |
-| [google-research/timesfm](https://github.com/google-research/timesfm) | yes | 2026-04-01 | [reviews/timesfm.md](reviews/timesfm.md) |
-| [sherlock-project/sherlock](https://github.com/sherlock-project/sherlock) | yes | 2026-04-01 | [reviews/sherlock.md](reviews/sherlock.md) |
-| [webadderall/Recordly](https://github.com/webadderall/Recordly) | yes | 2026-04-01 | [reviews/recordly.md](reviews/recordly.md) |
-| [usefolio/folio](https://github.com/usefolio/folio) | yes | 2026-04-02 | [reviews/folio.md](reviews/folio.md) |
-| [Y-Research-SBU/QuantAgent](https://github.com/Y-Research-SBU/QuantAgent) | yes | 2026-04-02 | [reviews/quant-agent.md](reviews/quant-agent.md) |
-| [Blaizzy/mlx-vlm](https://github.com/Blaizzy/mlx-vlm) | yes | 2026-04-02 | [reviews/mlx-vlm.md](reviews/mlx-vlm.md) |
-| [onyx-dot-app/onyx](https://github.com/onyx-dot-app/onyx) | yes | 2026-04-03 | [reviews/onyx.md](reviews/onyx.md) |
-| [TheTom/turboquant_plus](https://github.com/TheTom/turboquant_plus) | yes | 2026-04-03 | [reviews/turboquant-plus.md](reviews/turboquant-plus.md) |
-| [stevibe/BugFind-15](https://github.com/stevibe/BugFind-15) | yes | 2026-04-03 | [reviews/bugfind-15.md](reviews/bugfind-15.md) |
-| [Michaelliv/napkin](https://github.com/Michaelliv/napkin) | yes | 2026-08-08 | [reviews/napkin.md](reviews/napkin.md) |
-| [Netflix/void-model](https://github.com/Netflix/void-model) | yes | 2026-04-03 | [reviews/void-model.md](reviews/void-model.md) |
-| [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) | yes | 2026-04-03 | [reviews/obsidian-skills.md](reviews/obsidian-skills.md) |
-| [kevinrgu/autoagent](https://github.com/kevinrgu/autoagent) | yes | 2026-04-03 | [reviews/autoagent.md](reviews/autoagent.md) |
-| [Git-on-my-level/codex-autorunner](https://github.com/Git-on-my-level/codex-autorunner) | yes | 2026-04-03 | [reviews/codex-autorunner.md](reviews/codex-autorunner.md) |
+| [rivet-dev/agent-os](https://github.com/rivet-dev/agent-os) | yes | 2026-03-31 | [reviews/agent-os.md](agent-os.md) |
+| [paoloanzn/free-code](https://github.com/paoloanzn/free-code) | yes | 2026-03-31 | [reviews/free-code.md](free-code.md) |
+| [lirantal/npm-security-best-practices](https://github.com/lirantal/npm-security-best-practices) | yes | 2026-03-31 | [reviews/npm-security-best-practices.md](npm-security-best-practices.md) |
+| [openagents-org/openagents](https://github.com/openagents-org/openagents) | yes | 2026-03-31 | [reviews/openagents.md](openagents.md) |
+| [Leonxlnx/claude-code-system-prompts](https://github.com/Leonxlnx/claude-code-system-prompts) | yes | 2026-03-31 | [reviews/claude-code-system-prompts.md](claude-code-system-prompts.md) |
+| [ssrajadh/sentrysearch](https://github.com/ssrajadh/sentrysearch) | yes | 2026-03-31 | [reviews/sentrysearch.md](sentrysearch.md) |
+| [microsoft/BitNet](https://github.com/microsoft/BitNet) | yes | 2026-04-01 | [reviews/bitnet.md](bitnet.md) |
+| [elC0mpa/aws-doctor](https://github.com/elC0mpa/aws-doctor) | yes | 2026-04-01 | [reviews/aws-doctor.md](aws-doctor.md) |
+| [google-research/timesfm](https://github.com/google-research/timesfm) | yes | 2026-04-01 | [reviews/timesfm.md](timesfm.md) |
+| [sherlock-project/sherlock](https://github.com/sherlock-project/sherlock) | yes | 2026-04-01 | [reviews/sherlock.md](sherlock.md) |
+| [webadderall/Recordly](https://github.com/webadderall/Recordly) | yes | 2026-04-01 | [reviews/recordly.md](recordly.md) |
+| [usefolio/folio](https://github.com/usefolio/folio) | yes | 2026-04-02 | [reviews/folio.md](folio.md) |
+| [Y-Research-SBU/QuantAgent](https://github.com/Y-Research-SBU/QuantAgent) | yes | 2026-04-02 | [reviews/quant-agent.md](quant-agent.md) |
+| [Blaizzy/mlx-vlm](https://github.com/Blaizzy/mlx-vlm) | yes | 2026-04-02 | [reviews/mlx-vlm.md](mlx-vlm.md) |
+| [onyx-dot-app/onyx](https://github.com/onyx-dot-app/onyx) | yes | 2026-04-03 | [reviews/onyx.md](onyx.md) |
+| [TheTom/turboquant_plus](https://github.com/TheTom/turboquant_plus) | yes | 2026-04-03 | [reviews/turboquant-plus.md](turboquant-plus.md) |
+| [stevibe/BugFind-15](https://github.com/stevibe/BugFind-15) | yes | 2026-04-03 | [reviews/bugfind-15.md](bugfind-15.md) |
+| [Michaelliv/napkin](https://github.com/Michaelliv/napkin) | yes | 2026-08-08 | [reviews/napkin.md](napkin.md) |
+| [Netflix/void-model](https://github.com/Netflix/void-model) | yes | 2026-04-03 | [reviews/void-model.md](void-model.md) |
+| [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) | yes | 2026-04-03 | [reviews/obsidian-skills.md](obsidian-skills.md) |
+| [kevinrgu/autoagent](https://github.com/kevinrgu/autoagent) | yes | 2026-04-03 | [reviews/autoagent.md](autoagent.md) |
+| [Git-on-my-level/codex-autorunner](https://github.com/Git-on-my-level/codex-autorunner) | yes | 2026-04-03 | [reviews/codex-autorunner.md](codex-autorunner.md) |
 | [laude-institute/harbor](https://github.com/laude-institute/harbor) | no |  |  |
-| [harbor-framework/harbor](https://github.com/harbor-framework/harbor) | yes | 2026-04-04 | [reviews/harbor.md](reviews/harbor.md) |
+| [harbor-framework/harbor](https://github.com/harbor-framework/harbor) | yes | 2026-04-04 | [reviews/harbor.md](harbor.md) |
 | [blader/Claudeception](https://github.com/blader/Claudeception) | no |  |  |
 | [safishamsi/graphify](https://github.com/safishamsi/graphify) | no |  |  |
 | [zubair-trabzada/ai-legal-claude](https://github.com/zubair-trabzada/ai-legal-claude) | no |  |  |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | no |  |  |
-| [SethGammon/Citadel](https://github.com/SethGammon/Citadel) | yes | 2026-04-06 | [reviews/citadel.md](reviews/citadel.md) |
+| [SethGammon/Citadel](https://github.com/SethGammon/Citadel) | yes | 2026-04-06 | [reviews/citadel.md](citadel.md) |
 | [phuryn/claude-usage](https://github.com/phuryn/claude-usage) | no |  |  |
 | [breferrari/obsidian-mind](https://github.com/breferrari/obsidian-mind) | no |  |  |
 | [kunchenguid/axi](https://github.com/kunchenguid/axi) | no |  |  |
@@ -474,7 +474,7 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [pipecat-ai/gradient-bang](https://github.com/pipecat-ai/gradient-bang) | no |  |  |
 | [asakin/llm-context-base](https://github.com/asakin/llm-context-base) | no |  |  |
 | [z-lab/dflash](https://github.com/z-lab/dflash) | no |  |  |
-| [multica-ai/multica](https://github.com/multica-ai/multica) | yes | 2026-05-23 | [reviews/multica.md](reviews/multica.md) |
+| [multica-ai/multica](https://github.com/multica-ai/multica) | yes | 2026-05-23 | [reviews/multica.md](multica.md) |
 | [mohi-devhub/antivibe](https://github.com/mohi-devhub/antivibe) | no |  |  |
 | [czlonkowski/n8n-mcp](https://github.com/czlonkowski/n8n-mcp) | no |  |  |
 | [HKUDS/LightRAG](https://github.com/HKUDS/LightRAG) | no |  |  |
@@ -485,8 +485,8 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [bitwarden/ai-plugins](https://github.com/bitwarden/ai-plugins) | no |  |  |
 | [joshft/correctless](https://github.com/joshft/correctless) | no |  |  |
 | [orgs/Bluesun-Networks](https://github.com/orgs/Bluesun-Networks) | no |  |  |
-| [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing) | yes | 2026-04-18 | [reviews/avoid-ai-writing.md](reviews/avoid-ai-writing.md) |
-| [abhi1693/openclaw-mission-control](https://github.com/abhi1693/openclaw-mission-control) | yes | 2026-04-18 | [reviews/openclaw-mission-control.md](reviews/openclaw-mission-control.md) |
+| [conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing) | yes | 2026-04-18 | [reviews/avoid-ai-writing.md](avoid-ai-writing.md) |
+| [abhi1693/openclaw-mission-control](https://github.com/abhi1693/openclaw-mission-control) | yes | 2026-04-18 | [reviews/openclaw-mission-control.md](openclaw-mission-control.md) |
 | [craigsdennis/bookworm-think-agent](https://github.com/craigsdennis/bookworm-think-agent) | no |  |  |
 | [BerriAI/litellm](https://github.com/BerriAI/litellm) | no |  |  |
 | [FI-153/wyoming-apple-stt](https://github.com/FI-153/wyoming-apple-stt) | no |  |  |
@@ -545,7 +545,7 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [durang/gbrain-http-wrapper](https://github.com/durang/gbrain-http-wrapper) | no |  |  |
 | [protectai/modelscan](https://github.com/protectai/modelscan) | no |  |  |
 | [kitfunso/hippo-memory](https://github.com/kitfunso/hippo-memory) | no |  |  |
-| [ruvnet/ruflo](https://github.com/ruvnet/ruflo) | yes | 2026-05-17 | [reviews/ruflo.md](reviews/ruflo.md) |
+| [ruvnet/ruflo](https://github.com/ruvnet/ruflo) | yes | 2026-05-17 | [reviews/ruflo.md](ruflo.md) |
 | [imkunal007219/claude-coworker-model](https://github.com/imkunal007219/claude-coworker-model) | no |  |  |
 | [mappedsky/seizu](https://github.com/mappedsky/seizu) | no |  |  |
 | [AEON-7/unifi-ai-network-management](https://github.com/AEON-7/unifi-ai-network-management) | no |  |  |
@@ -553,5 +553,5 @@ Public repository links, review coverage and review artifact dates. Private sour
 | [codejunkie99/agentic-harness](https://github.com/codejunkie99/agentic-harness) | no |  |  |
 | [cosmicstack-labs/mercury-agent](https://github.com/cosmicstack-labs/mercury-agent) | no |  |  |
 | [unclebob/fitnesse](https://github.com/unclebob/fitnesse) | no |  |  |
-| [lithos-ai/motus](https://github.com/lithos-ai/motus) | yes | 2026-05-17 | [reviews/motus.md](reviews/motus.md) |
-| [Goekdeniz-Guelmez/Local-NotebookLM](https://github.com/Goekdeniz-Guelmez/Local-NotebookLM) | yes | 2026-05-17 | [reviews/local-notebooklm.md](reviews/local-notebooklm.md) |
+| [lithos-ai/motus](https://github.com/lithos-ai/motus) | yes | 2026-05-17 | [reviews/motus.md](motus.md) |
+| [Goekdeniz-Guelmez/Local-NotebookLM](https://github.com/Goekdeniz-Guelmez/Local-NotebookLM) | yes | 2026-05-17 | [reviews/local-notebooklm.md](local-notebooklm.md) |
