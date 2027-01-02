@@ -34,6 +34,8 @@ Compare [parallel coding agents](knowledge/topics/parallel-coding-agents.md), [l
 
 [Explore the cross-project lessons](knowledge/README.md) or run `uv run --no-project scripts/library.py knowledge worktrees` for cited capabilities, constraints and an experiment.
 
+[Run maintenance checks](knowledge/MAINTENANCE.md) to find missing evidence, suggested comparisons and reviews worth revisiting. The queue resumes locally and keeps experiment notes private.
+
 Agents can use [Research before building](skills/research-before-building/SKILL.md) to compare existing options before writing code. Try `uv run --no-project scripts/library.py context dictation --budget 4096`. The [four research tools](web/AGENT.md#research-tools) also work in Assistant and through an optional local MCP server.
 
 ## Review workflow

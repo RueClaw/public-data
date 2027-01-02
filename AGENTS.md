@@ -48,6 +48,10 @@ For curated project comparisons, run `uv run --no-project scripts/library.py kno
 
 ## Maintenance
 
+Follow the [maintenance runbook](knowledge/MAINTENANCE.md) for private queue
+checks. Start with `uv run --no-project scripts/maintenance.py run daily`.
+Separate automated findings from human assessments. Keep observations private.
+
 For review refreshes read `skills/review/SKILL.md` and its publication policy.
 Reuse the existing slug. Verify upstream public evidence and exact revision;
 update Markdown, matching standalone HTML, update notes, and README row together.
@@ -158,6 +162,7 @@ uv run --no-project scripts/test_library_agent.py
 uv run --no-project scripts/test_guide_audit.py
 uv run --no-project scripts/knowledge.py validate
 uv run --no-project scripts/test_knowledge.py
+uv run --no-project scripts/test_maintenance.py
 node --check web/app.js
 ```
 

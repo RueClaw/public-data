@@ -13,9 +13,9 @@ CASES = {
 }
 
 
-def main():
-    items = web.catalog(web.ROOT)
-    service = AgentService(web.ROOT, web.catalog)
+def evaluate(root):
+    items = web.catalog(root)
+    service = AgentService(root, web.catalog)
     results = {}
     try:
         for query, expected in CASES.items():
@@ -26,8 +26,13 @@ def main():
         service.close()
     ranks = [rank for case in results.values() for rank in case.values()]
     found = sum(rank is not None and rank <= 10 for rank in ranks)
-    print(json.dumps({'top10': found, 'expected': len(ranks), 'ranks': results}, indent=2))
-    return int(found != len(ranks))
+    return {'top10': found, 'expected': len(ranks), 'ranks': results}
+
+
+def main():
+    result = evaluate(web.ROOT)
+    print(json.dumps(result, indent=2))
+    return int(result['top10'] != result['expected'])
 
 
 if __name__ == '__main__':

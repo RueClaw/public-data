@@ -89,19 +89,13 @@ Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/
 
 ### 5. Maintain and enrich continuously
 
-Use a private resumable queue keyed by source, revision and workflow version. Track attempts, evidence fingerprints, last source check, last assessment, next action and a bounded retry time. Keep private configuration, logs and user feedback outside the public checkout.
+- [x] Keep a [private, resumable queue](knowledge/MAINTENANCE.md) with separate source checks and guide assessments, input fingerprints, workflow versions, bounded retries and next actions.
+- [x] Re-extract changed review headers and locate cited claims, dependent lessons and comparison rows for editorial review. Check local links, missing counterparts, schemas and orphan records daily.
+- [x] Suggest potential additions, duplicate lessons and cross-project comparisons weekly. Opt in to bounded public GitHub checks separately.
+- [x] Check search misses, evidence gaps, neglected topics and a sample of pending guides and previous passes monthly.
+- [x] Reconcile private observations against specific claims and flag disagreements and changed evidence.
 
-| Proposed trigger | Work |
-|---|---|
-| New or changed review | Re-extract affected claims, invalidate dependent comparisons and propose updates |
-| Daily | Check broken links, missing counterparts, schema violations and orphan records |
-| Weekly | Inspect upstream changes in bounded batches, identify duplicate lessons and propose cross-project synthesis |
-| Monthly | Review missed search results, unsupported claims, weak guides, neglected topics and a sample of previously passing entries |
-| Completed experiment | Reconcile new observations with existing claims and flag disagreements |
-
-Use the existing [maintenance rubric](skills/review/references/guide-maintenance.md) and [publication procedure](skills/review/references/publication-policy.md). Age and commit activity prioritize inspection. A failed check leaves freshness unknown. Keep queue submissions separate from authorization. No jobs are scheduled by this document.
-
-**Acceptance.** Interrupt a batch and resume it without duplicate work. A changed source invalidates the right claims. Unaffected guides stay unchanged. Report checked, changed, remaining and blocked counts.
+**Try it.** Run `uv run --no-project scripts/maintenance.py run daily --limit 20` twice. The second batch continues with due work. Inspect `checked`, `changed`, `remaining` and `blocked`. See [the runbook](knowledge/MAINTENANCE.md) for the other checks. Checks produce proposals for review. Scheduling and publication remain separate operator decisions.
 
 ### 6. Close the loop with experiments
 

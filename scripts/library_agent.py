@@ -17,6 +17,25 @@ from research import OPERATIONS, research
 
 ACTIONS = ('search', 'stale', 'ask', 'refresh', 'guide', *OPERATIONS)
 
+
+def compare_revision(repository, revision):
+    """Compare a known public GitHub project and exact reviewed commit."""
+    if (not re.fullmatch(r'[\w.-]+/[\w.-]+', repository)
+            or any(part in ('.', '..') for part in repository.split('/'))
+            or not re.fullmatch(r'[0-9a-f]{40}', revision, re.I)):
+        raise ValueError('Invalid repository or revision.')
+    # Page two keeps the comparison totals without page one's potentially large file patches.
+    req = Request(f'https://api.github.com/repos/{repository}/compare/{revision}...HEAD?per_page=1&page=2',
+                  headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'public-data-freshness'})
+    with urlopen(req, timeout=10) as response:
+        comparison = json.loads(response.read(2 * 1024 * 1024))
+    if (not isinstance(comparison, dict) or type(comparison.get('ahead_by')) is not int
+            or comparison['ahead_by'] < 0 or comparison.get('status') not in ('ahead', 'behind', 'diverged', 'identical')):
+        raise ValueError('Incomplete comparison.')
+    return {'commitsAhead': comparison['ahead_by'], 'activity': comparison['status'],
+            'compareURL': comparison.get('html_url')}
+
+
 class AgentService:
     def __init__(self, root, catalog_fn, config=None):
         self.root = Path(root).resolve()
@@ -122,11 +141,8 @@ class AgentService:
                     result['activity'] = 'Unknown: no exact reviewed commit'
                 else:
                     try:
-                        req = Request('https://api.github.com/repos/' + match[1] + '/compare/' + revision[1] + '...HEAD', headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'public-data-freshness'})
-                        with urlopen(req, timeout=10) as response:
-                            comparison = json.loads(response.read(2 * 1024 * 1024))
-                        result.update(commitsAhead=comparison.get('ahead_by'), activity=comparison.get('status', 'unknown'), compareURL=comparison.get('html_url'))
-                        if comparison.get('ahead_by', 0) > 0:
+                        result.update(compare_revision(match[1], revision[1]))
+                        if result['commitsAhead'] > 0:
                             result['reason'] = 'Upstream commits since reviewed revision; inspect for material changes'
                     except (URLError, ValueError, OSError):
                         result['activity'] = 'Unknown: GitHub request failed or rate limited'
