@@ -14,6 +14,9 @@ from zoneinfo import ZoneInfo
 import knowledge
 from knowledge import ROOT, require
 import maintenance
+import maintenance_checks
+
+BACKFILL_LIMIT = 5
 
 
 def initialize(db):
@@ -26,6 +29,12 @@ def initialize(db):
             packet TEXT, draft TEXT, deferred INTEGER DEFAULT 0, PRIMARY KEY(slug,fingerprint)
         );
         CREATE TABLE IF NOT EXISTS review_baseline (initialized INTEGER PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS review_backfill (
+            slug TEXT, fingerprint TEXT, assigned TEXT, PRIMARY KEY(slug,fingerprint)
+        );
+        -- Migrate the existing baseline without resetting any private work.
+        INSERT OR IGNORE INTO review_backfill(slug,fingerprint)
+            SELECT slug,fingerprint FROM review_drafts WHERE packet IS NULL;
     """)
 
 
@@ -156,6 +165,10 @@ def uncurated(root, slug):
     return meta, text
 
 
+def evidence_packet(meta, text):
+    return knowledge.encode(dict(source=meta, evidence=evidence(text)))
+
+
 def scan(db, root, now, baseline=False, target=None):
     """Snapshot eligible reviews once. Later additions and revisions get private packets."""
     if target:
@@ -182,7 +195,9 @@ def scan(db, root, now, baseline=False, target=None):
             if row and row['fingerprint'] == fingerprint and (row['extracted'] or not target):
                 counts['unchanged'] += 1
                 continue
-            packet = None if baseline else knowledge.encode(dict(source=meta, evidence=evidence(text)))
+            packet = None if baseline else evidence_packet(meta, text)
+            if baseline:
+                db.execute('INSERT INTO review_backfill(slug,fingerprint) VALUES(?,?)', (slug, fingerprint))
             db.execute('UPDATE review_drafts SET active=0 WHERE slug=?', (slug,))
             db.execute("""INSERT INTO review_drafts(slug,fingerprint,added,active,packet) VALUES(?,?,?,1,?)
                           ON CONFLICT(slug,fingerprint) DO UPDATE SET
@@ -193,16 +208,64 @@ def scan(db, root, now, baseline=False, target=None):
             db.executemany('UPDATE review_drafts SET active=0 WHERE slug=?', [(s,) for s in known])
             counts['retired'] = len(known)
             counts.update(inventory['counts'])
-    return dict(counts, **drafts(db, 5))
+    return dict(counts, **drafts(db, 5, current_only=True))
 
 
-def drafts(db, limit, state='pending'):
+def drafts(db, limit, state='pending', current_only=False):
     rows = db.execute("""SELECT slug, CASE WHEN draft IS NOT NULL THEN 'drafted'
                        WHEN deferred THEN 'deferred' ELSE 'pending' END AS state FROM review_drafts
-                       WHERE active=1 AND packet IS NOT NULL ORDER BY added DESC,slug""").fetchall()
+                       LEFT JOIN review_backfill USING(slug,fingerprint)
+                       WHERE active=1 AND packet IS NOT NULL AND (NOT ? OR assigned IS NULL)
+                       ORDER BY added DESC,slug""", (current_only,)).fetchall()
     counts = Counter(row['state'] for row in rows)
     return dict(pending=counts['pending'], drafted=counts['drafted'], deferred=counts['deferred'],
                 slugs=[row['slug'] for row in rows if row['state'] == state][:limit])
+
+
+def historical_rows(db):
+    return db.execute("""SELECT slug,fingerprint,assigned,
+        CASE WHEN active=0 THEN 'retired' WHEN draft IS NOT NULL THEN 'drafted'
+             WHEN deferred THEN 'deferred' WHEN packet IS NULL THEN 'unstarted'
+             ELSE 'pending' END AS state
+        FROM review_backfill JOIN review_drafts USING(slug,fingerprint)
+        ORDER BY slug""").fetchall()
+
+
+def backfill_status(db, now):
+    today = day(now)
+    rows = historical_rows(db)
+    counts = Counter(row['state'] for row in rows)
+    batch = [row for row in rows if row['assigned'] == today]
+    return dict(day=today, total=len(rows), assignedToday=len(batch),
+                unstarted=counts['unstarted'], pending=counts['pending'],
+                remaining=counts['unstarted'] + counts['pending'], drafted=counts['drafted'],
+                deferred=counts['deferred'], retired=counts['retired'],
+                slugs=[r['slug'] for r in batch if r['state'] == 'pending'])
+
+
+def backfill(db, root, now, limit=BACKFILL_LIMIT):
+    """Reserve today's work atomically. A retry resumes the same Pacific day's batch."""
+    require(1 <= limit <= BACKFILL_LIMIT, f'Choose a daily limit from 1 to {BACKFILL_LIMIT}.')
+    scan(db, root, now)
+    today = day(now)
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        rows = historical_rows(db)
+        slots = max(0, limit - sum(row['assigned'] == today for row in rows))
+        waiting = [r for r in rows if r['assigned'] != today and r['state'] in ('pending', 'unstarted')]
+        if slots and waiting:
+            hints = {h['slug'] for h in maintenance_checks.candidates(root)['possibleAdditions']}
+            waiting.sort(key=lambda r: (r['state'] != 'pending', r['slug'] not in hints, r['slug']))
+            for row in waiting[:slots]:
+                slug, fingerprint = row['slug'], row['fingerprint']
+                meta, text = uncurated(root, slug)
+                require(meta['review_sha256'] == fingerprint, 'Review changed during backfill. Rerun after scan.')
+                if row['state'] == 'unstarted':
+                    db.execute('UPDATE review_drafts SET packet=?,added=? WHERE slug=? AND fingerprint=?',
+                               (evidence_packet(meta, text), now, slug, fingerprint))
+                db.execute('UPDATE review_backfill SET assigned=? WHERE slug=? AND fingerprint=?',
+                           (today, slug, fingerprint))
+        return backfill_status(db, now)
 
 
 def show(db, root, slug):
@@ -259,6 +322,10 @@ def main():
     hold.add_argument('fingerprint')
     sub.add_parser('baseline')
     sub.add_parser('scan').add_argument('--slug')
+    batch = sub.add_parser('backfill', help='Resume the bounded historical batch or inspect its progress.')
+    mode = batch.add_mutually_exclusive_group()
+    mode.add_argument('--limit', type=int, default=BACKFILL_LIMIT)
+    mode.add_argument('--status', action='store_true')
     listing = sub.add_parser('drafts')
     listing.add_argument('--state', choices=('pending', 'drafted', 'deferred'), default='pending')
     listing.add_argument('--limit', type=int, default=10)
@@ -277,6 +344,8 @@ def main():
                 result = finish(db, args.slug, now)
             elif cmd in ('baseline', 'scan'):
                 result = scan(db, ROOT, now, cmd == 'baseline', getattr(args, 'slug', None))
+            elif cmd == 'backfill':
+                result = backfill_status(db, now) if args.status else backfill(db, ROOT, now, args.limit)
             elif cmd == 'drafts':
                 require(args.limit >= 0, 'Limit must be nonnegative.')
                 result = drafts(db, args.limit, args.state)

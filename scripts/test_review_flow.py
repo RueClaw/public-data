@@ -185,6 +185,71 @@ class FlowTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             flow.defer(self.db, self.root, 'example', digest)
 
+    def test_backfill_migrates_baseline_and_resumes_across_restarts(self):
+        for slug in ('example', 'other', 'third'):
+            self.review(slug)
+        self.scan(baseline=True)
+        self.db.execute('DROP TABLE review_backfill')  # Existing pre-backfill database.
+        self.db.close()
+        self.connect()
+        first = flow.backfill(self.db, self.root, self.now, 2)
+        self.assertEqual(first['slugs'], ['example', 'other'])
+        self.assertEqual(first['total'], 3)
+        flow.save(self.db, self.root, 'example', self.data())
+        self.db.close()
+        self.connect()
+        retry = flow.backfill(self.db, self.root, self.now + 60, 2)
+        self.assertEqual(retry['slugs'], ['other'])
+        self.assertEqual(retry['drafted'], 1)
+        self.assertEqual(retry['unstarted'], 1)
+        following = flow.backfill(self.db, self.root, self.now + 86400, 1)
+        self.assertEqual(following['slugs'], ['other'])
+        self.assertEqual(following['remaining'], 2)
+
+    def test_backfill_keeps_current_work_separate_and_retires_old_evidence(self):
+        path = self.review()
+        self.review('old')
+        self.scan(baseline=True)
+        flow.backfill(self.db, self.root, self.now)
+        self.review('fresh')
+        self.assertEqual(self.scan()['slugs'], ['fresh'])
+        self.assertEqual(flow.drafts(self.db, 10)['pending'], 3)
+        path.write_text(path.read_text() + 'Revised review')
+        (self.root/'knowledge/projects/old.json').write_text('curated')
+        progress = flow.backfill(self.db, self.root, self.now)
+        self.assertEqual(progress['retired'], 2)
+        self.assertEqual(progress['remaining'], 0)
+        self.assertEqual(progress['slugs'], [])
+        self.assertEqual(self.scan()['slugs'], ['example', 'fresh'])
+
+    def test_backfill_daily_cap_and_deferred_work(self):
+        for i in range(7):
+            self.review('old-' + str(i))
+        self.scan(baseline=True)
+        for limit in (0, 6):
+            with self.assertRaises(ValueError):
+                flow.backfill(self.db, self.root, self.now, limit)
+        now = self.now + 16*3600 + 1800  # 23:30 Pacific
+        first = flow.backfill(self.db, self.root, now)
+        self.assertEqual(first['assignedToday'], 5)
+        for slug in first['slugs']:
+            flow.defer(self.db, self.root, slug, knowledge.source(self.root, slug)[0]['review_sha256'])
+        self.assertEqual(flow.backfill(self.db, self.root, now + 60)['slugs'], [])
+        self.assertEqual(flow.backfill_status(self.db, now + 3600)['assignedToday'], 0)
+        next_day = flow.backfill(self.db, self.root, now + 3600)
+        self.assertEqual(next_day['slugs'], ['old-5', 'old-6'])
+        self.assertEqual(next_day['remaining'], 2)
+        self.assertEqual(next_day['deferred'], 5)
+
+    def test_backfill_prefers_topic_leads_without_assigning_a_topic(self):
+        self.review('alpha')
+        match = self.review('zen')
+        match.write_text(match.read_text().replace('# Test', '# Dictation tool'))
+        self.scan(baseline=True)
+        result = flow.backfill(self.db, self.root, self.now, 1)
+        self.assertEqual(result['slugs'], ['zen'])
+        self.assertIsNone(flow.show(self.db, self.root, 'zen')['draft'])
+
 
 if __name__ == '__main__':
     unittest.main()

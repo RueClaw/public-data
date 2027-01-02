@@ -47,6 +47,7 @@ Markdown and the README index remain portable. The search index is a disposable 
 - [x] Curate two projects per topic and a cross-project lesson for each of the three pilots.
 - [x] Validate the taxonomy, claims, relationships and lesson dependencies offline. Flag changes to reviews and referenced claims.
 - [x] Integrate maintenance into the [review workflow](skills/review/SKILL.md) and serve validated records through the local CLI.
+- [x] Process the [historical inventory](knowledge/REVIEW-FLOW.md#work-through-the-historical-inventory) in resumable daily batches with separate capacity for incoming reviews.
 
 | Record | Required detail |
 |---|---|
@@ -61,7 +62,7 @@ Use stable identifiers from a small `knowledge/taxonomy.json` with aliases. Keep
 
 Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/` for original synthesis across projects, including rejected approaches. Link to existing prompts, tools and agents. Check licensing and attribution before reusing any material. Avoid copying source implementations into knowledge records.
 
-**Before expanding coverage**, compare proposed extractions against these reference records. Sample unsupported legacy headers, ambiguous project identities and conflicting claims. Keep bulk extraction on hold until the proposed findings have passed factual review.
+**Before expanding public coverage**, compare private proposals against these reference records. Sample unsupported legacy headers, ambiguous project identities and conflicting claims. Verify the facts and review each proposal before promoting it to the public collection.
 
 ### 3. Publish living topic guides
 
