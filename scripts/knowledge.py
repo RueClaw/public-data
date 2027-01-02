@@ -297,6 +297,8 @@ def main():
     draft.add_argument('--write', action='store_true', help='Save draft only if existing evidence is current')
     sub.add_parser('inventory', help='List recorded, candidate and skipped review headers without writing')
     sub.add_parser('validate', help='Check all records, relationships and dependent lessons')
+    guides = sub.add_parser('topics', help='Check generated topic guides against current evidence')
+    guides.add_argument('--write', action='store_true', help='Regenerate Markdown from editorial files and validated records')
     args = parser.parse_args()
     try:
         if args.action == 'extract':
@@ -304,8 +306,11 @@ def main():
         elif args.action == 'inventory':
             result = inventory(ROOT)
         else:
-            projects, lessons, _ = read_collection(ROOT)
-            result = {'projects': len(projects), 'lessons': len(lessons),
+            from topics import topics
+            collection = read_collection(ROOT)
+            projects, lessons, _ = collection
+            guides = topics(ROOT, collection, write=args.action == 'topics' and args.write)
+            result = {'topics': len(guides), 'projects': len(projects), 'lessons': len(lessons),
                       'capabilities': sum(len(p['capabilities']) for p in projects.values())}
         print(encode(result), end='')
     except (ValueError, OSError) as error:

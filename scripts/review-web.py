@@ -5,6 +5,7 @@ from http.cookies import SimpleCookie, CookieError
 from local_access import Access
 from library_agent import AgentService
 from discovery import link_projects
+from topics import topics
 import hmac
 import time
 from functools import lru_cache
@@ -269,6 +270,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, {'users': self.server.access.users()})
         if path == '/api/settings/ai':
             return self.respond(200, {'configurations': self.server.access.configurations()})
+        if path == '/api/topics':
+            try:
+                guides = topics(self.server.root)
+            except (ValueError, OSError):
+                return self.respond(503, {'error': 'Topic guides need review. The library is still available.'})
+            return self.respond(200, {'topics': guides})
         if path == '/api/catalog':
             return self.respond(200, {'items': self.server.get_catalog(self.server.root)})
         if path == '/api/requests':

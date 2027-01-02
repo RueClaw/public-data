@@ -26,13 +26,149 @@ function ratingClass(r){return /Deploy/.test(r)?'deploy':/Study/.test(r)?'study'
 function dateLabel(date){if(!date)return 'Undated';return new Date(date+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
 function displayTitle(item){return item.title.replace(/\s*[—–]\s*(?:Repo Review|Repository Review|Review)\s*$/i,'')}
 function updateCounts(){const reviews=items.filter(i=>i.section==='reviews');const guides=reviews.filter(i=>i.html);$('#library-count').textContent=reviews.length;$('#guide-count').textContent=guides.length;$('#saved-count').textContent=saved.size;$('#queue-count').textContent=requests.filter(r=>['queued','reviewing'].includes(r.status)).length||'0';$('#stats').innerHTML=[ [reviews.length,'Published reviews','& counting'],[guides.length,'Visual guides','field guides'],[reviews.filter(i=>i.rating.includes('Deploy')).length,'Deploy candidates','worth a look'],[Object.keys(sections).length,'Collections','ideas to reuse'] ].map(([n,label,note])=>`<div class="stat"><strong>${n}</strong><small>${note}</small><span>${label}</span></div>`).join('');$('#collections').innerHTML=Object.entries(sections).filter(([id])=>id!=='reviews').map(([id,[icon,label]])=>`<button class="nav-item ${section===id&&view==='library'?'active':''}" data-section="${id}"><span>${icon}</span>${label}<b>${items.filter(i=>i.section===id).length}</b></button>`).join('')}
-function setView(next,collection='reviews',sync=true){if((next==='settings'&&currentUser?.role!=='admin')||(next==='agent'&&!currentUser))next='library';view=next;section=collection;limit=24;$('#library-view').hidden=['requests','agent','settings'].includes(next);$('#agent-view').hidden=next!=='agent';$('#settings-view').hidden=next!=='settings';if(next==='settings')loadSettings();$('#requests-view').hidden=next!=='requests';$('#crumb').textContent=next==='guides'?'Visual guides':next==='saved'?'Saved for later':next==='requests'?'Review queue':next==='agent'?'Assistant':next==='settings'?'Settings':sections[section][1];$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next&&section==='reviews'));$('#collection-title').textContent=next==='guides'?'Visual guides':next==='saved'?'Saved for later':section==='reviews'?'The collection':sections[section][1];$('#spotlight').hidden=next!=='library'||section!=='reviews';$('#rating').hidden=next==='library'&&section!=='reviews';$('#search').value='';$('#rating').value='';$('.sidebar').classList.remove('open');$('#mobile-menu').setAttribute('aria-expanded','false');if(sync)history.replaceState(null,'',`#${next}${collection!=='reviews'?'/'+collection:''}`);updateCounts();if(next==='requests')loadQueue();searchCards()}
+const knowledgeViews = {discover:'Discover', topics:'Topics', compare:'Compare'};
+let guides = [], selectedTopic, discoveryQuery = '';
+function renderKnowledge() {
+  const panel = $('#knowledge-view');
+  if (!guides.length) {
+    panel.innerHTML = '<p role="status">Topic guides are unavailable. You can still browse the library.</p>';
+    return;
+  }
+  const heading = {discover:'What do you want to do?', topics:'Topic guides', compare:'Compare projects'};
+  panel.innerHTML = `<div class="eyebrow">RESEARCH LIBRARY / ${knowledgeViews[view].toUpperCase()}</div>
+    <h1>${heading[view]}</h1>`;
+  if (view === 'discover') {
+    panel.insertAdjacentHTML('beforeend', `<p class="muted">Find a starting point by task, project or constraint.</p>
+      <div class="search-wrap"><span>⌕</span><input type="search" id="discover-search" aria-label="Search tasks" placeholder="Try dictation, SQLite or worktrees…" maxlength="256"><kbd>/</kbd></div>
+      <div id="task-results" aria-live="polite"></div>`);
+    const input = $('#discover-search');
+    input.value = discoveryQuery;
+    input.oninput = () => {
+      discoveryQuery = input.value;
+      const terms = discoveryQuery.toLowerCase().trim().split(/\s+/);
+      $('#task-results').innerHTML = guides.flatMap(guide => guide.columns.map(col => {
+        const text = [guide.title, ...guide.aliases, col.name, col.task,
+          ...col.cells.flatMap(c => [c.behavior, c.conditions, c.limitation])].join(' ').toLowerCase();
+        if (!terms.every(term => text.includes(term))) return '';
+        return `<article class="task">
+          <div><small>${escapeHTML(guide.title)}</small><h2>${escapeHTML(col.task)}</h2>
+          <p>${escapeHTML(col.reason)}</p></div><div>
+          <button class="text-link" data-open="${col.source.review}">${escapeHTML(col.name)} ↗</button>
+          <time>Reviewed ${dateLabel(col.source.reviewed)}</time>
+          <button class="quiet-button" data-compare="${guide.id}" data-pick="${col.slug}">Compare options →</button></div></article>`;
+      })).join('') || '<p>No matching tasks in these guides. <button class="text-link" data-view="library">Browse the full library →</button></p>';
+    };
+    input.oninput();
+  } else if (view === 'topics') {
+    panel.insertAdjacentHTML('beforeend', `<p class="muted">Choose a question to explore the tradeoffs, evidence and a first experiment.</p>
+      <div class="topic-list">${guides.map((guide,i) => `<article class="topic-card color-${i%4}">
+        ${topicArt(guide.id)}<div><small>${escapeHTML(guide.title)}</small>
+        <h2><button data-topic="${guide.id}" aria-haspopup="dialog">${escapeHTML(guide.question)} ↗</button></h2>
+        <p>${escapeHTML(guide.summary)}</p><button class="quiet-button" data-compare="${guide.id}">Compare ${guide.columns.map(c=>escapeHTML(c.name)).join(' / ')} →</button>
+        </div></article>`).join('')}</div>`);
+  } else {
+    const guide = guides.find(g=>g.id===selectedTopic) || guides[0];
+    panel.insertAdjacentHTML('beforeend', `<div class="choices" aria-label="Comparison topic" role="group">
+      ${guides.map(g=>`<button data-compare="${g.id}" aria-pressed="${guide===g}">${escapeHTML(g.title)}</button>`).join('')}</div>
+      ${comparison(guide)}`);
+  }
+}
+
+function topicArt(id) {
+  const art = {
+    'agent-memory': '<path d="M28 39l47-21 47 21-47 21zM28 60l47 21 47-21M28 81l47 21 47-21"/><path stroke-dasharray="3 5" d="M75 39v63M28 39v42M122 39v42"/><circle cx="75" cy="39" r="5"/>',
+    'local-speech-recognition': [5,12,7,27,42,24,10,17,31,15,5,12,7].map((n,i)=>`<path d="M${15+i*10} ${60-n}v${n*2}"/>`).join(''),
+    'parallel-coding-agents': '<path d="M20 60h12c20 0 14-31 34-31h19c20 0 14 31 34 31h11M32 60c20 0 14 31 34 31h19c20 0 14-31 34-31"/><circle cx="75" cy="29" r="7"/><circle cx="75" cy="91" r="7"/><circle cx="20" cy="60" r="4"/><circle cx="130" cy="60" r="4"/>'
+  };
+  return `<svg viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" aria-hidden="true">${art[id] || art['agent-memory']}</svg>`;
+}
+
+function evidenceCell(col, cell) {
+  if (!cell.behavior) return '<span class="muted">Unknown in this review</span>';
+  const links = cell.sections.map(section =>
+    `<button class="text-link" data-open="${col.source.review}" data-heading="${escapeHTML(section)}">${escapeHTML(section)} ↗</button>`);
+  if (safeURL(cell.permalink)) links.push(`<a class="text-link" href="${escapeHTML(cell.permalink)}" target="_blank" rel="noopener noreferrer">Pinned source ↗</a>`);
+  return `${escapeHTML(cell.behavior)}
+    ${cell.id ? `<p>${escapeHTML(cell.conditions)}</p><p class="caution">${escapeHTML(cell.limitation)}</p>` : ''}
+    <details><summary>${cell.id ? escapeHTML(cell.verification.replaceAll('-',' ')) + ' · ' : ''}Evidence</summary>${links.join('')}</details>`;
+}
+
+function comparison(guide) {
+  const cols = guide.columns;
+  const rows = cols[0].cells.map((cell,i) => {
+    if (!cols.some(c=>c.cells[i].behavior)) return '';
+    return `<tr><th scope="row">${escapeHTML(cell.label)}</th>${cols.map(col =>
+      `<td><strong class="mobile-name">${escapeHTML(col.name)}</strong>${evidenceCell(col,col.cells[i])}</td>`).join('')}</tr>`;
+  });
+  return `<section class="comparison">
+    <h2>${escapeHTML(guide.question)}</h2><p>${escapeHTML(guide.summary)}</p>
+    <div class="choice-box">
+      <div class="eyebrow">CHOOSE YOUR TASK</div>
+      <div class="choices" role="group" aria-label="Your task">${cols.map((col,i)=>
+        `<button data-choice="${col.slug}" aria-pressed="${!i}">${escapeHTML(col.task)}</button>`).join('')}</div>
+      <div aria-live="polite">${cols.map((col,i)=>`<div data-fit="${col.slug}" ${i?'hidden':''}>
+        <button class="text-link" data-open="${col.source.review}">${escapeHTML(col.name)} ↗</button> · Reviewed ${dateLabel(col.source.reviewed)}
+        <p>${escapeHTML(col.reason)}</p></div>`).join('')}</div>
+    </div>
+    <button class="text-link jump-lesson" data-lesson>Lesson and experiment ↓</button>
+    <table><caption>Comparison and evidence</caption><thead><tr><th scope="col">Decision</th>${cols.map(col=>
+      `<th scope="col"><button class="text-link" data-open="${col.source.review}">${escapeHTML(col.name)} ↗</button>
+      <time>Reviewed ${dateLabel(col.source.reviewed)}</time></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
+    <section class="takeaways" tabindex="-1">${guide.lessons.map(lesson=>`
+      <div class="eyebrow">LESSON FROM THE REVIEWS</div>
+      <h2>${escapeHTML(lesson.title)}</h2>
+      <p><strong>${escapeHTML(lesson.decision)}</strong> ${escapeHTML(lesson.rationale)}</p>
+      <p>Applies when ${escapeHTML(lesson.applies_when[0].toLowerCase()+lesson.applies_when.slice(1))}</p>
+      <p class="caution">${escapeHTML(lesson.failure_mode)}</p><p>${escapeHTML(lesson.counterexample)}</p>
+      <h3>First experiment</h3><p>${escapeHTML(lesson.first_experiment)}</p>`).join('')}
+      ${Object.entries(guide.patterns).map(([path,reason])=>`<button class="text-link" data-open="${escapeHTML(path)}">Implementation pattern ↗</button> ${escapeHTML(reason)}`).join('')}
+      <h3>Open questions</h3><ul>${guide.questions.map(q=>`<li>${escapeHTML(q)}</li>`).join('')}</ul>
+    </section></section>`;
+}
+
+function pickTask(panel, slug) {
+  $$('[data-choice]',panel).forEach(b=>b.setAttribute('aria-pressed',b.dataset.choice===slug));
+  $$('[data-fit]',panel).forEach(el=>el.hidden=el.dataset.fit!==slug);
+}
+
+function setView(next,collection='reviews',sync=true) {
+  if ((next==='settings' && currentUser?.role!=='admin') || (next==='agent' && !currentUser)) next='library';
+  const knowledge = Object.hasOwn(knowledgeViews,next);
+  const returning = Object.hasOwn(knowledgeViews,view) && next==='library' && collection==='reviews' && section==='reviews';
+  view=next;
+  if (!knowledge) section=collection;
+  $('#knowledge-view').hidden=!knowledge;
+  $('#library-view').hidden=knowledge || ['requests','agent','settings'].includes(next);
+  for (const name of ['agent','settings','requests']) $('#'+name+'-view').hidden=next!==name;
+  $('.sidebar').classList.remove('open');
+  $('#mobile-menu').setAttribute('aria-expanded','false');
+  const titles = {...knowledgeViews, guides:'Visual guides', saved:'Saved for later', requests:'Review queue', agent:'Assistant', settings:'Settings'};
+  $('#crumb').textContent=titles[next] || sections[section][1];
+  $$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===next && (knowledge || section==='reviews')));
+  const subpath = next==='compare' ? selectedTopic || guides[0]?.id : collection!=='reviews' ? collection : '';
+  if (sync) history.replaceState(null,'','#'+next+(subpath?'/'+subpath:''));
+  updateCounts();
+  if (knowledge) {
+    renderKnowledge();
+    window.scrollTo(0,0);
+    return;
+  }
+  if (next==='settings') loadSettings();
+  if (next==='requests') loadQueue();
+  $('#collection-title').textContent=titles[next] || (section==='reviews'?'The collection':sections[section][1]);
+  $('#spotlight').hidden=next!=='library'||section!=='reviews';
+  $('#rating').hidden=next==='library'&&section!=='reviews';
+  if (returning) return renderCards();
+  if (sync || next!=='library' || section!=='reviews') $('#search').value=$('#rating').value='';
+  searchCards();
+}
 let searchTimer, searchController, matches, browseSort;
 
 function searchCards() {
   clearTimeout(searchTimer);
   searchController?.abort();
   matches = null;
+  $('#topic-hits').hidden = true;
   limit = 24;
   const query = $('#search').value.trim();
   const relevance = $('#sort option[value="relevance"]');
@@ -76,6 +212,14 @@ function renderCards() {
   $('#cards').inert = false;
   const acrossLibrary = searching && view==='library' && section==='reviews';
   const rating = $('#rating').value;
+  const hits = $('#topic-hits');
+  const terms = $('#search').value.trim().toLowerCase().split(/\s+/);
+  const suggested = acrossLibrary && !rating ? guides.filter(g=>{
+    const keywords = [g.title, ...g.aliases, ...g.columns.flatMap(c=>[c.name,c.task])].join(' ').toLowerCase();
+    return terms.every(t=>keywords.includes(t));
+  }) : [];
+  hits.hidden = !suggested.length;
+  hits.innerHTML = suggested.map(g=>`<button class="text-link" data-topic="${g.id}" aria-haspopup="dialog">Topic guide · ${escapeHTML(g.title)} ↗</button>`).join('');
   const list = items.filter(item=>{
     if (searching && !matches.has(item.id)) return false;
     if (rating && !(rating==='legacy' ? /[🔥⭐]/u.test(item.rating) : item.rating.includes(rating))) return false;
@@ -115,12 +259,14 @@ const frame = $('#guide-frame');
 const notes = $('#markdown');
 let readerReturn, focusTimer, tabbing = false, readerGeneration = 0;
 
-async function showReaderMode() {
+async function showReaderMode(heading) {
   const generation = ++readerGeneration;
   const item = current;
   const useHTML = readerHTML && !!item.html;
   frame.hidden = !useHTML;
   notes.hidden = useHTML;
+  notes.classList.toggle('markdown', !item.guide);
+  notes.classList.toggle('topic-reader', !!item.guide);
   $('#reader-mode').textContent = useHTML ? 'Read text' : 'Visual guide';
   $('#reader-type').textContent = useHTML ? 'VISUAL FIELD GUIDE' : 'RESEARCH NOTES';
   clearInterval(focusTimer);
@@ -133,6 +279,19 @@ async function showReaderMode() {
     return;
   }
   frame.removeAttribute('src');
+  if (item.guide) {
+    $('#reader-type').textContent = 'TOPIC GUIDE';
+    const previous = readerReturn.topic;
+    if (previous?.id === item.id) {
+      notes.replaceChildren(previous.panel);
+      notes.scrollTop = previous.y;
+      previous.focus?.focus({preventScroll:true});
+    } else {
+      notes.innerHTML = comparison(item.guide);
+      notes.scrollTop = 0;
+    }
+    return;
+  }
   notes.textContent = 'Loading field notes…';
   try {
     const response = await fetch('/content/' + item.path);
@@ -140,31 +299,60 @@ async function showReaderMode() {
     const text = await response.text();
     if (generation !== readerGeneration) return;
     notes.innerHTML = markdown(text);
-    notes.scrollTop = 0;
+    notes.scrollTo({top:0,behavior:'instant'});
+    if (heading && heading !== 'Review header') {
+      const target = $$('h2,h3,h4,h5,h6',notes).find(el=>el.textContent.trim()===heading);
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    }
   } catch (error) {
     if (generation === readerGeneration) notes.textContent = error.message;
   }
 }
 
-function openReader(id, opener) {
-  const item = items.find(i=>i.id===id);
+function openReader(id, opener, heading) {
+  const guide = guides.find(g=>'topic/'+g.id===id);
+  const item = guide ? {id, title:guide.title, guide} : items.find(i=>i.id===id);
   if (!item) return;
   if (!reader.open) {
-    readerReturn = {opener, x:scrollX, y:scrollY, hash:opener ? location.hash : '#library'};
+    readerReturn = {opener, x:scrollX, y:scrollY, hash:opener ? location.hash : guide ? '#topics' : '#library'};
+  }
+  if (current?.guide && !guide) {
+    readerReturn.topic = {id:current.id, y:notes.scrollTop, panel:notes.firstElementChild, focus:opener};
   }
   reader.classList.remove('closing');
   current = item;
-  readerHTML = !!item.html;
+  readerHTML = !!item.html && !heading;
   $('#reader-title').textContent = displayTitle(item);
   const related = $('#reader-related');
   const links = (item.related || []).map(id=>items.find(entry=>entry.id===id)).filter(Boolean);
-  related.hidden = !links.length;
   related.replaceChildren(...links.map(entry=>{
     const button = document.createElement('button');
     button.dataset.open = entry.id;
     button.textContent = (entry.section==='reviews' ? 'Project review' : 'Related pattern') + ' · ' + displayTitle(entry) + ' →';
     return button;
   }));
+  const topic = guide || guides.find(g=>g.columns.some(c=>c.source.review===id) || Object.hasOwn(g.patterns,id));
+  if (topic) {
+    const button = document.createElement('button');
+    const returning = readerReturn.topic?.id === 'topic/'+topic.id;
+    button.textContent = guide ? 'Lesson and experiment ↓' : (returning ? '← Back to ' : 'Topic · ') + topic.title;
+    if (guide) button.dataset.lesson = '';
+    else button.dataset.topic = topic.id;
+    related.prepend(button);
+    for (const path of Object.keys(topic.patterns)) {
+      if (path===id || links.some(link=>link.id===path)) continue;
+      const pattern = document.createElement('button');
+      pattern.textContent = 'Implementation pattern →';
+      pattern.dataset.open = path;
+      related.append(pattern);
+    }
+  }
+  related.hidden = !related.childElementCount;
+  $('#reader-save').hidden = !!guide;
   $('#reader-save').textContent = saved.has(id) ? 'Saved ◆' : 'Save ◇';
   $('#reader-mode').hidden = !item.html;
   const url = safeURL(item.source);
@@ -172,8 +360,8 @@ function openReader(id, opener) {
   if (url) $('#reader-source').href = url;
   if (!reader.open) reader.showModal();
   else $('#reader-close').focus({preventScroll:true});
-  history.replaceState(null,'',`#entry/${encodeURIComponent(id)}`);
-  showReaderMode();
+  history.replaceState(null,'',guide ? '#'+id : `#entry/${encodeURIComponent(id)}`);
+  showReaderMode(heading);
 }
 
 async function closeReader() {
@@ -185,6 +373,7 @@ async function closeReader() {
   clearInterval(focusTimer);
   readerGeneration++;
   reader.close();
+  notes.replaceChildren();
   reader.classList.remove('closing');
   frame.removeAttribute('src');
   const {opener, x, y, hash} = readerReturn;
@@ -245,7 +434,21 @@ document.addEventListener('click',event=>{
   if (!target) return;
   if (target.dataset.view) setView(target.dataset.view);
   if (target.dataset.section) setView('library',target.dataset.section);
-  if (target.dataset.open) openReader(target.dataset.open,target);
+  if (target.dataset.open) openReader(target.dataset.open,target,target.dataset.heading);
+  if (target.dataset.topic) openReader('topic/'+target.dataset.topic,target);
+  if (target.hasAttribute('data-lesson')) {
+    const lesson = $('.takeaways',target.closest('.comparison') || notes);
+    lesson.focus({preventScroll:true});
+    lesson.scrollIntoView({block:'start'});
+  }
+  if (target.dataset.choice) pickTask(target.closest('.comparison'),target.dataset.choice);
+  if (target.dataset.compare) {
+    selectedTopic = target.dataset.compare;
+    setView('compare');
+    const panel = $('#knowledge-view');
+    if (target.dataset.pick) pickTask(panel,target.dataset.pick);
+    $('[data-compare][aria-pressed=true]',panel).focus({preventScroll:true});
+  }
   if (target.dataset.save) toggleSave(target.dataset.save);
   if (target.id === 'retry-search') searchCards();
   if (target.id === 'clear-filters') {
@@ -255,10 +458,30 @@ document.addEventListener('click',event=>{
   if (target.id === 'retry-queue') loadQueue();
 });
 $('#search').addEventListener('input',searchCards);
-['rating','sort'].forEach(id=>$('#'+id).addEventListener('change',()=>{limit=24;renderCards()}));$('#grid-mode').onclick=()=>{layout='grid';store.set('pd-layout',layout);renderCards()};$('#list-mode').onclick=()=>{layout='list';store.set('pd-layout',layout);renderCards()};$('#load-more').onclick=()=>{limit+=24;renderCards()};$('#browse-guides').onclick=()=>setView('guides');$('#new-request').onclick=openSubmit;$('#queue-submit').onclick=openSubmit;$('.close-submit').onclick=()=>$('#submit-dialog').close();$('#reader-save').onclick=()=>toggleSave(current.id);$('#reader-mode').onclick=()=>{readerHTML=!readerHTML;showReaderMode()};$('#mobile-menu').onclick=()=>{const open=$('.sidebar').classList.toggle('open');$('#mobile-menu').setAttribute('aria-expanded',String(open))};document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('dialog[open]')){e.preventDefault();$('#search').focus()}});
-function restoreRoute(){const hash=location.hash.slice(1);if(hash.startsWith('entry/')){setView('library','reviews',false);openReader(decodeURIComponent(hash.slice(6)))}else{const [next,collection]=hash.split('/');setView(['library','guides','saved','requests','agent','settings'].includes(next)?next:'library',Object.hasOwn(sections,collection)?collection:'reviews',false)}}
+['rating','sort'].forEach(id=>$('#'+id).addEventListener('change',()=>{limit=24;renderCards()}));$('#grid-mode').onclick=()=>{layout='grid';store.set('pd-layout',layout);renderCards()};$('#list-mode').onclick=()=>{layout='list';store.set('pd-layout',layout);renderCards()};$('#load-more').onclick=()=>{limit+=24;renderCards()};$('#browse-guides').onclick=()=>setView('guides');$('#new-request').onclick=openSubmit;$('#queue-submit').onclick=openSubmit;$('.close-submit').onclick=()=>$('#submit-dialog').close();$('#reader-save').onclick=()=>toggleSave(current.id);$('#reader-mode').onclick=()=>{readerHTML=!readerHTML;showReaderMode()};$('#mobile-menu').onclick=()=>{const open=$('.sidebar').classList.toggle('open');$('#mobile-menu').setAttribute('aria-expanded',String(open))};document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&!$('dialog[open]')){const search=view==='discover'?$('#discover-search'):$('#search');if(search?.getClientRects().length){e.preventDefault();search.focus()}}});
+function restoreRoute() {
+  const hash = location.hash.slice(1);
+  const [next,collection] = hash.split('/');
+  if (next==='entry' || next==='topic') {
+    setView(next==='topic'?'topics':'library','reviews',false);
+    openReader(next==='topic'?hash:decodeURIComponent(hash.slice(6)));
+    return;
+  }
+  if (next==='compare') selectedTopic = guides.find(g=>g.id===collection)?.id;
+  if (Object.hasOwn(knowledgeViews,next)) setView(next,'reviews',false);
+  else setView(['library','guides','saved','requests','agent','settings'].includes(next)?next:'library',
+    Object.hasOwn(sections,collection)?collection:'reviews',false);
+}
 window.addEventListener('hashchange',restoreRoute);
-async function startLibrary(){items=(await api('/api/catalog')).items;restoreRoute();requests=(await api('/api/requests')).requests;updateCounts();if(currentUser)await loadAgent()}
+async function startLibrary(){
+  const [catalog, knowledge] = await Promise.all([api('/api/catalog'), api('/api/topics').catch(()=>({topics:[]}))]);
+  items = catalog.items;
+  guides = knowledge.topics;
+  restoreRoute();
+  requests=(await api('/api/requests')).requests;
+  updateCounts();
+  if(currentUser)await loadAgent();
+}
 
 
 let agentCapabilities={actions:['search','stale'],github:false};

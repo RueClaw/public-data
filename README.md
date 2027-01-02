@@ -30,7 +30,9 @@ Run `uv run --no-project scripts/review-web.py` and open [the local library](htt
 
 Search full Markdown from the library or run `uv run --no-project scripts/library.py search 'parallel coding agents worktrees'`. Follow links between project reviews and patterns drawn from the same repository. See the [knowledge roadmap](KNOWLEDGE.md) for working examples, pilot topics and the rollout plan for extraction, comparisons, agent skills, maintenance and experiments.
 
-[Explore the first three cross-project lessons](knowledge/README.md) or run `uv run --no-project scripts/library.py knowledge worktrees` for cited capabilities, constraints and an experiment.
+Compare [parallel coding agents](knowledge/topics/parallel-coding-agents.md), [local speech recognition](knowledge/topics/local-speech-recognition.md) or [agent memory](knowledge/topics/agent-memory.md). In the web library, use **Discover** to find a task, **Topics** to read a guide or **Compare** to inspect the evidence side by side.
+
+[Explore the cross-project lessons](knowledge/README.md) or run `uv run --no-project scripts/library.py knowledge worktrees` for cited capabilities, constraints and an experiment.
 
 ## Review workflow
 

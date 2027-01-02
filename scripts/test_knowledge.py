@@ -1,9 +1,11 @@
 """Exercise the pilot as a reference set and mutate only disposable copies."""
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
 
+from topics import topics
 from knowledge import ROOT, encode, extract, inventory, knowledge, load, read_collection
 
 
@@ -35,6 +37,78 @@ class KnowledgeTest(unittest.TestCase):
             self.assertTrue(all(item['topic'] == topic for item in result['projects'] + result['lessons']))
         with self.assertRaisesRegex(ValueError, 'Unknown topic'):
             knowledge(self.root, 'missing')
+
+    def test_comparison_evidence_and_local_links(self):
+        guides = topics(self.root)
+        self.assertEqual({g['id'] for g in guides}, {'local-speech-recognition', 'agent-memory', 'parallel-coding-agents'})
+        for guide in guides:
+            page = self.data / 'topics' / (guide['id'] + '.md')
+            text = page.read_text()
+            self.assertIn(guide['lessons'][0]['first_experiment'], text)
+            for col in guide['columns']:
+                self.assertIn(col['source']['reviewed'], text)
+                self.assertIn(col['task'], text)
+                for cell in col['cells']:
+                    self.assertEqual(bool(cell['behavior']), bool(cell['sections']))
+                    if cell.get('permalink'):
+                        self.assertIn(cell['permalink'], text)
+            for url in re.findall(r'\]\((\.\.[^)]+)\)', text):
+                name, _, fragment = url.partition('#')
+                target = (page.parent / name).resolve()
+                self.assertTrue(target.is_file() and target.is_relative_to(self.root), url)
+                if fragment:
+                    names = re.findall(r'^#+ (.+)$', target.read_text(), re.M)
+                    anchors = [re.sub(r'[^\w -]', '', n.lower()).replace(' ', '-') for n in names]
+                    self.assertIn(fragment, anchors, url)
+
+    def test_topic_regeneration_preserves_editorial_source(self):
+        editorial = self.data / 'editorial/local-speech-recognition.json'
+        draft = load(editorial)
+        draft['summary'] = 'A new editorial sentence.'
+        editorial.write_text(encode(draft))
+        page = self.data / 'topics/local-speech-recognition.md'
+        before = page.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Regenerate'):
+            topics(self.root)
+        self.assertEqual(page.read_bytes(), before)
+        other = self.data / 'topics/agent-memory.md'
+        unchanged = other.stat().st_mtime_ns
+        topics(self.root, write=True)
+        self.assertIn(draft['summary'], page.read_text())
+        self.assertIn('120.3 times', page.read_text())
+        self.assertIn('Unknown in this review', page.read_text())
+        changed = page.stat().st_mtime_ns
+        topics(self.root, write=True)
+        self.assertEqual(changed, page.stat().st_mtime_ns)
+        self.assertEqual(unchanged, other.stat().st_mtime_ns)
+        self.assertEqual(editorial.read_text(), encode(draft))
+
+    def test_reject_bad_topic_references_before_writing(self):
+        path = self.data / 'editorial/local-speech-recognition.json'
+        draft = load(path)
+        draft['rows']['Delivery']['handy'] = 'no-such-claim'
+        path.write_text(encode(draft))
+        with self.assertRaisesRegex(ValueError, 'invalid capability'):
+            topics(self.root, write=True)
+        draft['rows']['Delivery']['handy'] = 'shortcut-dictation'
+        draft['options']['tinyasr']['sources']['network'] = ['Missing heading']
+        path.write_text(encode(draft))
+        with self.assertRaisesRegex(ValueError, 'invalid evidence'):
+            topics(self.root, write=True)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, 'missing editorial'):
+            topics(self.root)
+
+    def test_refuse_unmanaged_or_linked_guide(self):
+        path = self.data / 'topics/agent-memory.md'
+        path.write_text('Private draft')
+        with self.assertRaisesRegex(ValueError, 'unmanaged guide'):
+            topics(self.root, write=True)
+        self.assertEqual(path.read_text(), 'Private draft')
+        path.unlink()
+        path.symlink_to(self.project)
+        with self.assertRaisesRegex(ValueError, 'linked topic'):
+            topics(self.root, write=True)
 
     def test_twice_is_byte_identical(self):
         for path in (self.data / 'projects').glob('*.json'):

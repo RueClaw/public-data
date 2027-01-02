@@ -1,6 +1,7 @@
 """Integration checks; isolated temporary data, never the real review queue."""
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 import tempfile
 import threading
@@ -61,6 +62,28 @@ class WebTest(unittest.TestCase):
         content_type=response.headers.get('Content-Type','')
         response.close()
         return status, json.loads(body) if 'application/json' in content_type else body
+    def test_public_topics_with_stale_evidence(self):
+        self.cookie = ''
+        self.assertEqual(self.call('/api/topics')[0], 503)
+        shutil.copytree(web.ROOT / 'knowledge', self.root / 'knowledge')
+        for path in (self.root / 'knowledge/projects').glob('*.json'):
+            project = json.loads(path.read_text())
+            files = [project['source']['review']]
+            files.extend(r['target'] for r in project['relationships'] if r['type'] == 'pattern')
+            for name in files:
+                (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(web.ROOT / name, self.root / name)
+        status, body = self.call('/api/topics')
+        self.assertEqual(status, 200)
+        guide = next(g for g in body['topics'] if g['id'] == 'parallel-coding-agents')
+        self.assertIn('patterns/git-derived-agent-worker-scope-gate.md', guide['patterns'])
+        self.assertEqual(guide['columns'][0]['source']['review'], 'reviews/worktrunk.md')
+        (self.root / 'reviews/worktrunk.md').write_text('Changed')
+        status, body = self.call('/api/topics')
+        self.assertEqual(status, 503)
+        self.assertEqual(set(body), {'error'})
+        self.assertEqual(self.call('/api/catalog')[0], 200)
+
     def test_local_auth_and_roles(self):
         cookie = self.cookie
         self.cookie = ''

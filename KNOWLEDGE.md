@@ -65,17 +65,18 @@ Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/
 
 ### 3. Publish living topic guides
 
-Build `knowledge/topics/<topic>.md` from validated claims plus an editorial summary. Each topic should have a decision, alternatives, constraints, lessons, known failures, unanswered questions and a reproducible experiment. Generate comparison rows with per-cell evidence. Preserve editorial text when regenerating. Show dates and unresolved conflicts alongside recommendations.
+- [x] Publish [portable topic guides](knowledge/topics/) using the same reviewed claims and editorial choices as the website.
+- [x] Show alternatives by task, review dates, constraints, limits and supporting evidence. Link the comparison to lessons, experiments and available implementation patterns.
+- [x] Offer **Discover**, **Topics** and **Compare** in the library. Open a cited section in the floating reader and preserve the underlying search or comparison.
+- [x] Check for outdated generated files and missing references during [knowledge maintenance](knowledge/README.md#regenerate-topic-guides).
 
-| Pilot | Decision | First useful comparison |
+| Pilot | What to decide | Evidence still needed |
 |---|---|---|
-| Parallel coding agents | How do I run independent tasks and verify the result? | CLI, desktop and orchestration options, scope checks and recovery |
-| Local speech recognition | What can run on my hardware without sending audio away? | Language support, streaming revisions, model requirements and measured latency |
-| Agent memory and context | What should persist across sessions? | Storage, retrieval, attribution, deletion and user control |
+| [Parallel coding agents](knowledge/topics/parallel-coding-agents.md) | Branch management, task routing or desktop supervision | Scope, recovery and final commit checks against your CI |
+| [Local speech recognition](knowledge/topics/local-speech-recognition.md) | Desktop insertion or an embedded stream of revisions | Live correction latency and disconnected startup on the target device |
+| [Agent memory and context](knowledge/topics/agent-memory.md) | Local records or shared graph access | Restored attribution and user-directed erasure across copies |
 
-Expose **Discover**, **Topics** and **Compare** alongside the library. Link to related lessons and implementation recipes in the floating reader. A gap means the reviewed collection lacks evidence. Check outside the collection before claiming an unmet market need.
-
-**Acceptance.** A reader can identify a candidate, inspect why another was excluded, trace the comparison to sources and choose an experiment without reading every review.
+**Try it.** Search the library for `dictation`, open the suggested topic and choose the captions task. Compare the timing limits, follow the tinyasr evidence to its two conflicting measurements, then return to the topic for a proposed experiment. Escape returns to the results. A missing measurement only identifies a gap in this collection.
 
 ### 4. Give agents a small set of reusable procedures
 

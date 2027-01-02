@@ -17,6 +17,12 @@ Filter verdicts, sort by date or name, switch grid/list views, bookmark entries,
 
 Click a card or press Enter on its title to open the reader over the library. The diamond saves the entry separately. Press Escape, click the dimmed background, or use the close button to return to the same search, filters, sort order, loaded results and scroll position. The reader respects reduced motion. If you Tab into a scriptless review, Tab back to the toolbar before pressing Escape. Only interactive explainers can forward the shortcut from inside the sandbox.
 
+## Discover, Topics and Compare
+
+**Discover** filters the curated tasks by project, topic aliases and constraints. Try `worktrees`, `dictation` or `SQLite`. **Topics** opens each guide in the floating reader. **Compare** shows the alternatives together. Choose a task to see the recommended starting point and why another option may be a poor fit. Expand Evidence to jump to a particular review section. The topic link in the reader takes you back to your place in the guide. Escape returns to the page underneath.
+
+Share a link such as [the speech guide](http://127.0.0.1:8765/#topic/local-speech-recognition) or [the agent memory comparison](http://127.0.0.1:8765/#compare/agent-memory) on the running local site. The public read-only `GET /api/topics` returns the validated comparisons. A 503 leaves the library available while the operator [checks the guides](../knowledge/README.md#regenerate-topic-guides). Reload after updating the data. No agent or installation is triggered.
+
 ## Local accounts and settings
 
 The library, guides and review queue are publicly readable. Visitors see a Login button; no login dialog opens automatically. Submitting or changing requests and using Assistant require a local login. Settings requires an administrator. Direct links to protected views return visitors to the library. Administrators open **Settings** to add users, reset passwords, change roles and disable accounts. User changes revoke that user's sessions; the last active administrator cannot be disabled or demoted. Change the default admin password before sharing access. Sessions expire after 12 hours and use HttpOnly, SameSite=Strict cookies (Secure behind the configured public HTTPS origin). Login attempts are limited per peer address. Behind a proxy, peers may share that limit.

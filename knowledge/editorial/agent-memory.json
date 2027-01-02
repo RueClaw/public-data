@@ -1,0 +1,71 @@
+{
+  "title": "Agent memory and context",
+  "question": "What must survive a restore?",
+  "summary": "Start from a turn you need to recover. Locate the original evidence as well as the searchable summary. A successful lookup can hide missing files, and deleting a summary can leave the original conversation behind.",
+  "options": {
+    "tencentdb-agent-memory": {
+      "name": "TencentDB Agent Memory",
+      "task": "Keep an agent’s history local",
+      "reason": "Start with local SQLite and retain the referenced files. NeptuneMemory’s graph needs AWS access even if the episodes stay on disk.",
+      "sources": {
+        "platforms": [
+          "What It Is"
+        ],
+        "interfaces": [
+          "What It Is"
+        ],
+        "dependencies": [
+          "Caveats",
+          "Architecture"
+        ],
+        "hosting": [
+          "What It Is"
+        ],
+        "network": [
+          "Security Notes"
+        ]
+      }
+    },
+    "neptune-memory": {
+      "name": "NeptuneMemory",
+      "task": "Share an AWS graph across hosts",
+      "reason": "Use the managed graph and check the episode mode on every host. TencentDB’s default local store alone cannot give another machine access to its offloaded files.",
+      "sources": {
+        "interfaces": [
+          "What It Is"
+        ],
+        "hosting": [
+          "Stack"
+        ],
+        "dependencies": [
+          "Stack"
+        ],
+        "network": [
+          "Stack"
+        ],
+        "cost": [
+          "Budgets, Dependencies and Ongoing Costs"
+        ]
+      }
+    }
+  },
+  "rows": {
+    "Storage": {
+      "tencentdb-agent-memory": "retain-layers",
+      "neptune-memory": "episode-placement"
+    },
+    "Recovery": {
+      "tencentdb-agent-memory": "offload-pairs",
+      "neptune-memory": "recover-stores"
+    },
+    "Deletion": {
+      "tencentdb-agent-memory": "retention-scope",
+      "neptune-memory": "retention-scope"
+    }
+  },
+  "questions": [
+    "Can a second host trace a search result to the same original interaction?",
+    "Can a user inspect, correct and remove a specific turn across summaries, raw files, indexes and backups?",
+    "After a restore, which copies need reindexing before a missing result can be trusted?"
+  ]
+}
