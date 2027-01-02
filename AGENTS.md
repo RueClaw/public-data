@@ -52,6 +52,11 @@ Follow the [maintenance runbook](knowledge/MAINTENANCE.md) for private queue
 checks. Start with `uv run --no-project scripts/maintenance.py run daily`.
 Separate automated findings from human assessments. Keep observations private.
 
+Follow [the experiment runbook](knowledge/EXPERIMENTS.md) for offline lesson
+checks and private project trials. Keep project decisions and notes outside
+the checkout. Reassess affected recipe pins after a lesson changes. A synthetic
+pass cannot verify a project or authorize an installation.
+
 For review refreshes read `skills/review/SKILL.md` and its publication policy.
 Reuse the existing slug. Verify upstream public evidence and exact revision;
 update Markdown, matching standalone HTML, update notes, and README row together.
@@ -163,6 +168,7 @@ uv run --no-project scripts/test_guide_audit.py
 uv run --no-project scripts/knowledge.py validate
 uv run --no-project scripts/test_knowledge.py
 uv run --no-project scripts/test_maintenance.py
+uv run --no-project scripts/test_experiments.py
 node --check web/app.js
 ```
 

@@ -93,6 +93,26 @@ function evidenceCell(col, cell) {
     <details><summary>${cell.id ? escapeHTML(cell.verification.replaceAll('-',' ')) + ' · ' : ''}Evidence</summary>${links.join('')}</details>`;
 }
 
+function trialTools(guide) {
+  const forms = guide.columns.filter(col => col.trial).map(col => {
+    const file = escapeHTML(col.slug + '-trial.json');
+    const data = encodeURIComponent(JSON.stringify(col.trial, null, 2));
+    return `<a class="quiet-button" download="${file}" href="data:application/json;charset=utf-8,${data}">
+      ↓ ${escapeHTML(col.name)} <small>${escapeHTML(col.source.revision.slice(0, 8))}</small></a>`;
+  });
+  if (!forms.length) return '';
+  const recipes = guide.lessons.filter(lesson => lesson.recipeAvailable);
+  return `<details class="trial-tools">
+    <summary>Try the experiment locally</summary>
+    ${recipes.length ? '<p>Run the lesson with synthetic data from a local checkout on Linux with Bubblewrap. This checks the idea without installing any of the projects.</p>' : ''}
+    ${recipes.map(lesson => `<code>uv run --no-project scripts/experiments.py run ${escapeHTML(lesson.id)}</code>`).join('')}
+    <h4>Testing a project yourself?</h4>
+    <p>Download a blank JSON form for the reviewed commit. Record installation, basic functionality and your own use case separately.</p>
+    <div class="trial-files">${forms.join('')}</div>
+    <p>Check the date and revision, fill in the form outside the checkout, then follow <a href="https://github.com/RueClaw/public-data/blob/main/knowledge/EXPERIMENTS.md" target="_blank" rel="noopener noreferrer">the trial instructions ↗</a>. Your results stay off this site.</p>
+  </details>`;
+}
+
 function comparison(guide) {
   const cols = guide.columns;
   const rows = cols[0].cells.map((cell,i) => {
@@ -121,6 +141,7 @@ function comparison(guide) {
       <p>Applies when ${escapeHTML(lesson.applies_when[0].toLowerCase()+lesson.applies_when.slice(1))}</p>
       <p class="caution">${escapeHTML(lesson.failure_mode)}</p><p>${escapeHTML(lesson.counterexample)}</p>
       <h3>First experiment</h3><p>${escapeHTML(lesson.first_experiment)}</p>`).join('')}
+      ${trialTools(guide)}
       ${Object.entries(guide.patterns).map(([path,reason])=>`<button class="text-link" data-open="${escapeHTML(path)}">Implementation pattern ↗</button> ${escapeHTML(reason)}`).join('')}
       <h3>Open questions</h3><ul>${guide.questions.map(q=>`<li>${escapeHTML(q)}</li>`).join('')}</ul>
     </section></section>`;

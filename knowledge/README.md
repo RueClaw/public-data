@@ -1,6 +1,6 @@
 # Reusable findings from project reviews
 
-Use these pilot comparisons when deciding what to try or what could go wrong. They describe the revisions recorded in the linked reviews. Each lesson is an editorial inference with a proposed experiment. None of these experiments has been run as part of extraction.
+Use these pilot comparisons when deciding what to try or what could go wrong. They describe the revisions recorded in the linked reviews. Each lesson is an editorial inference with a proposed experiment. You can [repeat three offline lesson experiments](EXPERIMENTS.md) or record what happened when you tried a project yourself. Synthetic checks leave project verification unchanged.
 
 ## Parallel coding agents
 

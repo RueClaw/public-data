@@ -82,6 +82,16 @@ def source(root, slug):
     return metadata, text
 
 
+def trial_template(slug, revision):
+    """Public blank form shared by the topic reader and the private notebook."""
+    require(revision, 'A project trial needs an exact reviewed commit.')
+    return dict(project=slug, revision=revision, tested=dt.date.today().isoformat(),
+                environment=dict(system='unknown', architecture='unknown', network='unknown'),
+                stages=dict(sourceReview='unknown', installation='unknown', basicFunction='unknown', useCase='unknown'),
+                measurements={}, claim=None, finding=None, decision='undecided', recheck=None,
+                procedure='', expected='', limitations='', environmentNotes='', failure='', reason='')
+
+
 def inventory(root):
     """Triage public headers without creating drafts or certifying any claims."""
     records, candidates, skipped = [], [], {}

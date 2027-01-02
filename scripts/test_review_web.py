@@ -81,6 +81,17 @@ class WebTest(unittest.TestCase):
         guide = next(g for g in body['topics'] if g['id'] == 'parallel-coding-agents')
         self.assertIn('patterns/git-derived-agent-worker-scope-gate.md', guide['patterns'])
         self.assertEqual(guide['columns'][0]['source']['review'], 'reviews/worktrunk.md')
+        col = guide['columns'][0]
+        self.assertEqual(col['trial']['project'], 'worktrunk')
+        self.assertEqual(col['trial']['revision'], col['source']['revision'])
+        self.assertEqual(set(col['trial']['stages'].values()), {'unknown'})
+        self.assertFalse((self.root.parent/'private/maintenance.sqlite3').exists())
+        self.assertTrue(guide['lessons'][0]['recipeAvailable'])
+        path = self.root/'knowledge/lessons/prove-the-candidate.json'
+        path.write_text(path.read_text() + '\n')
+        altered = self.call('/api/topics')[1]
+        guide = next(g for g in altered['topics'] if g['id'] == 'parallel-coding-agents')
+        self.assertFalse(guide['lessons'][0]['recipeAvailable'])
         (self.root / 'reviews/worktrunk.md').write_text('Changed')
         status, body = self.call('/api/topics')
         self.assertEqual(status, 503)

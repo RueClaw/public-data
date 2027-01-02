@@ -58,7 +58,7 @@ Each queue tracks its own subject, source, revision, evidence fingerprint, workf
 
 ## Record an experiment privately
 
-After a real test, pipe a brief redacted observation with its environment and result to the relevant claim. Choose `supports`, `contradicts` or `inconclusive`. For example, use the following command only when a result disagrees with the draft revision claim.
+Use [project trials](EXPERIMENTS.md#record-a-project-you-tried) to retain the environment, measurements and decision alongside an observation. For a short observation alone, pipe a brief redacted observation with its environment and result to the relevant claim. Choose `supports`, `contradicts` or `inconclusive`. For example, use the following command only when a result disagrees with the draft revision claim.
 
 ```sh
 uv run --no-project scripts/maintenance.py observe tinyasr/revise-drafts contradicts < "$HOME/private/observation.txt"

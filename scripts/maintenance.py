@@ -274,19 +274,25 @@ def claim_basis(projects, claim):
     return knowledge.basis([claim], projects, {claim: cell}) if cell else None
 
 
-def observe(db, root, claim, outcome, note, now):
-    projects, lessons, _ = knowledge.read_collection(root)
-    basis = claim_basis(projects, claim)
+def store_observation(db, claim, basis, outcome, note, now):
+    """Participate in the caller's transaction, including a linked experiment if present."""
     knowledge.require(basis, 'Unknown claim.')
     knowledge.require(note.strip() and len(note) <= 2000, 'Supply a concise observation on stdin (up to 2000 characters).')
     identity = digest([claim, basis, outcome, note.strip()])
+    cursor = db.execute('INSERT OR IGNORE INTO observations VALUES (?,?,?,?,?,?)',
+                        (identity, claim, basis, outcome, note.strip(), now))
+    return dict(id=identity, changed=cursor.rowcount, claim=claim, outcome=outcome, basis=basis)
+
+
+def observe(db, root, claim, outcome, note, now):
+    projects, lessons, _ = knowledge.read_collection(root)
+    basis = claim_basis(projects, claim)
     with db:
-        cursor = db.execute('INSERT OR IGNORE INTO observations VALUES (?,?,?,?,?,?)',
-                            (identity, claim, basis, outcome, note.strip(), now))
-    return dict(id=identity, changed=cursor.rowcount, claim=claim, outcome=outcome, basis=basis,
-                lessons=[k for k, lesson in lessons.items() if claim in lesson['evidence']],
-                next='Review the disagreement before updating claims.' if outcome == 'contradicts'
-                else 'Check the observation and its environment against the cited evidence.')
+        report = store_observation(db, claim, basis, outcome, note, now)
+    report['lessons'] = [k for k, lesson in lessons.items() if claim in lesson['evidence']]
+    report['next'] = ('Review the disagreement before updating claims.' if outcome == 'contradicts'
+                      else 'Check the observation and its environment against the cited evidence.')
+    return report
 
 
 def observations(db, root, show):

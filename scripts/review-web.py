@@ -6,6 +6,8 @@ from local_access import Access
 from library_agent import AgentService
 from discovery import link_projects
 from topics import topics
+from knowledge import trial_template
+from experiment_runner import available as recipe_available
 from research import OPERATIONS, serialized
 import hmac
 import time
@@ -274,6 +276,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/topics':
             try:
                 guides = topics(self.server.root)
+                for guide in guides:
+                    for lesson in guide['lessons']:
+                        lesson['recipeAvailable'] = recipe_available(self.server.root, lesson['id'])
+                    for col in guide['columns']:
+                        col['trial'] = trial_template(col['slug'], col['source']['revision'])
             except (ValueError, OSError):
                 return self.respond(503, {'error': 'Topic guides need review. The library is still available.'})
             return self.respond(200, {'topics': guides})

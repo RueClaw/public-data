@@ -21,6 +21,8 @@ Click a card or press Enter on its title to open the reader over the library. Th
 
 **Discover** filters the curated tasks by project, topic aliases and constraints. Try `worktrees`, `dictation` or `SQLite`. **Topics** opens each guide in the floating reader. **Compare** shows the alternatives together. Choose a task to see the recommended starting point and why another option may be a poor fit. Expand Evidence to jump to a particular review section. The topic link in the reader takes you back to your place in the guide. Escape returns to the page underneath.
 
+Expand **Try the experiment locally** under a lesson for a sandbox command and downloadable trial forms pinned to the reviewed commits. Complete the form outside the checkout and follow [the experiment runbook](../knowledge/EXPERIMENTS.md). The site has no access to trial history or execution.
+
 Share a link such as [the speech guide](http://127.0.0.1:8765/#topic/local-speech-recognition) or [the agent memory comparison](http://127.0.0.1:8765/#compare/agent-memory) on the running local site. The public read-only `GET /api/topics` returns the validated comparisons. A 503 leaves the library available while the operator [checks the guides](../knowledge/README.md#regenerate-topic-guides). Reload after updating the data. No agent or installation is triggered.
 
 Signed-in readers can select **Discover projects**, **Compare projects**, **Find lessons** or **Prepare a context brief** in **Assistant**. Try `dictation` and use **View JSON** to inspect or copy the evidence for an agent. The [research contract](AGENT.md#research-tools) describes the byte limit, CLI and optional MCP server.

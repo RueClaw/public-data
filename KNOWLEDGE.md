@@ -99,11 +99,11 @@ Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/
 
 ### 6. Close the loop with experiments
 
-Let users mark a project tried, record its environment and share a redacted result by choice. Keep personal adoption and rejection decisions private by default. Track source review, successful installation, basic functionality and use-case evaluation independently. Record failure and recheck dates too.
+- [x] Offer [private project trials](knowledge/EXPERIMENTS.md#record-a-project-you-tried) from the CLI and blank forms from Topics and Compare. Track environment, four independent stages, failures, rechecks and personal decisions.
+- [x] Run three pinned [lesson experiments](knowledge/EXPERIMENTS.md#repeat-an-experiment) offline in disposable sandboxes with bounded resources. Keep synthetic tests separate from project results.
+- [x] Compare redacted results across evaluators. Trace decision changes through private history and link observed disagreements to affected claims and lessons.
 
-Automate only reviewed recipes in isolated disposable environments. Pin revisions, bound runtime and resources, specify permitted network access and provide no personal credentials. Keep privileged actions, real-machine installs and paid services under explicit user control. Store sanitized measurements, expected outcomes and limitations separately from raw logs.
-
-**Acceptance.** A second evaluator can repeat the experiment, explain differences and trace any changed recommendation to the new evidence.
+**Try it.** Run `uv run --no-project scripts/experiments.py run restore-the-evidence`. Use the returned ID with `uv run --no-project scripts/experiments.py compare 1 < knowledge/experiments/restore-the-evidence.json`. Inspect the runtime and evidence differences before interpreting the measurements. The [runbook](knowledge/EXPERIMENTS.md) covers prerequisites, limits and sharing.
 
 ## How to tell whether this helps
 
