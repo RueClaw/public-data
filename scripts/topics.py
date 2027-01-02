@@ -10,6 +10,7 @@ def build_topics(root, collection):
         topic = path.stem
         require(topic in aliases.values() and path.resolve() == path, f'unrecognized topic {topic}')
         draft = load(path)
+        conflicts = draft.pop('conflicts', []) if isinstance(draft, dict) else []
         keys(draft, ('title', 'question', 'summary', 'options', 'rows', 'questions'), topic)
         require(all(words(draft[k]) for k in ('title', 'question', 'summary')), f'{topic}: incomplete summary')
         strings(draft['questions'], topic)
@@ -50,8 +51,17 @@ def build_topics(root, collection):
         cited = {col['slug'] + '/' + c['id'] for col in columns for c in col['cells'] if 'id' in c}
         for lesson in related:
             require(set(lesson['evidence']) <= cited, f'{topic}: missing comparison for {lesson["id"]}')
+        require(isinstance(conflicts, list), f'{topic}: invalid conflicts')
+        if conflicts:
+            strings(conflicts, topic)
+        require(set(conflicts) <= cited, f'{topic}: missing comparison for conflict')
+        disputed = [{'review': col['source']['review'], 'claim': col['slug'] + '/' + cell['id'],
+                     'finding': cell['behavior'], 'limit': cell['limitation'], 'sections': cell['sections'],
+                     'verification': cell['verification']}
+                    for col in columns for cell in col['cells']
+                    if 'id' in cell and col['slug'] + '/' + cell['id'] in conflicts]
         guides.append({k: draft[k] for k in ('title', 'question', 'summary', 'questions')} |
-                      {'id': topic, 'columns': columns, 'patterns': patterns, 'lessons': related,
+                      {'id': topic, 'conflicts': disputed, 'columns': columns, 'patterns': patterns, 'lessons': related,
                        'aliases': [name for name, target in aliases.items() if target == topic]})
     require(guides, 'missing editorial sources')
     missing = {lesson['topic'] for lesson in lessons.values()} - {guide['id'] for guide in guides}

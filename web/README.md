@@ -23,6 +23,8 @@ Click a card or press Enter on its title to open the reader over the library. Th
 
 Share a link such as [the speech guide](http://127.0.0.1:8765/#topic/local-speech-recognition) or [the agent memory comparison](http://127.0.0.1:8765/#compare/agent-memory) on the running local site. The public read-only `GET /api/topics` returns the validated comparisons. A 503 leaves the library available while the operator [checks the guides](../knowledge/README.md#regenerate-topic-guides). Reload after updating the data. No agent or installation is triggered.
 
+Signed-in readers can select **Discover projects**, **Compare projects**, **Find lessons** or **Prepare a context brief** in **Assistant**. Try `dictation` and use **View JSON** to inspect or copy the evidence for an agent. The [research contract](AGENT.md#research-tools) describes the byte limit, CLI and optional MCP server.
+
 ## Local accounts and settings
 
 The library, guides and review queue are publicly readable. Visitors see a Login button; no login dialog opens automatically. Submitting or changing requests and using Assistant require a local login. Settings requires an administrator. Direct links to protected views return visitors to the library. Administrators open **Settings** to add users, reset passwords, change roles and disable accounts. User changes revoke that user's sessions; the last active administrator cannot be disabled or demoted. Change the default admin password before sharing access. Sessions expire after 12 hours and use HttpOnly, SameSite=Strict cookies (Secure behind the configured public HTTPS origin). Login attempts are limited per peer address. Behind a proxy, peers may share that limit.

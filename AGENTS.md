@@ -42,6 +42,8 @@ You can answer questions and perform maintenance directly with your own agent
 runtime. An optional configured adapter exposes those operations through the same
 CLI and web API; see `web/AGENT.md`. No adapter is needed for a direct coding agent.
 
+For research before implementing or adopting a tool, follow [Research before building](skills/research-before-building/SKILL.md). Use `uv run --no-project scripts/library.py context dictation --budget 4096` with the relevant question. The [research contract](web/AGENT.md#research-tools) covers discovery, comparisons, lessons and gaps.
+
 For curated project comparisons, run `uv run --no-project scripts/library.py knowledge` with an optional topic or alias such as `dictation`. Follow [knowledge maintenance](knowledge/README.md#maintain-the-collection) when changing a review with a linked project record. Validate the record and its dependent lessons before publication.
 
 ## Maintenance

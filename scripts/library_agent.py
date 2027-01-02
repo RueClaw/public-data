@@ -13,8 +13,9 @@ from urllib.request import Request, urlopen
 from urllib.error import URLError
 
 from discovery import SearchIndex
+from research import OPERATIONS, research
 
-ACTIONS = ('search', 'stale', 'ask', 'refresh', 'guide')
+ACTIONS = ('search', 'stale', 'ask', 'refresh', 'guide', *OPERATIONS)
 
 class AgentService:
     def __init__(self, root, catalog_fn, config=None):
@@ -36,13 +37,15 @@ class AgentService:
             raise ValueError('commands must map ask/refresh/guide to nonempty argv arrays.')
 
     def capabilities(self):
-        return {'actions': ['search', 'stale'] + list(self.config.get('commands', {})),
+        return {'actions': ['search', 'stale', *OPERATIONS] + list(self.config.get('commands', {})),
                 'github': bool(self.config.get('github', False))}
 
     def run(self, data):
         action = data.get('action', 'search')
         if action not in ACTIONS:
             raise ValueError('Unknown action.')
+        if action in OPERATIONS:
+            return research(self.root, data, lambda q: self.search(self.catalog_fn(self.root), q))
         query = data.get('query', '')
         if not isinstance(query, str) or len(query) > 8000:
             raise ValueError('Query must be text, up to 8,000 characters.')

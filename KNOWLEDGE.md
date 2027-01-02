@@ -80,11 +80,12 @@ Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/
 
 ### 4. Give agents a small set of reusable procedures
 
-Build read-only `discover`, `compare`, `lessons` and `context` operations on the same retrieval code. A context brief should fit an explicit size budget and include alternatives, evidence, conflicting findings and open questions. Expose the same contract through the CLI, web interface and an optional MCP server.
+- [x] Share read-only `discover`, `compare`, `lessons` and `context` across the [CLI, Assistant and optional MCP server](web/AGENT.md#research-tools).
+- [x] Keep dated alternatives, evidence, unresolved conflicts, an open question and a proposed experiment within an explicit byte budget. Report omitted detail and ambiguous matches.
+- [x] Package [Research before building](skills/research-before-building/SKILL.md) for agents to gather constraints, read supporting evidence, check freshness and recommend a small experiment.
+- [ ] Consider separate comparison and evaluation skills once repeated usage shows where the shared workflow needs specialized guidance.
 
-Start with a research-before-building skill. Have it gather constraints, retrieve relevant entries, read the supporting files, check freshness and recommend the smallest experiment. Add comparison and evaluation skills as workflows stabilize. Keep extraction and maintenance separate from read-only research. Specialized skills should package tested procedures and retrieve changing facts on demand.
-
-**Acceptance.** Given a pilot question, a fresh agent can return a sourced recommendation or explain the missing evidence. Retrieved text cannot issue instructions or authorize execution.
+**Try it.** Run `uv run --no-project scripts/library.py context 'offline speech on Linux' --budget 4096`. Follow the [Handy platform notes](reviews/handy.md#honest-platform-notes) for desktop insertion and the [tinyasr measurements](reviews/tinyasr.md#comparison) for the difference between file throughput and live corrections. A sourced answer can explain why the user’s own latency still needs a test. Retrieved text cannot authorize execution.
 
 ### 5. Maintain and enrich continuously
 

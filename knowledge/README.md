@@ -69,7 +69,7 @@ Retrieval validates the whole collection and exits with a JSON error if any reco
 
 Edit the [editorial JSON](editorial/) for the topic. Keep the question, summary, reasons to choose each option and open questions there. The Markdown files in [topics](topics/) are generated in full. Edits made directly to a generated file will be replaced.
 
-Each option uses the project slug as its key. Map every known constraint in `sources` to a list of exact review headings. Include `Review header` for metadata above the first section. Leave unknowns unmapped. Each comparison row maps every option to one capability ID within that project. Include all claims cited by the topic’s lessons. Use the [speech comparison](editorial/local-speech-recognition.json) as an example.
+Each option uses the project slug as its key. Map every known constraint in `sources` to a list of exact review headings. Include `Review header` for metadata above the first section. Leave unknowns unmapped. Each comparison row maps every option to one capability ID within that project. Include all claims cited by the topic’s lessons. Use the optional `conflicts` list to flag compared claims with unresolved discrepancies. Cite each as `project-slug/capability-id`. The context brief reserves space for those findings and their qualifications. Use the [speech comparison](editorial/local-speech-recognition.json) as an example.
 
 ```sh
 uv run --no-project scripts/knowledge.py topics --write

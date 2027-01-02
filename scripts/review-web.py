@@ -6,6 +6,7 @@ from local_access import Access
 from library_agent import AgentService
 from discovery import link_projects
 from topics import topics
+from research import OPERATIONS, serialized
 import hmac
 import time
 from functools import lru_cache
@@ -221,7 +222,7 @@ class Handler(BaseHTTPRequestHandler):
         # Do not log submitted content or URL query strings.
         pass
     def respond(self, status, data, content_type='application/json; charset=utf-8', guide=None):
-        body = json.dumps(data, ensure_ascii=False).encode() if content_type.startswith('application/json') else data
+        body = serialized(data).encode() if content_type.startswith('application/json') else data
         if len(body) > MAX_FILE_BYTES:
             status, body, content_type = 413, b'{"error":"Response exceeds the size limit."}', 'application/json'
 
@@ -282,7 +283,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(200, {'requests': self.requests()})
         if path == '/api/agent':
             caps = self.server.agent.capabilities()
-            if self.user['role'] != 'admin': caps['actions'] = [a for a in caps['actions'] if a in ('search', 'stale')]
+            if self.user['role'] != 'admin': caps['actions'] = [a for a in caps['actions'] if a in ('search', 'stale', *OPERATIONS)]
             configs = [c for c in self.server.access.configurations() if c['enabled']]
             if configs and 'ask' not in caps['actions']: caps['actions'].append('ask')
             caps['configurations'] = configs
@@ -367,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.respond(200, {'ok': True})
             if self.command == 'POST' and urlsplit(self.path).path == '/api/agent':
                 action = data.get('action', 'search')
-                if action not in ('search', 'stale', 'ask') and self.user['role'] != 'admin':
+                if action not in ('search', 'stale', 'ask', *OPERATIONS) and self.user['role'] != 'admin':
                     return self.respond(403, {'error': 'Administrator access required.'})
                 if action == 'ask' and (data.get('configuration') or any(c['enabled'] for c in self.server.access.configurations())):
                     query = data.get('query', '')

@@ -83,6 +83,14 @@ class KnowledgeTest(unittest.TestCase):
         self.assertEqual(unchanged, other.stat().st_mtime_ns)
         self.assertEqual(editorial.read_text(), encode(draft))
 
+    def test_conflicts_must_reference_compared_claims(self):
+        path = self.data / 'editorial/local-speech-recognition.json'
+        draft = load(path)
+        for conflicts in [['tinyasr/not-a-claim'], ['worktrunk/local-integration'], 'unknown', None]:
+            path.write_text(encode(draft | {'conflicts': conflicts}))
+            with self.assertRaisesRegex(ValueError, 'conflict'):
+                topics(self.root)
+
     def test_reject_bad_topic_references_before_writing(self):
         path = self.data / 'editorial/local-speech-recognition.json'
         draft = load(path)

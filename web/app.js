@@ -484,11 +484,132 @@ async function startLibrary(){
 }
 
 
-let agentCapabilities={actions:['search','stale'],github:false};
-async function loadAgent(){try{agentCapabilities=await api('/api/agent');$('#agent-action').innerHTML='<option value="search">Find tools and ideas</option><option value="stale">Check outdated reviews</option>';$('#ai-choice').innerHTML='<option value="">Default connection</option>'+(agentCapabilities.configurations||[]).map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`).join('');const labels={ask:'Ask configured agent',refresh:'Update a review',guide:'Improve HTML deep dive'};for(const action of agentCapabilities.actions){if(!labels[action])continue;const option=document.createElement('option');option.value=action;option.textContent=labels[action];$('#agent-action').append(option)}$('#agent-capabilities').textContent=agentCapabilities.actions.includes('ask')?'Configured agent available. Maintenance operations change local files; review changes before publishing.':'Local full-text search and age checks are ready. Configure an operator-owned adapter to enable AI answers and maintenance.'}catch(e){$('#agent-capabilities').textContent=e.message}}
-$('#agent-action').onchange=()=>{const action=$('#agent-action').value;$('#agent-target-label').hidden=!['refresh','guide'].includes(action);$('#agent-days-label').hidden=action!=='stale';$('#agent-github-label').hidden=action!=='stale'||!agentCapabilities.github;$('#agent-target').innerHTML=items.filter(i=>i.section==='reviews').map(i=>`<option value="${escapeHTML(i.id)}">${escapeHTML(displayTitle(i))}</option>`).join('')};
-$('#agent-form').onsubmit=async e=>{e.preventDefault();const button=$('#agent-run');button.disabled=true;$('#agent-results').textContent='Working…';try{const action=$('#agent-action').value;const result=await api('/api/agent',{method:'POST',body:JSON.stringify({action,configuration:$('#ai-choice').value,query:$('#agent-query').value,target:['refresh','guide'].includes(action)?$('#agent-target').value:undefined,days:Number($('#agent-days').value),github:action==='stale'&&$('#agent-github').checked})});if(result.answer!==undefined){$('#agent-results').innerHTML='<div class="agent-answer"></div>';$('#agent-results .agent-answer').textContent=result.answer;items=(await api('/api/catalog')).items;updateCounts();renderCards()}else{$('#agent-results').innerHTML=result.results.map(i=>`<article class="agent-result"><button class="quiet-button" data-open="${escapeHTML(i.id)}">${escapeHTML(displayTitle(i))} ↗</button><small>${escapeHTML(i.path)}${i.line?':'+i.line:''}</small><p>${escapeHTML(i.excerpt||i.reason||i.description)}</p>${i.activity?`<small>${escapeHTML(i.activity)} · Age: ${i.ageDays??'unknown'} days${i.commitsAhead!==undefined?' · '+i.commitsAhead+' commits ahead':''}</small>`:''}</article>`).join('')||'<p>No matching entries.</p>'}}catch(error){$('#agent-results').textContent=error.message}finally{button.disabled=false}};
+let agentCapabilities = {actions:['search','stale'],github:false};
+const researchLabels = {discover:'Discover projects',compare:'Compare projects',lessons:'Find lessons',context:'Prepare a context brief'};
 
+async function loadAgent() {
+  try {
+    agentCapabilities = await api('/api/agent');
+    const labels = {search:'Find tools and ideas',stale:'Check outdated reviews',...researchLabels,
+      ask:'Ask configured agent',refresh:'Update a review',guide:'Improve HTML deep dive'};
+    $('#agent-action').replaceChildren(...agentCapabilities.actions.filter(a=>Object.hasOwn(labels,a))
+      .map(action=>new Option(labels[action],action)));
+    $('#ai-choice').replaceChildren(new Option('Default connection',''),...(agentCapabilities.configurations||[])
+      .map(c=>new Option(c.name,c.id)));
+    $('#agent-action').onchange();
+  } catch (error) {
+    $('#agent-capabilities').textContent = error.message;
+  }
+}
+
+$('#agent-action').onchange = () => {
+  const action = $('#agent-action').value;
+  const research = Object.hasOwn(researchLabels,action);
+  $('#agent-capabilities').textContent = research
+    ? 'Read-only research from the library. Try dictation, worktrees or agent memory. No model or network calls.'
+    : agentCapabilities.actions.includes('ask')
+      ? 'Configured agent available. Maintenance operations change local files. Review changes before publishing.'
+      : 'Local full-text search and age checks are ready. Configure an operator-owned adapter to enable AI answers and maintenance.';
+  $('#ai-choice').parentElement.hidden = action!=='ask';
+  $('#agent-query-title').textContent = research ? 'Question, topic or project' : 'Question or instructions';
+  $('#agent-query').placeholder = research ? 'Which project supports offline dictation?' : 'Find tools for running coding agents in isolated worktrees';
+  $('#agent-query').maxLength = research ? 512 : 8000;
+  $('#agent-query').required = ['compare','context','ask'].includes(action);
+  $('#agent-budget-label').hidden = action!=='context';
+  $('#agent-budget').disabled = action!=='context';
+  $('#agent-target-label').hidden = !['refresh','guide'].includes(action);
+  $('#agent-days-label').hidden = action!=='stale';
+  $('#agent-github-label').hidden = action!=='stale'||!agentCapabilities.github;
+  if (['refresh','guide'].includes(action)) {
+    $('#agent-target').replaceChildren(...items.filter(i=>i.section==='reviews').map(i=>new Option(displayTitle(i),i.id)));
+  }
+};
+
+function researchResults(result) {
+  const esc = escapeHTML;
+  const topic = id => `<button class="text-link" data-topic="${esc(id)}">${esc(guides.find(g=>g.id===id)?.title||id)} ↗</button>`;
+  const source = (entry,heading) => `<button class="text-link" data-open="${esc(entry.review)}"
+    ${heading ? `data-heading="${esc(heading)}"` : ''}>${esc(entry.project)} ↗</button> · ${esc(entry.reviewed)}`;
+  if (result.gap) return `<p>${esc(result.gap)}</p>${(result.topics||[]).map(topic).join(' · ')}`;
+  if (result.guide) return comparison(result.guide);
+  if (result.action==='discover') {
+    const choices = result.results.map(g=>`<article class="agent-result">${topic(g.topic)}<h3>${esc(g.question)}</h3>
+      ${g.alternatives.map(a=>`<p>${source(a)} · ${esc(a.task)}</p>`).join('')}</article>`).join('');
+    const leads = result.leads.map(l=>`<article class="agent-result">
+      <button class="text-link" data-open="${esc(l.path)}">${esc(l.title)} ↗</button>
+      <small>${esc(l.path)}${l.line?' · L'+l.line:''}</small><p>${esc(l.excerpt)}</p></article>`).join('');
+    return (choices || '<p>No matching curated options.</p>') + (leads ? '<h3>Full-text leads</h3>'+leads : '');
+  }
+  if (result.action==='lessons') return result.results.map(l=>`<article class="agent-result">
+    ${topic(l.topic)}<h3>${esc(l.title)}</h3><p>${esc(l.decision)} ${esc(l.rationale)}</p>
+    <p><strong>Failure mode</strong> · ${esc(l.failure_mode)}</p><p><strong>Exception</strong> · ${esc(l.counterexample)}</p>
+    <p><strong>Proposed experiment</strong> · ${esc(l.first_experiment)}</p>
+    <details><summary>Supporting findings</summary>${l.evidence.map(e=>`<p>${source(e,e.sections[0])} · ${esc(e.verification)}<br>${esc(e.behavior)} ${esc(e.limit)}</p>`).join('')}</details>
+    </article>`).join('');
+  const constraints = result.evidence.filter(e=>e.constraint);
+  const citation = e => source(result.alternatives.find(a=>a.review===e.review),e.sections[0]);
+  return `<article class="agent-result">${topic(result.topic)}<h3>${esc(result.decision)}</h3>
+    <p>${esc(result.summary)}</p>
+    ${result.alternatives.map(a=>{
+      const fact = result.evidence.find(e=>e.review===a.review);
+      return `<p>${source(a,fact.sections[0])} · ${esc(a.task)}<br>${esc(a.reason||fact.behavior)} ${esc(fact.limit)}</p>`;
+    }).join('')}
+    ${result.conflicts.map(c=>`<p><strong>Conflicting evidence</strong> · ${citation(c)}<br>${esc(c.finding)} ${esc(c.limit)}</p>`).join('')}
+    ${constraints.length ? `<details><summary>Constraints and review sections</summary>
+      ${constraints.map(c=>`<p>${citation(c)} · ${esc(c.constraint)}<br>${esc(c.value)}</p>`).join('')}</details>` : ''}
+    <p><strong>Proposed experiment</strong> · ${esc(result.experiment)}</p>
+    <h3>Open questions</h3><ul>${result.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>
+    ${result.truncated ? '<p>Some details were omitted to fit the budget. Open the topic for the full comparison.</p>' : ''}
+    </article>`;
+}
+
+function showResearch(result) {
+  const root = $('#agent-results');
+  root.innerHTML = researchResults(result) + `<p class="muted">${escapeHTML(result.trust)}</p>
+    <details class="research-export"><summary>View JSON</summary><textarea readonly rows="8" aria-label="Research JSON"></textarea></details>`;
+  const output = $('textarea',root);
+  output.value = JSON.stringify(result);
+  if (navigator.clipboard) {
+    const copy = document.createElement('button');
+    copy.className = 'quiet-button';
+    copy.textContent = 'Copy JSON';
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(output.value); toast('Research JSON copied') }
+      catch { output.parentElement.open = true; output.select(); toast('Copy the selected JSON') }
+    };
+    root.append(copy);
+  }
+}
+
+$('#agent-form').onsubmit = async e => {
+  e.preventDefault();
+  const button = $('#agent-run'), root = $('#agent-results');
+  button.disabled = true;
+  root.textContent = 'Working…';
+  try {
+    const action = $('#agent-action').value;
+    const body = {action,query:$('#agent-query').value};
+    if (action==='context') body.budget = Number($('#agent-budget').value);
+    if (action==='ask') body.configuration = $('#ai-choice').value;
+    if (action==='stale') Object.assign(body,{days:Number($('#agent-days').value),github:$('#agent-github').checked});
+    if (['refresh','guide'].includes(action)) body.target = $('#agent-target').value;
+    const result = await api('/api/agent',{method:'POST',body:JSON.stringify(body)});
+    if (Object.hasOwn(researchLabels,action)) return showResearch(result);
+    if (result.answer!==undefined) {
+      root.innerHTML = '<div class="agent-answer"></div>';
+      $('.agent-answer',root).textContent = result.answer;
+      items = (await api('/api/catalog')).items;
+      updateCounts();
+      renderCards();
+    } else {
+      root.innerHTML = result.results.map(i=>`<article class="agent-result">
+        <button class="quiet-button" data-open="${escapeHTML(i.id)}">${escapeHTML(displayTitle(i))} ↗</button>
+        <small>${escapeHTML(i.path)}${i.line?':'+i.line:''}</small><p>${escapeHTML(i.excerpt||i.reason||i.description)}</p>
+        ${i.activity?`<small>${escapeHTML(i.activity)} · Age: ${i.ageDays??'unknown'} days${i.commitsAhead!==undefined?' · '+i.commitsAhead+' commits ahead':''}</small>`:''}</article>`).join('') || '<p>No matching entries.</p>';
+    }
+  } catch (error) { root.textContent = error.message }
+  finally { button.disabled = false }
+};
 let currentUser=null;
 async function loadSettings(){
  try{const [u,a]=await Promise.all([api('/api/settings/users'),api('/api/settings/ai')]);

@@ -62,9 +62,7 @@ class WebTest(unittest.TestCase):
         content_type=response.headers.get('Content-Type','')
         response.close()
         return status, json.loads(body) if 'application/json' in content_type else body
-    def test_public_topics_with_stale_evidence(self):
-        self.cookie = ''
-        self.assertEqual(self.call('/api/topics')[0], 503)
+    def copy_knowledge(self):
         shutil.copytree(web.ROOT / 'knowledge', self.root / 'knowledge')
         for path in (self.root / 'knowledge/projects').glob('*.json'):
             project = json.loads(path.read_text())
@@ -73,6 +71,11 @@ class WebTest(unittest.TestCase):
             for name in files:
                 (self.root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(web.ROOT / name, self.root / name)
+
+    def test_public_topics_with_stale_evidence(self):
+        self.cookie = ''
+        self.assertEqual(self.call('/api/topics')[0], 503)
+        self.copy_knowledge()
         status, body = self.call('/api/topics')
         self.assertEqual(status, 200)
         guide = next(g for g in body['topics'] if g['id'] == 'parallel-coding-agents')
@@ -82,6 +85,8 @@ class WebTest(unittest.TestCase):
         status, body = self.call('/api/topics')
         self.assertEqual(status, 503)
         self.assertEqual(set(body), {'error'})
+        with self.assertRaises(ValueError):
+            self.server.agent.run({'action':'context','query':'worktrees'})
         self.assertEqual(self.call('/api/catalog')[0], 200)
 
     def test_local_auth_and_roles(self):
