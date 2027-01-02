@@ -1,87 +1,58 @@
-# TencentDB Agent Memory Review
+# TencentDB Agent Memory (TencentCloud/TencentDB-Agent-Memory)
 
-- Source: https://github.com/TencentCloud/TencentDB-Agent-Memory
-- Author: TencentCloud
-- License: MIT text in `LICENSE`; GitHub currently reports `NOASSERTION` because of a custom Tencent header
-- Reviewed: 2026-07-06
-- Commit reviewed: `4339e63650920871eb0e8888083a1779d114e3ae`
-- Verdict: ✅ Deploy candidate
+**Repo:** https://github.com/TencentCloud/TencentDB-Agent-Memory
+**Author:** TencentCloud
+**License:** [MIT](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/LICENSE) — retain Tencent’s copyright and permission notice in copies or substantial portions.
+**Reviewed:** 2027-01-02
+**Revision:** d481cc0e55bdca96a1bdbdbbd49a9520d5be074e
+**Verification:** Static source review only; no upstream installation, execution, tests, migration, provider calls or benchmark reproduction.
+**Stack:** TypeScript, Node.js, Hono, SQLite, FTS5, sqlite-vec.
+
+## Verdict
+
+⚠️ **Interesting — pilot with disposable team data, not a drop-in plugin upgrade.** TencentCloud separates what a team can share from what an agent gets on a turn. That makes the hub useful across clients. But a Wiki page can keep a claim after its only supporting file goes away, and a compatible API can change both prompts and tools. Test corrections and client behavior before relying on it for operational instructions.
+
+## Update Notes
+
+Checked 2027-01-02 UTC against the [2026-07-06 baseline](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/4339e63650920871eb0e8888083a1779d114e3ae/package.json) (0.3.6, ✅ Deploy candidate). The [default branch snapshot](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/README.md) is feat/server_team, committed 2026-12-30. The [latest published release](https://github.com/TencentCloud/TencentDB-Agent-Memory/releases/tag/v2.0.4), published 2026-11-19, points to db13b442f425cbb0f1ff23531cc3ee28f1d08520. Its tree already has four module directories. The [changelog](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/CHANGELOG.md) stops at 2.0.4; this review covers branch source, not release images. The license file is unchanged.
+
+The former root package had a host-patch postinstall and the script existed. [MemoryCore](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/package.json) still declares the best-effort command and lists its target, but the script is absent from this tree. The [OpenClaw adapter](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/openclaw-plugin/package.json) has no such postinstall. Neither the old patch warning nor the old Gateway setup describes the recommended service install. Published package contents were not inspected.
 
 ## What It Is
 
-TencentDB Agent Memory is a TypeScript memory plugin for OpenClaw and Hermes-style agents. It combines two related ideas:
+The [install guide](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/INSTALL.md) presents three services: Memory Core stores and processes conversations, Hub (MemoryPanel) manages teams and assets, and Proxy sits between clients and model providers. [MemoryKnowledge](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryKnowledge/src/server.ts) has its own server entry for Wiki and CodeGraph tools. The [global image guide](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/deploy/global-images/README.md) bundles Panel and Knowledge in the Hub image; its memory model group also handles Wiki ingestion and summaries. OpenClaw and Hermes integrations remain in MemoryCore, but compatible clients can use the HTTP proxy instead.
 
-1. Local long-term memory that stores conversations as progressive layers rather than a flat vector pile.
-2. Short-term context offload that replaces verbose history and tool output with compact symbolic references, especially Mermaid task graphs.
-
-The default path is local-first: SQLite, FTS, `sqlite-vec`, local files, and optional local embedding support. Tencent Cloud VectorDB is an optional backend, not the baseline requirement.
-
-The package is published as `@tencentdb-agent-memory/memory-tencentdb` and includes an OpenClaw plugin manifest, runtime hooks, CLI helpers, a Hermes Gateway server, a Hermes Python client package, and diagnostic/setup scripts.
+Four assets serve different needs: Chat Memory recalls experience, Skills package procedures, LLM-Wiki compiles documents and CodeGraph indexes code. Wiki and graph builds are asynchronous. Compare the [graph’s stored commit](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryKnowledge/src/store/code-graph-service.ts#L450-L470) with the intended revision before trusting an answer about current code.
 
 ## Architecture
 
-The long-term memory model is explicitly layered:
+- **Capture and correction.** The documented flow stores raw dialogue (L0), then extracts facts (L1), scenes (L2) and persona (L3). The [extractor](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/record/l1-extractor.ts#L230-L250) accepts source message IDs but can use an empty list. [SQLite](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/store/sqlite/memory-store.ts) has separate L1 upsert, L1 and L0 delete methods with corresponding index maintenance. Correcting a fact is not evidence of re-extraction of every scene. Check the original turn, derived profile and next fresh session separately.
+- **Retrieval.** The [store factory](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/store/factory.ts) defaults to SQLite with FTS5 and sqlite-vec; Tencent Cloud VectorDB offers remote hybrid retrieval. The README describes keyword/vector fusion, not a universal execution plan. Experimental MongoDB is off by default: its [L1 vector method](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/store/mongodb/memory-store.ts#L398-L410) returns no hits and text search requires a ready search index. Switching storage does not migrate accumulated history.
+- **Sharing versus assignment.** The [documented scopes](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/README.md#one-agent-team-shared-experience-not-shared-privacy) distinguish private, team, restricted and agent use. On the [identified agent path](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/injection/injectors/knowledge-tools-injector.ts#L337-L352), Proxy resolves assigned IDs before fetching team resources; an empty list yields no resources. A separate team-list path exists. Sharing a Wiki for teammates to read is not proof it was equipped. A [Skill listing](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/injection/injectors/skill-injector.ts#L275-L340) is a catalog, not execution; the README says on-demand selection defaults off.
+- **Prompt semantics.** The [registered hooks](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/injection/index.ts) include a [profile snapshot](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/injection/injectors/tdai-profile-memory-injector.ts) at the system suffix: persona plus scene navigation, not full scene text. The separate [L1 hook](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/injection/injectors/tdai-l1-recall-injector.ts) ranks self and imported results and labels origins before the user turn; its export alone does not establish default activation. The [OpenAI adapter](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/injection/adapters/openai.ts) maps tool result IDs and [SSE parsers](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryProxy/src/pipeline/strategies/protocol/stream-parsers.ts) distinguish Chat, Responses and Anthropic events, accumulating Anthropic tool input fragments by index. Compare direct and proxied structured calls, IDs, streamed arguments and final text, not just HTTP success.
 
-- `L0`: raw conversation records.
-- `L1`: extracted memory atoms.
-- `L2`: scene or scenario blocks.
-- `L3`: longer-lived persona/profile summaries.
+## When a correction misses the page
 
-The host-facing entry point is `src/core/tdai-core.ts`, which keeps the core memory engine separate from host adapters. OpenClaw and standalone/Hermes adapters provide the runtime-specific pieces.
+[Wiki storage](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryKnowledge/src/store/wiki-service.ts) separates writing raw material from scheduling ingest. A caller can chain them. For removal, rawRm invokes a [citation cascade](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryKnowledge/src/engines/wiki/ingest-v2/cascade.ts#L69-L128). Suppose clock.md supplies “09:00” and venue.md supplies “Pier 4” to one page. Remove clock.md. With one source left the function rewrites the source list **using the existing body**. The time can remain with no support from the venue file. Remove the last listed source and the ordinary page is deleted instead.
 
-Storage is abstracted under `src/core/store/`. The local SQLite implementation uses ordinary relational tables, FTS5, and `sqlite-vec`. The Tencent Cloud VectorDB path adds dense/sparse hybrid search, BM25-style sparse encoding, and reciprocal-rank-fusion reranking.
-
-The context offload layer under `src/offload/` writes raw material to JSONL and reference files, builds compact Mermaid summaries, injects active MMD context back into prompts, and avoids splitting tool-call/tool-result pairs. That matters: context compression systems often break agent conversations by clipping structured tool pairs in the middle.
-
-The Gateway in `src/gateway/` exposes HTTP endpoints such as `/recall`, `/capture`, memory search, conversation search, session end, and seed. It supports optional Bearer auth through `server.apiKey` / `TDAI_GATEWAY_API_KEY`, constant-time token comparison, and configurable CORS.
-
-## Strong Parts
-
-- The memory stack is not just vector recall. The L0/L1/L2/L3 model gives the agent raw evidence, compact facts, scenario context, and durable profile-level state.
-- The short-term context offload design is practical. Storing heavy logs externally and feeding the model a compact symbolic canvas is a good answer to long-running agent sessions.
-- The implementation is host-aware without being fully host-coupled. The core, adapters, plugin entry, Gateway, and Hermes client are separate enough to reason about.
-- Retrieval is layered: keyword/FTS, vector search, sparse BM25-style vectors, and fusion are all represented.
-- Local-first defaults are real. SQLite and local vector search are the normal path; remote VectorDB and remote embeddings are optional.
-- The repo has useful hardening details: sanitized path components, JSONL parsing defenses, retention minimums, gateway auth/CORS controls, diagnostic redaction, and no-tools LLM runners for extraction calls.
-- The README and changelog are unusually candid about performance changes, compatibility fixes, and operational setup.
-
-## Caveats
-
-- The benchmark claims are impressive but author-provided. The README reports OpenClaw improvements such as WideSearch success from 33% to 50% with 61.38% fewer tokens, SWE-bench from 58.4% to 64.2% with 33.09% fewer tokens, AA-LCR from 44.0% to 47.5%, and PersonaMem from 48% to 76%. I did not reproduce the benchmark harness locally.
-- CI is light for the size of the repo. The visible PR workflow installs dependencies, packs the npm package, validates the plugin manifest, and checks package size. It does not run the package test suite.
-- Only four `.test.ts` files are present in the current tree: sanitizer behavior, auth-profile key lookup, no-thinking fetch body rewriting, and time utilities.
-- `package.json` has a `postinstall` script: `bash scripts/openclaw-after-tool-call-messages.patch.sh 2>/dev/null || true`. It is convenient, but it means installing the package may silently patch the host if conditions match. Operators should understand that side effect before installing.
-- Gateway auth is optional and defaults off for backward compatibility. The code warns loudly when auth is disabled or a non-loopback bind is used, but an exposed gateway without `TDAI_GATEWAY_API_KEY` is still an unsafe deployment.
-- The package targets a narrow environment: Node >=22.16.0, OpenClaw >=2026.3.7, optional `node-llama-cpp`, and Hermes/OpenClaw assumptions.
-- The repo has a large open-issue count for a young project, which suggests active interest but also a meaningful support backlog.
+Treat rewritten pages as a review queue. Compare surviving prose to remaining files, correct or regenerate it, then inspect search results and a fresh agent answer. The file operation alone proves neither immediate stale retrieval nor complete erasure.
 
 ## Security Notes
 
-The most important secure deployment rule is: keep the Gateway loopback-only or require a strong Bearer token. The implementation has a good constant-time compare path and CORS defaults that emit no CORS headers unless configured, but the default open-auth mode is for compatibility, not internet exposure.
-
-The local storage path is a privacy boundary. L0 raw conversation records, extracted memories, JSONL offload files, references, and profiles may contain sensitive user context. Treat the data directory like a private agent memory vault.
-
-The optional Tencent Cloud VectorDB backend and remote embedding providers can move memory material off-device. That is fine when intentional, but the local SQLite path is the cleaner default for sensitive deployments.
-
-The install-time patch script should be reviewed before broad rollout. It is not necessarily malicious; it is just a high-trust installation behavior.
+Use the documented team, agent and User Key setup. The installer configures upstream inference separately from the memory model. Extraction can send dialogue to a configured provider; [embeddings](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/store/embedding.ts) also have local and API paths. Local SQLite only describes one storage choice. Inventory raw records, profile files, offload references, knowledge indexes, backups and configured external services before deciding retention.
 
 ## Reusable Patterns
 
-- Progressive memory layers: raw history, extracted atoms, scene summaries, and durable profiles should be separate artifacts, not one mixed vector store.
-- Symbolic context offload: move bulky traces to references, then inject a compact graph with stable node IDs for drill-down.
-- Tool-pair preservation: context compression must treat tool calls and tool results as structural pairs.
-- White-box memory storage: keep Markdown/JSONL/SQLite artifacts inspectable by humans and agents.
-- Hybrid recall: combine FTS/BM25, embeddings, and rank fusion instead of relying on a single retrieval mode.
-- Gateway hardening as configuration: loopback defaults, optional shared-secret auth, CORS allowlists, warnings for unsafe exposure.
+Keep evidence separate from its prompt representation. [Offload storage](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/offload/storage.ts) tracks session JSONL and references; the [server compressor](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/offload_server/compact/compressor.ts#L373-L425) can drop older tool calls and results as groups. Test recovery of an original pair from retained evidence, not just readability of the compressed context. These are distinct code paths, not a guarantee every Proxy request creates a local archive.
 
-## Verification
+## Caveats
 
-Static review covered the README, changelog, package metadata, plugin manifest, OpenClaw entry point, core memory facade, storage backends, embedding code, offload pipeline, gateway server/config, tests, scripts, and CI workflow.
+- **Migration.** Core declares Node ≥22.16 and package version 1.0.2-beta.1. Don’t match that number mechanically to release tags. The [v2 → v3 guide](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/scripts/migrate-v2-to-v3/README.md) means old v0.x/v1.x installations moving to 2.0.0+ with format v3 (FAQ mentions v1.x only). Verify the source layout first. Before starting the new Gateway, back up the whole directory and dry-run on a copy. The [Python utility](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/scripts/migrate-v2-to-v3/v2-to-v3-migrate.py) normally backs up vectors.db and copies scene/persona material into scoped paths. Database-only mode omits those files. The guide suggests restoring the backup; rehearse restoring the full matching directory and old runtime, not just the database.
+- **Evidence.** The [README comparison](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/README.md#benchmark) reports PersonaMem 48% versus 76% (+28 percentage points). That table gives no sample count, model controls, repeat variance or correction test. It cannot predict team accuracy or token savings. The [PR workflow](https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/.github/workflows/pr-ci.yml) targets main and checks Core installation, packaging and manifest, not a demonstrated end-to-end test of this default branch.
+- **Scope.** Compared pinned trees and selected manifests, release notes, installation, migration, storage, Wiki, Proxy and workflow text. No full history reconstruction, runtime compatibility or recovery validation.
 
-I did not run the package tests because dependencies are not installed in the clean clone and there is no lockfile to reproduce an install without adding local dependency state. The visible CI workflow also does not run tests.
+## Comparison
 
-## Bottom Line
+For one operator maintaining a small runbook, Git-tracked Markdown gives a directly reviewable correction without extraction or a proxy. For a managed AWS graph, compare [NeptuneMemory](neptune-memory.md), where episode placement also matters. Choose TencentDB when sharing curated assets across different agents justifies operating the extra services.
 
-This is one of the more practically interesting agent-memory repos in the OpenClaw/Hermes space. It is not just a vector database wrapper; it is a full attempt at long-running agent memory plus context-budget management.
-
-I would pilot it for local OpenClaw/Hermes memory work, with three conditions: review the install-time patch script, enable Gateway auth before any non-local exposure, and treat benchmark claims as promising until reproduced in the target environment.
+**Attribution:** TencentCloud/TencentDB-Agent-Memory · MIT.

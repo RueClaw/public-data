@@ -3,24 +3,24 @@
   "slug": "tencentdb-agent-memory",
   "source": {
     "review": "reviews/tencentdb-agent-memory.md",
-    "review_sha256": "ce28ea7395e6c9d5d5cfd75c5d0049f8218d9dcde9599f7a728091a9969282a8",
+    "review_sha256": "c39bc0d8e7e9d13c12d5131583c84bc04b0c4102a171bd462fe933ce412131c1",
     "extractor": 1,
     "repository": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
     "owner": "TencentCloud",
     "author": "TencentCloud",
-    "license": "MIT text in `LICENSE`; GitHub currently reports `NOASSERTION` because of a custom Tencent header",
-    "reviewed": "2026-07-06",
-    "revision": "4339e63650920871eb0e8888083a1779d114e3ae",
-    "verification_note": null
+    "license": "MIT — retain Tencent’s copyright and permission notice in copies or substantial portions.",
+    "reviewed": "2027-01-02",
+    "revision": "d481cc0e55bdca96a1bdbdbbd49a9520d5be074e",
+    "verification_note": "Static source review only; no upstream installation, execution, tests, migration, provider calls or benchmark reproduction."
   },
   "topic": "agent-memory",
   "constraints": {
-    "platforms": "OpenClaw and Hermes environments",
-    "interfaces": "Plugin, CLI helpers and HTTP gateway",
+    "platforms": "Proxy-compatible clients, OpenClaw and Hermes",
+    "interfaces": "HTTP model proxy, Hub and Core",
     "hardware": null,
-    "dependencies": "Node.js 22.16.0 or later, SQLite FTS5 and sqlite-vec on the local path",
-    "hosting": "Local storage by default with an optional cloud vector backend",
-    "network": "Remote embeddings and a cloud backend can move context off device.",
+    "dependencies": "Core: Node.js ≥22.16, SQLite FTS5 and sqlite-vec on the local path",
+    "hosting": "Self-hosted Core, Hub and Proxy with Knowledge bundled in the Hub image",
+    "network": "Configured inference, extraction and embedding providers can process context off device.",
     "cost": null,
     "sections": [
       "What It Is",
@@ -33,42 +33,42 @@
     {
       "id": "retain-layers",
       "problem": "An agent needs both a compact profile and the original conversation.",
-      "behavior": "Separate layers hold raw records, extracted facts, scenarios and profile summaries.",
-      "conditions": "Use the local store with the corresponding agent adapter.",
-      "limitation": "The raw records persist alongside the summaries and need their own retention policy.",
+      "behavior": "Raw turns feed extracted facts, scenes and persona summaries.",
+      "conditions": "Check the message IDs on the extracted fact.",
+      "limitation": "The extractor can accept an empty source list.",
       "verification": "source-inspection",
       "sections": [
         "Architecture",
         "Security Notes"
       ],
-      "permalink": null
+      "permalink": "https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/record/l1-extractor.ts#L230-L250"
     },
     {
       "id": "offload-pairs",
       "problem": "Long tool outputs consume the working context.",
-      "behavior": "The offload layer writes raw material to files, keeps tool requests paired with results and injects compact graph summaries.",
-      "conditions": "Keep the referenced JSONL and supporting files accessible to the session.",
-      "limitation": "A summary cannot replace the original evidence if its reference files are lost.",
+      "behavior": "Offload storage tracks session files and references. The server compressor can discard older tool pairs together.",
+      "conditions": "Identify which path the client actually uses and retain original evidence.",
+      "limitation": "A compressed prompt alone need not contain the pair.",
       "verification": "source-inspection",
       "sections": [
         "Architecture",
         "Reusable Patterns",
         "Security Notes"
       ],
-      "permalink": null
+      "permalink": "https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/offload_server/compact/compressor.ts#L373-L425"
     },
     {
       "id": "retention-scope",
       "problem": "A user needs to understand where a turn might persist.",
-      "behavior": "Local files can hold raw turns, offloaded text, references and profiles.",
-      "conditions": "Include any configured remote backends in the inventory.",
-      "limitation": "The review does not establish that removing a profile also removes the raw turn.",
+      "behavior": "SQLite separates raw-turn deletion from fact deletion.",
+      "conditions": "Inspect each layer and any provider copies.",
+      "limitation": "A record deletion does not demonstrate a profile refresh.",
       "verification": "source-inspection",
       "sections": [
         "Security Notes",
         "Architecture"
       ],
-      "permalink": null
+      "permalink": "https://github.com/TencentCloud/TencentDB-Agent-Memory/blob/d481cc0e55bdca96a1bdbdbbd49a9520d5be074e/MemoryCore/src/core/store/sqlite/memory-store.ts"
     }
   ],
   "relationships": [
