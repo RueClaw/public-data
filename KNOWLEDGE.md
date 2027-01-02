@@ -41,7 +41,12 @@ Markdown and the README index remain portable. The search index is a disposable 
 
 ### 2. Extract knowledge alongside reviews
 
-Extend the [review workflow](skills/review/SKILL.md) with a proposed record under `knowledge/projects/<slug>.json`. Use the existing review slug and preserve attribution. Start with deterministic extraction of declared metadata. An agent can then propose small claims for review.
+[Explore the pilot](knowledge/README.md) or run `uv run --no-project scripts/library.py knowledge dictation`. Each project uses its review slug. Metadata comes from the published Markdown. People or agents curate the findings and check them against the cited evidence.
+
+- [x] Extract versioned project metadata and preserve editorial content on repeat runs.
+- [x] Curate two projects per topic and a cross-project lesson for each of the three pilots.
+- [x] Validate the taxonomy, claims, relationships and lesson dependencies offline. Flag changes to reviews and referenced claims.
+- [x] Integrate maintenance into the [review workflow](skills/review/SKILL.md) and serve validated records through the local CLI.
 
 | Record | Required detail |
 |---|---|
@@ -56,7 +61,7 @@ Use stable identifiers from a small `knowledge/taxonomy.json` with aliases. Keep
 
 Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/` for original synthesis across projects, including rejected approaches. Link to existing prompts, tools and agents. Check licensing and attribution before reusing any material. Avoid copying source implementations into knowledge records.
 
-**Next deliverable.** Hand-author a small reference set for the pilots and a standard-library validator. Reject duplicate identifiers, missing evidence, invalid relationships and undocumented verification states. Run extraction twice and require an empty second diff. Flag dependent claims when a source changes. Review a sample for factual errors before bulk extraction.
+**Before expanding coverage**, compare proposed extractions against these reference records. Sample unsupported legacy headers, ambiguous project identities and conflicting claims. Keep bulk extraction on hold until the proposed findings have passed factual review.
 
 ### 3. Publish living topic guides
 

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "slug": "neptune-memory",
+  "source": {
+    "review": "reviews/neptune-memory.md",
+    "review_sha256": "2caa2c839a16fccd92a061e882a82e9f79d6af2281c27dfb2d6777d834107672",
+    "extractor": 1,
+    "repository": "https://github.com/aws/neptune-memory",
+    "owner": "aws",
+    "author": null,
+    "license": "Apache-2.0; retain license/NOTICE and applicable third-party notices when redistributing. AWS services and model access are separate commercial dependencies.",
+    "reviewed": "2026-12-17",
+    "revision": "90eb6b39bb328af80beae78d3ffc66675fe1e18a",
+    "verification_note": "Static source review only. Anonymous public GitHub metadata and exact-commit CI status checked. No installation, source execution, tests, cloud/model calls, account creation or live security probes."
+  },
+  "topic": "agent-memory",
+  "constraints": {
+    "platforms": null,
+    "interfaces": "MCP tools and local hooks",
+    "hardware": null,
+    "dependencies": "Neptune Analytics, local episode files and optional S3 storage",
+    "hosting": "Local episode capture alongside an AWS graph",
+    "network": "Graph access requires AWS services even when embeddings run locally.",
+    "cost": "Budget for graph capacity, storage and model use separately. The review did not verify current prices.",
+    "sections": [
+      "What It Is",
+      "Stack",
+      "Budgets, Dependencies and Ongoing Costs"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "episode-placement",
+      "problem": "Teams need to know where a captured interaction can be retrieved.",
+      "behavior": "EpisodeCreate defaults to a locally indexed JSONL record. Graph storage requires a different mode.",
+      "conditions": "Check the episode storage mode on each host.",
+      "limitation": "A successful local capture need not be visible from a second machine.",
+      "verification": "source-inspection",
+      "sections": [
+        "What It Is"
+      ],
+      "permalink": "https://github.com/aws/neptune-memory/blob/90eb6b39bb328af80beae78d3ffc66675fe1e18a/neptune_memory/server.py#L4241-L4340"
+    },
+    {
+      "id": "recover-stores",
+      "problem": "A team needs search to work after a restore.",
+      "behavior": "The deployment guide describes retaining a content bucket while restoring the graph under a new ID.",
+      "conditions": "Cold-tier vector naming follows the graph ID.",
+      "limitation": "Restored content can lose its old vector lookup. A graph snapshot also omits local-only episodes.",
+      "verification": "author-claim",
+      "sections": [
+        "Persistence and Recovery"
+      ],
+      "permalink": "https://github.com/aws/neptune-memory/blob/90eb6b39bb328af80beae78d3ffc66675fe1e18a/docs/getting-a-graph.md"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "contrasts-with",
+      "target": "tencentdb-agent-memory",
+      "reason": "A managed graph and host-local episodes have different recovery needs from local SQLite and offload files."
+    }
+  ]
+}

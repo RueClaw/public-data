@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "slug": "handy",
+  "source": {
+    "review": "reviews/handy.md",
+    "review_sha256": "85f646852a03f55d4cb47e6ad7e4e50d3f7e23b0c03d719d43e1ec8a4fe8692a",
+    "extractor": 1,
+    "repository": "https://github.com/cjpais/Handy",
+    "owner": "cjpais",
+    "author": null,
+    "license": "MIT - permissive license, fine to fork, adapt, and extract from with attribution",
+    "reviewed": "2026-06-20",
+    "revision": "bc6a41e418dda66a1f8d0b123e6a83880a66b6a1",
+    "verification_note": null
+  },
+  "topic": "local-speech-recognition",
+  "constraints": {
+    "platforms": "Linux, macOS and Windows",
+    "interfaces": "Desktop shortcut, tray and CLI controls",
+    "hardware": "Microphone for live input",
+    "dependencies": "Tauri and a local recognition model. Linux insertion can require platform helpers.",
+    "hosting": "Desktop application",
+    "network": "Models can be preinstalled. Optional post-processing can send text to a remote provider.",
+    "cost": null,
+    "sections": [
+      "What It Is",
+      "Stack",
+      "Honest Platform Notes",
+      "Post-Processing Without Making Cloud Mandatory",
+      "Self-Hosting Notes"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "shortcut-dictation",
+      "problem": "A person wants to enter speech into the current application.",
+      "behavior": "A keyboard shortcut captures speech, runs local recognition and pastes the result into a focused field.",
+      "conditions": "Configure a local model and working input helpers for the desktop session.",
+      "limitation": "Overlay focus and Wayland input behavior can interrupt insertion even after successful recognition.",
+      "verification": "source-inspection",
+      "sections": [
+        "What It Is",
+        "Honest Platform Notes"
+      ],
+      "permalink": null
+    },
+    {
+      "id": "serialize-recording",
+      "problem": "Overlapping shortcut, completion and cancellation events can race.",
+      "behavior": "A single worker coordinates idle, recording and processing states.",
+      "conditions": "Shortcut and signal events must go through the transcription coordinator.",
+      "limitation": "Coordination alone cannot guarantee that the intended desktop field still has focus.",
+      "verification": "source-inspection",
+      "sections": [
+        "Architecture",
+        "Honest Platform Notes"
+      ],
+      "permalink": null
+    }
+  ],
+  "relationships": [
+    {
+      "type": "contrasts-with",
+      "target": "tinyasr",
+      "reason": "The application handles desktop insertion while a library caller owns transcript revisions."
+    }
+  ]
+}

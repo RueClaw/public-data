@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "slug": "openfactory",
+  "source": {
+    "review": "reviews/openfactory.md",
+    "review_sha256": "78480700c0cbca8c8c303089ba7c4dacf27aee553671e8ca5970fec626a5cdf9",
+    "extractor": 1,
+    "repository": "https://github.com/AgentlyLabs/OpenFactory",
+    "owner": "AgentlyLabs",
+    "author": null,
+    "license": "MIT, © 2026 Agently. Retain the copyright and permission notice in copies or substantial portions.",
+    "reviewed": "2026-12-27",
+    "revision": "adf5f0fdd0b43e636364569642f7188e2004d5cb",
+    "verification_note": "Static trace of selected CLI, runner, terminal, account, setup, software factory and CI paths. Checked public text against Git blob IDs. No installation, upstream tests, provider sessions, live merges or media playback."
+  },
+  "topic": "parallel-coding-agents",
+  "constraints": {
+    "platforms": null,
+    "interfaces": "Terminal and task runner",
+    "hardware": null,
+    "dependencies": "Node.js 18+, Git and external agent CLIs",
+    "hosting": "Local worktrees and task history",
+    "network": "A handoff can share earlier output with another provider.",
+    "cost": "Account limits and billing depend on the provider.",
+    "sections": [
+      "What it is",
+      "Architecture and key features",
+      "Operating boundaries"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "task-handoff",
+      "problem": "A new coding session needs the previous worker’s files.",
+      "behavior": "The runner creates a linked worktree from HEAD and shares it across steps in the task.",
+      "conditions": "Commit any prerequisite changes before starting a new task.",
+      "limitation": "Uncommitted changes stay in the starting checkout. Individual steps do not automatically get separate branches.",
+      "verification": "source-inspection",
+      "sections": [
+        "Architecture and key features"
+      ],
+      "permalink": "https://github.com/AgentlyLabs/OpenFactory/blob/adf5f0fdd0b43e636364569642f7188e2004d5cb/src/run.mjs#L239-L252"
+    },
+    {
+      "id": "review-routing",
+      "problem": "A reviewer may modify the candidate while reporting success.",
+      "behavior": "A changed or unavailable Git comparison invalidates the review and pauses the runner.",
+      "conditions": "Use the workflow review step and inspect the retained worktree before retrying.",
+      "limitation": "A clean route to the lead still does not query CI. The runner leaves reviewer edits in place.",
+      "verification": "source-inspection",
+      "sections": [
+        "Follow one failed export",
+        "Who actually merges?"
+      ],
+      "permalink": "https://github.com/AgentlyLabs/OpenFactory/blob/adf5f0fdd0b43e636364569642f7188e2004d5cb/src/run.mjs#L135-L151"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "contrasts-with",
+      "target": "worktrunk",
+      "reason": "Task routing can stop at a lead step. Worktrunk also offers local branch integration."
+    }
+  ]
+}

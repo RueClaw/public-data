@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "slug": "worktrunk",
+  "source": {
+    "review": "reviews/worktrunk.md",
+    "review_sha256": "0e1536d9dd27dd902da6b442898c16dc084b869df1a25051ddf212c84a4bef28",
+    "extractor": 1,
+    "repository": "https://github.com/max-sixty/worktrunk",
+    "owner": "max-sixty",
+    "author": "Maximilian Roos (max-sixty) and contributors",
+    "license": "MIT OR Apache-2.0; choose either, retaining the applicable notices and conditions. The combined LICENSE is authoritative despite GitHub's generic “Other” classification.",
+    "reviewed": "2026-10-31",
+    "revision": "2c04fb3704275aab69237db0bc322e33b3775b6a",
+    "verification_note": "Static source review only. No builds, application tests, installations, shell edits, agent launches, provider calls or real-repository mutations."
+  },
+  "topic": "parallel-coding-agents",
+  "constraints": {
+    "platforms": "Linux, macOS and Windows appear in CI.",
+    "interfaces": "Command line and optional shell integration",
+    "hardware": null,
+    "dependencies": "Git 2.43 or later",
+    "hosting": "Local developer machine",
+    "network": "Optional forge lookups and external generation commands can contact services.",
+    "cost": "Optional model costs depend on the configured provider.",
+    "sections": [
+      "Stack",
+      "Maturity, Tests and Platform Constraints",
+      "Privacy, Providers and Credentials",
+      "Local Adoption Notes"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "separate-branches",
+      "problem": "Parallel tasks overwrite files in a shared checkout.",
+      "behavior": "Each branch can have its own directory and index.",
+      "conditions": "Use linked worktrees for distinct branches in a trusted Git repository.",
+      "limitation": "The worktrees still share refs, objects and the permissions of the invoking user.",
+      "verification": "source-inspection",
+      "sections": [
+        "What It Is",
+        "Branch-first worktree lifecycle",
+        "Parallel working copies are not isolation"
+      ],
+      "permalink": "https://github.com/max-sixty/worktrunk/blob/2c04fb3704275aab69237db0bc322e33b3775b6a/src/commands/worktree/switch.rs"
+    },
+    {
+      "id": "local-integration",
+      "problem": "Finished branches need a path back into a local target.",
+      "behavior": "The default merge stages changes, squashes, rebases and advances the local target.",
+      "conditions": "Inspect the working tree and choose staging and history options before integration.",
+      "limitation": "Ordinary untracked files can enter the commit. Success establishes neither remote publication nor passing CI.",
+      "verification": "source-inspection",
+      "sections": [
+        "Merge is an opinionated local pipeline"
+      ],
+      "permalink": "https://github.com/max-sixty/worktrunk/blob/2c04fb3704275aab69237db0bc322e33b3775b6a/src/commands/merge.rs"
+    }
+  ],
+  "relationships": [
+    {
+      "type": "contrasts-with",
+      "target": "openfactory",
+      "reason": "Choose branch management for independent edits and a task runner for handoffs between sessions."
+    },
+    {
+      "type": "pattern",
+      "target": "patterns/git-derived-agent-worker-scope-gate.md",
+      "reason": "Independently compare the actual changes with each worker’s assignment before integrating."
+    }
+  ]
+}

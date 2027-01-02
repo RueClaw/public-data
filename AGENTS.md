@@ -42,6 +42,8 @@ You can answer questions and perform maintenance directly with your own agent
 runtime. An optional configured adapter exposes those operations through the same
 CLI and web API; see `web/AGENT.md`. No adapter is needed for a direct coding agent.
 
+For curated project comparisons, run `uv run --no-project scripts/library.py knowledge` with an optional topic or alias such as `dictation`. Follow [knowledge maintenance](knowledge/README.md#maintain-the-collection) when changing a review with a linked project record. Validate the record and its dependent lessons before publication.
+
 ## Maintenance
 
 For review refreshes read `skills/review/SKILL.md` and its publication policy.
@@ -152,6 +154,8 @@ full verification. Record a pass without rewriting a good guide.
 uv run --no-project scripts/test_review_web.py
 uv run --no-project scripts/test_library_agent.py
 uv run --no-project scripts/test_guide_audit.py
+uv run --no-project scripts/knowledge.py validate
+uv run --no-project scripts/test_knowledge.py
 node --check web/app.js
 ```
 

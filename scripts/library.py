@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JSON CLI for direct agents; same operations as the web assistant."""
+"""JSON CLI for direct agents and offline knowledge retrieval."""
 import argparse
 from contextlib import closing
 import importlib.util
@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 from library_agent import ACTIONS, AgentService
+from knowledge import knowledge
 
 spec = importlib.util.spec_from_file_location('review_web', Path(__file__).with_name('review-web.py'))
 web = importlib.util.module_from_spec(spec)
@@ -14,7 +15,7 @@ spec.loader.exec_module(web)
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=ACTIONS)
+    parser.add_argument('action', choices=(*ACTIONS, 'knowledge'))
     parser.add_argument('query', nargs='?', default='')
     parser.add_argument('--inbox', action='store_true', help='Search only unreviewed inbox entries')
     parser.add_argument('--target', help='Existing review path, e.g. reviews/worktrunk.md')
@@ -25,6 +26,9 @@ def main():
     if args.inbox and args.action != 'search':
         parser.error('--inbox applies only to search')
     try:
+        if args.action == 'knowledge':
+            print(json.dumps(knowledge(web.ROOT, args.query), ensure_ascii=False, indent=2))
+            return 0
         config = json.loads(args.config.read_text()) if args.config else {}
         if args.github:
             config['github'] = True

@@ -90,6 +90,12 @@ Add/update one matching README reviews-table row linking Markdown and HTML as sh
 
 Only when genuinely valuable and license-compatible, extract attributed material into prompts/, patterns/, agents/, or tools/. Preserve required notices. Do not extract merely to fill directories. Never use public inbox as a Discord transcript or private job-state store.
 
+### Maintain linked knowledge
+
+For a Markdown refresh with an existing `knowledge/projects/<slug>.json`, follow the [knowledge maintenance steps](../../knowledge/README.md#maintain-the-collection). Preview `uv run --no-project scripts/knowledge.py extract <slug>` after completing the review. Recheck claims and dependent lessons against the new evidence before updating fingerprints. Run `uv run --no-project scripts/knowledge.py validate` and include the affected records and index with the review. Keep measured results, author claims and editorial inferences distinct.
+
+For new extractions, use the same workflow when a project adds a useful comparison to a supported topic. Drafts require editorial review. Never publish empty records or weaken validation to admit incomplete evidence. A guide-only presentation change leaves Markdown evidence unchanged.
+
 ### Optional private notes
 
 Only in a private session with explicit authorization and a configured private vault, use [internal-review-template.md](references/internal-review-template.md) for <private-vault>/Research/repo-reviews/<slug>.md and update a configured private index/log. Never load private project context in Discord/shared conversations. Missing private storage does not block the public outputs, and private notes must never be written inside public-data.

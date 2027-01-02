@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "slug": "tencentdb-agent-memory",
+  "source": {
+    "review": "reviews/tencentdb-agent-memory.md",
+    "review_sha256": "ce28ea7395e6c9d5d5cfd75c5d0049f8218d9dcde9599f7a728091a9969282a8",
+    "extractor": 1,
+    "repository": "https://github.com/TencentCloud/TencentDB-Agent-Memory",
+    "owner": "TencentCloud",
+    "author": "TencentCloud",
+    "license": "MIT text in `LICENSE`; GitHub currently reports `NOASSERTION` because of a custom Tencent header",
+    "reviewed": "2026-07-06",
+    "revision": "4339e63650920871eb0e8888083a1779d114e3ae",
+    "verification_note": null
+  },
+  "topic": "agent-memory",
+  "constraints": {
+    "platforms": "OpenClaw and Hermes environments",
+    "interfaces": "Plugin, CLI helpers and HTTP gateway",
+    "hardware": null,
+    "dependencies": "Node.js 22.16.0 or later, SQLite FTS5 and sqlite-vec on the local path",
+    "hosting": "Local storage by default with an optional cloud vector backend",
+    "network": "Remote embeddings and a cloud backend can move context off device.",
+    "cost": null,
+    "sections": [
+      "What It Is",
+      "Architecture",
+      "Caveats",
+      "Security Notes"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "retain-layers",
+      "problem": "An agent needs both a compact profile and the original conversation.",
+      "behavior": "Separate layers hold raw records, extracted facts, scenarios and profile summaries.",
+      "conditions": "Use the local store with the corresponding agent adapter.",
+      "limitation": "The raw records persist alongside the summaries and need their own retention policy.",
+      "verification": "source-inspection",
+      "sections": [
+        "Architecture",
+        "Security Notes"
+      ],
+      "permalink": null
+    },
+    {
+      "id": "offload-pairs",
+      "problem": "Long tool outputs consume the working context.",
+      "behavior": "The offload layer writes raw material to files, keeps tool requests paired with results and injects compact graph summaries.",
+      "conditions": "Keep the referenced JSONL and supporting files accessible to the session.",
+      "limitation": "A summary cannot replace the original evidence if its reference files are lost.",
+      "verification": "source-inspection",
+      "sections": [
+        "Architecture",
+        "Reusable Patterns",
+        "Security Notes"
+      ],
+      "permalink": null
+    }
+  ],
+  "relationships": [
+    {
+      "type": "contrasts-with",
+      "target": "neptune-memory",
+      "reason": "Trace from the compact context back to the file or episode that contains the original evidence."
+    }
+  ]
+}
