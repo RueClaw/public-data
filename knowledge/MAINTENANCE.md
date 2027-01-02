@@ -1,6 +1,6 @@
 # Maintain the library
 
-Use [the queue](../scripts/maintenance.py) to decide what needs attention. It reads the checkout, records findings privately and leaves public files alone. No timer is installed. Run these commands from the checkout whenever you want to process due work.
+Use [the queue](../scripts/maintenance.py) to decide what needs attention. It reads the checkout, records findings privately and leaves public files alone. Scheduling is configured separately. Follow [the review handoff](REVIEW-FLOW.md) to pass findings to a review worker and collect private drafts from new or changed reviews. Run the commands below from the checkout to process due work.
 
 ## Start with local checks
 

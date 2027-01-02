@@ -49,6 +49,8 @@ A null field means the review did not supply a usable value. The GitHub owner re
 
 ## Maintain the collection
 
+The [review handoff](REVIEW-FLOW.md) collects private proposals for newly reviewed projects. Use `uv run --no-project scripts/review_flow.py drafts --state drafted` to find proposals awaiting editorial review. Check their sources before using the steps below.
+
 Run `uv run --no-project scripts/knowledge.py inventory` for a read-only list of recognized review headers with records, potential additions, and skipped files with reasons. Candidate status means the parser found the basic fields. It says nothing about quality, freshness or whether extraction is warranted. Multiple distinct hashes on a revision line require manual review.
 
 1. Finish the [public review](../skills/review/SKILL.md) first. Preview its header with `uv run --no-project scripts/knowledge.py extract worktrunk`, substituting the review slug. Version 1 supports GitHub repository reviews with a declared date, license and full commit SHA. It does not infer a revision from arbitrary body links or contact upstream.

@@ -192,6 +192,10 @@ def check_project(root, project, slug, vocab):
     for name in CONSTRAINTS:
         require(constraints[name] is None or words(constraints[name]), f'{slug}: invalid {name}')
     check_sections(constraints['sections'], headings, slug + ' constraints')
+    check_capabilities(slug, claims, vocab, meta, text, headings)
+
+
+def check_capabilities(slug, claims, vocab, meta, text, headings):
     ids = set()
     for claim in claims:
         fields = ['id', 'problem', 'behavior', 'conditions', 'limitation', 'verification', 'sections', 'permalink']

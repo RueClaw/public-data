@@ -52,6 +52,11 @@ Follow the [maintenance runbook](knowledge/MAINTENANCE.md) for private queue
 checks. Start with `uv run --no-project scripts/maintenance.py run daily`.
 Separate automated findings from human assessments. Keep observations private.
 
+For scheduled selection and private extraction, use the [review handoff](knowledge/REVIEW-FLOW.md).
+Read the current shortlist before choosing a review. Follow the normal audit
+when the list is unavailable or unsuitable. Private proposals require editorial
+review before any public use.
+
 Follow [the experiment runbook](knowledge/EXPERIMENTS.md) for offline lesson
 checks and private project trials. Keep project decisions and notes outside
 the checkout. Reassess affected recipe pins after a lesson changes. A synthetic
@@ -168,6 +173,7 @@ uv run --no-project scripts/test_guide_audit.py
 uv run --no-project scripts/knowledge.py validate
 uv run --no-project scripts/test_knowledge.py
 uv run --no-project scripts/test_maintenance.py
+uv run --no-project scripts/test_review_flow.py
 uv run --no-project scripts/test_experiments.py
 node --check web/app.js
 ```

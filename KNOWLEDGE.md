@@ -90,6 +90,7 @@ Reuse [patterns](patterns/) for concrete techniques. Reserve `knowledge/lessons/
 ### 5. Maintain and enrich continuously
 
 - [x] Keep a [private, resumable queue](knowledge/MAINTENANCE.md) with separate source checks and guide assessments, input fingerprints, workflow versions, bounded retries and next actions.
+- [x] Pass a [dated shortlist](knowledge/REVIEW-FLOW.md) to the review worker and collect private, cited proposals from newly reviewed projects.
 - [x] Re-extract changed review headers and locate cited claims, dependent lessons and comparison rows for editorial review. Check local links, missing counterparts, schemas and orphan records daily.
 - [x] Suggest potential additions, duplicate lessons and cross-project comparisons weekly. Opt in to bounded public GitHub checks separately.
 - [x] Check search misses, evidence gaps, neglected topics and a sample of pending guides and previous passes monthly.

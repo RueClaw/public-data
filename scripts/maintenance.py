@@ -83,6 +83,11 @@ class Job:
     priority: int = 5
     source: str = ''
     revision: str = ''
+    review_hash: str = ''
+    issues: tuple = ()
+
+    def version(self, workflow):
+        return digest([self.source, self.revision, workflow, self.evidence])
 
 
 def files_hash(root, paths):
@@ -125,7 +130,7 @@ def plan(root, directory, lane, model=None):
         jobs.append(Job('@links', files_hash(root, docs), partial(checks.links, root, docs), 1))
         # A project can outlive its review, HTML and index row.
         for slug in sorted(recorded.keys() - content.keys()):
-            items.append(dict(slug=slug, content=None, issues=['missing-markdown', 'missing-guide', 'missing-index-row']))
+            items.append(dict(slug=slug, source='', content=None, issues=['missing-markdown', 'missing-guide', 'missing-index-row']))
     if lane in ('daily', 'upstream'):
         unknown = 0
         for item in items:
@@ -144,7 +149,7 @@ def plan(root, directory, lane, model=None):
                 if slug in recorded:
                     evidence.extend([knowledge.fingerprint(recorded[slug].read_bytes()), checks.dependencies(root, slug)])
                 jobs.append(Job(slug, digest(evidence), partial(checks.review, root, item, meta),
-                                2 if slug in recorded else 5, repository, revision))
+                                2 if slug in recorded else 5, repository, revision, item['source'], tuple(item['issues'])))
         if lane == 'upstream':
             audit['unknownRevisionOrSource'] = unknown
     elif lane == 'weekly':
@@ -192,7 +197,7 @@ def sync(db, lane, jobs, workflow):
         db.execute('BEGIN IMMEDIATE')
         existing = {row['subject'] for row in db.execute('SELECT subject FROM jobs WHERE lane=?', (lane,))}
         for job in jobs:
-            version = digest([job.source, job.revision, workflow, job.evidence])
+            version = job.version(workflow)
             db.execute("""INSERT INTO jobs(lane,subject,version,evidence,workflow,source,revision,priority)
                 VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(lane,subject) DO UPDATE SET
                 version=excluded.version,evidence=excluded.evidence,workflow=excluded.workflow,
@@ -217,7 +222,7 @@ def batch(db, lane, jobs, workflow, limit, now):
             if not row:
                 break
             job = pending.get(row['subject'])
-            if not job or row['version'] != digest([job.source, job.revision, workflow, job.evidence]):
+            if not job or row['version'] != job.version(workflow):
                 raise ValueError('Inventory changed in another process. Rerun this batch.')
             failures = 0
             delay = INTERVAL[lane]
